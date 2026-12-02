@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { api, connect, token } from "./api.ts";
+import { connect, token } from "./api.ts";
 import { railUpdate } from "./rail.ts";
 import { OfficeCanvas } from "./scene/Office.tsx";
 import { useStore } from "./store.ts";
@@ -7,6 +7,7 @@ import { AgentCard } from "./ui/AgentCard.tsx";
 import { EditPanel } from "./ui/EditPanel.tsx";
 import { FloorStrip } from "./ui/FloorStrip.tsx";
 import { InboxColumn } from "./ui/Inbox.tsx";
+import { answer, pruneHandBacks, shortcutTarget } from "./ui/inboxActions.ts";
 import { NewFloorDialog } from "./ui/NewFloorDialog.tsx";
 import { Roster } from "./ui/Roster.tsx";
 import { SettingsPanel } from "./ui/Settings.tsx";
@@ -55,6 +56,7 @@ export function App() {
     const active = document.activeElement;
     const busy = !!active?.closest(".roster, .settings") && !!active.closest("input, textarea, select, [contenteditable]");
     useStore.getState().setRail((r) => railUpdate(r, { ids: inbox.map((i) => i.id), now: Date.now(), busy }));
+    pruneHandBacks(new Set(inbox.map((i) => i.id)));
   }, [inbox, now]);
 
   useEffect(() => {
@@ -89,10 +91,9 @@ export function App() {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Inbox shortcuts: A approves, D denies the oldest card on this floor (or anywhere).
-      if ((e.key === "a" || e.key === "d") && s.office?.inbox.length && s.connection === "open") {
-        const item = s.office.inbox.find((i) => i.sessionId === s.floorId && i.kind === "permission") ?? s.office.inbox.find((i) => i.kind === "permission");
-        if (!item) return;
-        api(`inbox/${item.id}`, { body: { action: e.key === "a" ? "allow" : "deny" } }).catch((err) => s.notify(err.message, "error"));
+      if ((e.key === "a" || e.key === "d") && s.connection === "open") {
+        const item = shortcutTarget(s.office, s.floorId, s.handBacks);
+        if (item) void answer(item.id, { action: e.key === "a" ? "allow" : "deny" });
       }
       // Esc closes the top-most layer: a panel, then the agent card.
       if (e.key === "Escape") {

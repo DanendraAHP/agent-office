@@ -165,3 +165,17 @@ describe("launched floors", () => {
     expect(s.floors.L1.launch?.state).toBe("closed");
   });
 });
+
+describe("previewTool diffs", () => {
+  it("counts the whole change even when the body is cut short", async () => {
+    const { previewTool } = await import("../src/index.ts");
+    const old_string = Array.from({ length: 50 }, (_, i) => `old ${i}`).join("\n");
+    const new_string = Array.from({ length: 30 }, (_, i) => `new ${i}`).join("\n");
+    const p = previewTool("Edit", { file_path: "src/a.ts", old_string, new_string });
+    expect(p).toMatchObject({ format: "diff", stats: { add: 30, del: 50, files: 1 } });
+    expect(p.body.split("\n")[0]).toBe("src/a.ts");
+    expect(p.body).toContain("… 20 more lines");
+    const multi = previewTool("MultiEdit", { file_path: "src/b.ts", edits: [{ old_string: "a", new_string: "b\nc" }, { old_string: "d", new_string: "" }] });
+    expect(multi).toMatchObject({ title: "Edit b.ts (2 changes)", stats: { add: 2, del: 2 } });
+  });
+});

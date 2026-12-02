@@ -5,7 +5,7 @@ A 3D office for Claude Code. Every Claude Code session is a **floor** with its o
 ![The office with a busy floor and two items in the inbox](docs/office.png)
 
 - **Live office.** Agents walk to their room when they start, show what they are doing in their label, and head to the pantry when they finish. When labels crowd, the less urgent ones shrink to a name or a status shape; agents waiting for you always keep their name. Room names are painted on the floor, and roles that aren't on the task show their name when you hover their desk. Moving dashed lines show who delegated to whom, and who is waiting for you.
-- **One approval inbox.** Approve, deny with a note, "always allow", or hand a request back to the terminal. If you don't answer in time, the normal terminal prompt appears, so nothing gets stuck.
+- **One approval inbox.** Approve, deny with a note, "always allow", or hand a request back to the terminal (you can undo that for 4 seconds). Edits show a diff with the lines added and removed. A card turns orange in its last 15 seconds; if you don't answer in time, the normal terminal prompt appears, so nothing gets stuck.
 - **Agent builder with inheritance.** Make a `Programmer` base and a `Data Engineer` that extends it: tools, skills, MCP servers and instructions add up. The office compiles them into ordinary Claude Code agent files.
 - **Room editor.** Draw rooms, place desks, plants, sofas and whiteboards, choose who sits where, and save and share layouts as JSON.
 - **Starter team.** Tech Lead, Spec Writer, BE, FE, Data and QA Engineers, SRE, a senior code reviewer, a security reviewer and a tech writer.

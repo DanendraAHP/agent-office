@@ -90,6 +90,8 @@ export interface InboxPreview {
   body: string;
   /** Hint for the UI: "shell" | "diff" | "json" | "text" */
   format: "shell" | "diff" | "json" | "text";
+  /** Lines added and removed, counted before the body was shortened (diffs only). */
+  stats?: { add: number; del: number; files: number };
 }
 
 export interface InboxItem {

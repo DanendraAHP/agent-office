@@ -48,6 +48,8 @@ interface Store {
   newFloorPrefill: NewFloorPrefill | null;
   /** Floors whose "type your first task in the terminal" hint was hidden. */
   hiddenHints: string[];
+  /** Inbox items being handed back to the terminal, with the time the Undo window closes. */
+  handBacks: Record<string, number>;
   selectedAgent: string | null;
   toast: { text: string; kind: "info" | "error" } | null;
 
@@ -101,6 +103,7 @@ export const useStore = create<Store>((set, get) => ({
   newFloorOpen: false,
   newFloorPrefill: null,
   hiddenHints: [],
+  handBacks: {},
   selectedAgent: null,
   toast: null,
   editing: false,

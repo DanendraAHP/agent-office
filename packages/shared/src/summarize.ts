@@ -63,6 +63,24 @@ export function summarizeTool(tool: string, input: unknown): string {
   }
 }
 
+const DIFF_LINES = 60;
+
+/** First line is the file, then "- " and "+ " lines. The counts cover the whole change; the body only its first lines. */
+function diffPreview(title: string, file: string, edits: Array<{ old_string?: unknown; new_string?: unknown }>): InboxPreview {
+  const lines: string[] = [];
+  let add = 0;
+  let del = 0;
+  for (const e of edits) {
+    const before = e.old_string ? String(e.old_string).split("\n") : [];
+    const after = e.new_string ? String(e.new_string).split("\n") : [];
+    del += before.length;
+    add += after.length;
+    lines.push(...before.map((l) => `- ${l}`), ...after.map((l) => `+ ${l}`));
+  }
+  const more = lines.length > DIFF_LINES ? `\n… ${lines.length - DIFF_LINES} more lines` : "";
+  return { title, body: `${file}\n${lines.slice(0, DIFF_LINES).join("\n")}${more}`, format: "diff", stats: { add, del, files: 1 } };
+}
+
 /** Larger preview for an approval card. */
 export function previewTool(tool: string, input: unknown): InboxPreview {
   const i = (input ?? {}) as Input & {};
@@ -70,15 +88,12 @@ export function previewTool(tool: string, input: unknown): InboxPreview {
     case "Bash":
     case "PowerShell":
       return { title: i.description ? `Run: ${clip(String(i.description), 60)}` : `Run a ${tool} command`, body: String(i.command ?? ""), format: "shell" };
-    case "Edit": {
-      const lines = [
-        ...String(i.old_string ?? "").split("\n").map((l) => `- ${l}`),
-        ...String(i.new_string ?? "").split("\n").map((l) => `+ ${l}`),
-      ];
-      return { title: `Edit ${base(i.file_path)}`, body: `${i.file_path}\n${lines.slice(0, 60).join("\n")}`, format: "diff" };
+    case "Edit":
+      return diffPreview(`Edit ${base(i.file_path)}`, String(i.file_path ?? ""), [{ old_string: i.old_string, new_string: i.new_string }]);
+    case "MultiEdit": {
+      const edits = (Array.isArray(i.edits) ? i.edits : []) as Array<{ old_string?: unknown; new_string?: unknown }>;
+      return diffPreview(`Edit ${base(i.file_path)} (${edits.length} changes)`, String(i.file_path ?? ""), edits);
     }
-    case "MultiEdit":
-      return { title: `Edit ${base(i.file_path)} (${(i.edits ?? []).length} changes)`, body: String(i.file_path ?? ""), format: "text" };
     case "Write": {
       const content = String(i.content ?? "");
       const lines = content.split("\n");
