@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Cinzel:wght@600;700&family=Alegreya+Sans:wght@500;700&family=IM+Fell+English+SC&family=Crimson+Pro:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Mono:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"><style>body{margin:0;background:#07090c;color:#e6e9ee;font-family:Geist,system-ui,sans-serif}a{color:#60a5fa}a:hover{color:#93c5fd}</style></helmet>
+
+<section style="padding:64px 64px 40px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font:600 12px/1 'Geist Mono',monospace;letter-spacing:2px;color:#f97316">TURN 5 · THEMES</div>
+    <div style="font:600 30px/1.2 Geist,sans-serif;letter-spacing:-0.4px">Fantasy medieval, Renaissance, Futuristic, plus Viking close-ups</div>
+    <div style="font:400 15px/1.5 Geist,sans-serif;color:#8b95a3;text-wrap:pretty">Every theme uses the same layout, rooms, data and status shapes. Only the look, the flavour text and the low-poly furniture change. Each row shows the busy floor, a close-up of characters and furniture, and the theme's design-value sheet. The values are also in <code style="font-family:'Geist Mono',monospace;color:#e6e9ee">themes.css</code> and <code style="font-family:'Geist Mono',monospace;color:#e6e9ee">theme-tokens.json</code>.</div>
+  </div>
+
+  <!-- ===================== FANTASY ===================== -->
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div id="5a" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5a</span><span style="font:600 16px/1 Geist,sans-serif">Fantasy medieval · busy floor</span></div>
+      <div style="width:1440px;height:900px;overflow:hidden;background:#12111a;color:#f3e7cc;font-family:'Crimson Pro',Georgia,serif;font-size:15px;display:grid;grid-template-rows:62px 44px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #3a3020">
+        <header style="display:flex;align-items:flex-start;gap:14px;padding:0 14px;background:#1b1922;border-bottom:2px solid #8a6d3b;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 'IM Fell English SC',serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:8px;align-items:flex-start;flex:1;min-width:0;overflow:hidden">
+            <div style="align-self:center;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px dashed #8a6d3b;color:#e9dcb8;font:400 15px/1 'IM Fell English SC',serif;white-space:nowrap;flex:none"><span style="color:#d4a63a">+</span>Raise a banner</div>
+            <div style="display:flex;flex-direction:column;gap:2px;width:184px;flex:none;height:56px;padding:6px 10px 12px;background:#1e3a8a;border:1px solid #d4a63a;border-top:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-sizing:border-box"><span style="display:flex;align-items:center;gap:7px"><i style="width:10px;height:9px;background:#ff9a3c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace;color:#fff">REV-1234</b><span style="margin-left:auto;background:#d4a63a;color:#1a1206;padding:0 5px;font:700 11px/15px 'JetBrains Mono',monospace">2</span></span><span style="font:600 13px/1.1 'Crimson Pro',serif;color:#ffd9a8">awaits your seal</span></div>
+            <div style="display:flex;flex-direction:column;gap:2px;width:132px;flex:none;height:52px;padding:6px 10px 12px;background:#5a1414;border:1px solid #8a6d3b;border-top:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-sizing:border-box"><span style="display:flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;background:#5fcf7a"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace">goals</b></span><span style="font:600 13px/1.1 'Crimson Pro',serif;color:#e9dcb8">on the quest</span></div>
+            <div style="display:flex;flex-direction:column;gap:2px;width:150px;flex:none;height:52px;white-space:nowrap;padding:6px 10px 12px;background:#2a2a36;border:1px solid #6a5a3a;border-top:none;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-sizing:border-box"><span style="display:flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #a8a8b3;box-sizing:border-box"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace">monet</b></span><span style="font:600 13px/1.1 'Crimson Pro',serif;color:#c9b48a">quiet since 2 min</span></div>
+          </nav>
+          <div style="align-self:center;display:flex;align-items:center;gap:6px;flex:none;font:400 14px/1 'IM Fell English SC',serif">
+            <span style="background:#e9dcb8;color:#2b2118;border:1px solid #8a6d3b;padding:6px 10px">Directory</span><span style="background:#e9dcb8;color:#2b2118;border:1px solid #8a6d3b;padding:6px 10px;white-space:nowrap">Edit keep</span><span style="background:#e9dcb8;color:#2b2118;border:1px solid #8a6d3b;padding:6px 10px;white-space:nowrap">Theme: Fantasy ▾</span><span style="background:#e9dcb8;color:#2b2118;border:1px solid #8a6d3b;padding:6px 10px">Settings</span>
+          </div>
+        </header>
+        <div style="display:flex;align-items:center;gap:16px;padding:0 16px;background:#e9dcb8;color:#2b2118;border-bottom:1px solid #8a6d3b;white-space:nowrap;font-size:15px">
+          <b style="font:700 13px/1 'JetBrains Mono',monospace">REV-1234</b><span style="color:#6e5a3a;font-style:italic">quest</span><b>add date-range filter to budget list endpoint</b><span style="color:#6e5a3a;font:12px 'JetBrains Mono',monospace">~/code/pfm-backend</span>
+          <span style="margin-left:auto;display:flex;gap:14px;font-size:14px;font-weight:600">
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:#2f8a3f"></i>Working 4</span><span style="display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;background:#b98a0a;transform:rotate(45deg)"></i>Reviewing 1</span><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Waiting for you 2</span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #7f7568;box-sizing:border-box"></i>Idle 0</span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:1.5px dashed #7f7568;box-sizing:border-box"></i>Not on this quest 4</span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0">
+          <div style="position:relative;background:#0d0f17;min-height:0"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="fantasy" scenario="busy" labels="redesign" themed-names="{{ themedNames }}" style="position:absolute;inset:0" hint-size="100%,100%"></x-import></div>
+          <aside style="display:flex;flex-direction:column;gap:12px;background:#e9dcb8;color:#2b2118;border-left:2px solid #8a6d3b;padding:14px 12px;min-height:0;overflow:hidden">
+            <div style="display:flex;align-items:baseline;gap:8px"><span style="font:400 22px/1 'IM Fell English SC',serif">Quest log</span><span style="background:#9b1c1c;color:#fbe9d0;padding:0 6px;font:700 11px/16px 'JetBrains Mono',monospace">2</span><span style="font-size:13px;color:#6e5a3a;font-style:italic">inbox</span></div>
+            <div style="position:relative;background:#f3e9cf;border:1px solid #8a6d3b;box-shadow:inset 0 0 0 3px #f3e9cf,inset 0 0 0 4px #c9b48a;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="border:1px solid #8a6d3b;white-space:nowrap;padding:0 6px;font:500 11px/18px 'JetBrains Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">BE Engineer 2</b><span style="margin-left:auto;font:500 12px/1 'JetBrains Mono',monospace;color:#6e5a3a">110s</span></div>
+              <div style="height:3px;background:#d9c9a1"><div style="width:74%;height:100%;background:#9b1c1c"></div></div>
+              <div style="font:700 17px/1.25 'Crimson Pro',serif">Decree: Run the budget tests</div>
+              <pre style="margin:0;background:#2b2118;color:#f3e7cc;padding:9px 10px;font:12px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap">$ npx jest src/budgets --runInBand</pre>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;white-space:nowrap;font:400 14px/1 'IM Fell English SC',serif">
+                <span style="display:flex;align-items:center;gap:8px;background:#9b1c1c;color:#fbe9d0;padding:7px 11px 7px 7px"><span style="width:18px;height:18px;border-radius:50%;background:#c22a2a;box-shadow:inset 0 0 0 2px #7f1d1d"></span>Seal it<kbd style="font:700 10px/1 'JetBrains Mono',monospace;border:1px solid #fbe9d066;padding:2px 4px">A</kbd></span>
+                <span style="border:1px solid #8a6d3b;padding:7px 10px">Seal always</span>
+                <span style="border:1px solid #7f1d1d;color:#7f1d1d;padding:7px 10px">Strike…</span>
+                <span style="color:#6e5a3a;padding:7px 4px">To terminal</span>
+              </div>
+            </div>
+            <div style="position:relative;background:#f3e9cf;border:1px solid #8a6d3b;box-shadow:inset 0 0 0 3px #f3e9cf,inset 0 0 0 4px #c9b48a;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="border:1px solid #8a6d3b;white-space:nowrap;padding:0 6px;font:500 11px/18px 'JetBrains Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">Data Engineer</b><span style="font:400 12px/1 'IM Fell English SC',serif;color:#1e3a8a;border:1px solid #1e3a8a;padding:2px 4px">Asks</span><span style="margin-left:auto;font:500 12px/1 'JetBrains Mono',monospace;color:#6e5a3a">110s</span></div>
+              <div style="font:700 17px/1.25 'Crimson Pro',serif">Run the new index migration on staging now?</div>
+              <div style="display:flex;gap:6px;white-space:nowrap;font:400 14px/1 'IM Fell English SC',serif"><span style="background:#1e3a8a;color:#f3e9cf;padding:7px 11px">Yes, run it</span><span style="background:#1e3a8a;color:#f3e9cf;padding:7px 11px">Wait for review</span></div>
+              <div style="border:1px solid #c9b48a;padding:6px 8px;font-size:14px;color:#6e5a3a;font-style:italic">Optional note to the agent</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div id="5b" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5b</span><span style="font:600 16px/1 Geist,sans-serif">Close-up · knights, wizards, furniture</span></div>
+      <div style="position:relative;width:700px;height:900px;overflow:hidden;background:#0d0f17;border-radius:4px;box-shadow:0 0 0 1px #3a3020">
+        <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="fantasy" scenario="busy" labels="redesign" selected="rev" focus="16,8,2.4" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+        <div style="position:absolute;left:14px;right:14px;bottom:14px;background:#e9dcb8;color:#2b2118;border:1px solid #8a6d3b;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font:14px/1.4 'Crimson Pro',serif">
+          <b style="grid-column:1/-1;font:400 16px/1 'IM Fell English SC',serif;margin-bottom:4px">What changes</b>
+          <span>desk → oak table + crystal ball</span><span>meeting table → round table</span><span>whiteboard → royal tapestry</span><span>bookshelf → spellbooks (some glow)</span><span>lamp → candelabra (light)</span><span>server rack → potion shelf</span><span>plant → heraldic banner</span><span>coffee → tavern bar &amp; kegs</span>
+          <span style="grid-column:1/-1;color:#6e5a3a;margin-top:4px">Reviewers wear pointed wizard hats. Cap or headset → knight's helm, beanie → hood, crown or tie → crown and cape. Every character wears a tabard in its role color. Walls are crenellated, and banners hang on the back walls.</span>
+        </div>
+      </div>
+    </div>
+    <div id="5c" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5c</span><span style="font:600 16px/1 Geist,sans-serif">Design values · fantasy</span></div>
+      <div style="width:700px;min-height:900px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:20px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-content:start;font:12px/1.3 'Geist Mono',monospace">
+        <sc-for list="{{ fantasy.ui }}" as="t" hint-placeholder-count="20"><div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ fantasy.type }}" as="t" hint-placeholder-count="6"><div style="grid-column:1/-1;display:flex;gap:8px;padding:2px 0"><span style="color:#b6bfcc;width:130px">{{ t.n }}</span><span style="color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ fantasy.rooms }}" as="t" hint-placeholder-count="13"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ fantasy.p3d }}" as="t" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RENAISSANCE ===================== -->
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div id="5d" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5d</span><span style="font:600 16px/1 Geist,sans-serif">Renaissance · busy floor (light theme)</span></div>
+      <div style="width:1440px;height:900px;overflow:hidden;background:#efe6d2;color:#2e2116;font-family:'EB Garamond',Georgia,serif;font-size:15px;display:grid;grid-template-rows:58px 44px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #c9b48c">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;background:#f8f2e4;border-bottom:1px solid #c9b48c;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 'Cormorant Garamond',serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:8px;align-items:center;flex:1;min-width:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px dashed #b89b6e;font:italic 600 16px/1 'Cormorant Garamond',serif;white-space:nowrap;flex:none"><span style="color:#8c2d1a">+</span>New commission</div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:170px;flex:none;height:42px;padding:0 10px;background:#fffaf0;border:1px solid #8c2d1a;box-shadow:inset 0 -2px 0 #8c2d1a"><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace">REV-1234</b><span style="background:#8c2d1a;color:#fbf3e2;padding:0 6px;font:700 11px/16px 'JetBrains Mono',monospace">2</span><span style="grid-column:1/-1;font:italic 400 14px/1.1 'EB Garamond',serif;color:#8c2d1a">awaits the patron</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:124px;flex:none;height:42px;padding:0 10px;background:#f8f2e4;border:1px solid #c9b48c"><i style="width:8px;height:8px;border-radius:50%;background:#2f8a3f"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace">goals</b><span></span><span style="grid-column:1/-1;font:italic 400 14px/1.1 'EB Garamond',serif;color:#6e5840">at work</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:160px;flex:none;height:42px;padding:0 10px;background:#f8f2e4;border:1px solid #c9b48c"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #7f7568;box-sizing:border-box"></i><b style="font:700 13px/1.2 'JetBrains Mono',monospace">monet</b><span></span><span style="grid-column:1/-1;font:italic 400 14px/1.1 'EB Garamond',serif;color:#6e5840">quiet since 2 min</span></div>
+          </nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none;font:600 15px/1 'Cormorant Garamond',serif">
+            <span style="border:1px solid #c9b48c;padding:6px 10px;background:#fffaf0">Directory</span><span style="border:1px solid #c9b48c;padding:6px 10px;background:#fffaf0;white-space:nowrap">Edit palazzo</span><span style="border:1px solid #c9b48c;padding:6px 10px;background:#fffaf0;white-space:nowrap">Theme: Renaissance ▾</span><span style="border:1px solid #c9b48c;padding:6px 10px;background:#fffaf0">Settings</span>
+          </div>
+        </header>
+        <div style="display:flex;align-items:center;gap:16px;padding:0 16px;background:#f3ead6;border-bottom:1px solid #c9b48c;white-space:nowrap">
+          <b style="font:700 13px/1 'JetBrains Mono',monospace">REV-1234</b><span style="font-style:italic;color:#6e5840">commission</span><b>add date-range filter to budget list endpoint</b><span style="color:#6e5840;font:12px 'JetBrains Mono',monospace">~/code/pfm-backend</span>
+          <span style="margin-left:auto;display:flex;gap:14px;font-size:14px">
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:#2f8a3f"></i>Working <b>4</b></span><span style="display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;background:#b98a0a;transform:rotate(45deg)"></i>Reviewing <b>1</b></span><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>Waiting for you <b>2</b></span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #7f7568;box-sizing:border-box"></i>Idle <b>0</b></span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:1.5px dashed #7f7568;box-sizing:border-box"></i>Not on this commission <b>4</b></span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0">
+          <div style="position:relative;background:#e9dfc9;min-height:0"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="renaissance" scenario="busy" labels="redesign" themed-names="{{ themedNames }}" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+            <div style="position:absolute;right:18px;bottom:16px;max-width:240px;font:italic 400 14px/1.35 'EB Garamond',serif;color:#8c2d1a;transform:rotate(-2deg)">Dotted sepia lines show who commissioned whom. Red lines lead to your study.</div>
+          </div>
+          <aside style="display:flex;flex-direction:column;gap:12px;background:#f8f2e4;border-left:1px solid #c9b48c;padding:16px 14px;min-height:0;overflow:hidden">
+            <div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 24px/1 'Cormorant Garamond',serif">Correspondence</span><span style="background:#8c2d1a;color:#fbf3e2;padding:0 6px;font:700 11px/16px 'JetBrains Mono',monospace">2</span></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#fffaf0;border:1px solid #c9b48c;padding:12px 14px;position:relative">
+              <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="border:1px solid #c9b48c;white-space:nowrap;padding:0 6px;font:500 11px/18px 'JetBrains Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">BE Engineer 2</b><span style="margin-left:auto;font:500 12px/1 'JetBrains Mono',monospace;color:#6e5840">110s</span></div>
+              <div style="height:2px;background:#e4d6b8"><div style="width:74%;height:100%;background:#8c2d1a"></div></div>
+              <div style="font:700 18px/1.2 'Cormorant Garamond',serif">Run: Run the budget tests</div>
+              <pre style="margin:0;background:#f1e6cc;border-left:2px solid #8c2d1a;padding:8px 10px;font:12px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;color:#2e2116">$ npx jest src/budgets --runInBand</pre>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;white-space:nowrap;font:600 15px/1 'Cormorant Garamond',serif">
+                <span style="display:flex;align-items:center;gap:8px;background:#8c2d1a;color:#fbf3e2;padding:7px 12px">Commission<kbd style="font:700 10px/1 'JetBrains Mono',monospace;border:1px solid #fbf3e266;padding:2px 4px">A</kbd></span>
+                <span style="border:1px solid #b89b6e;padding:7px 10px">Always</span>
+                <span style="border:1px solid #8c2d1a;color:#8c2d1a;padding:7px 10px">Decline…</span>
+                <span style="color:#6e5840;padding:7px 4px;font-style:italic">To terminal</span>
+              </div>
+              <div style="position:absolute;right:-6px;top:38px;font:italic 400 12px/1.2 'EB Garamond',serif;color:#8c2d1a;writing-mode:vertical-rl">sealed in 110s</div>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#fffaf0;border:1px solid #c9b48c;padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:8px;font-size:14px"><span style="border:1px solid #c9b48c;white-space:nowrap;padding:0 6px;font:500 11px/18px 'JetBrains Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#d9580f;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">Data Engineer</b><span style="font-style:italic;color:#2f6b5a">asks</span><span style="margin-left:auto;font:500 12px/1 'JetBrains Mono',monospace;color:#6e5840">110s</span></div>
+              <div style="font:700 18px/1.2 'Cormorant Garamond',serif">Run the new index migration on staging now?</div>
+              <div style="display:flex;gap:6px;white-space:nowrap;font:600 15px/1 'Cormorant Garamond',serif"><span style="background:#2f6b5a;color:#f6efe0;padding:7px 12px">Yes, run it</span><span style="background:#2f6b5a;color:#f6efe0;padding:7px 12px">Wait for review</span></div>
+              <div style="border-bottom:1px solid #c9b48c;padding:4px 2px;font-size:15px;color:#6e5840;font-style:italic">Optional note to the agent</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div id="5e" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5e</span><span style="font:600 16px/1 Geist,sans-serif">Close-up · bottega and patron's study</span></div>
+      <div style="position:relative;width:700px;height:900px;overflow:hidden;background:#e9dfc9;border-radius:4px;box-shadow:0 0 0 1px #c9b48c">
+        <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="renaissance" scenario="busy" labels="redesign" selected="be2" focus="13,4,2.4" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+        <div style="position:absolute;left:14px;right:14px;bottom:14px;background:#f8f2e4;color:#2e2116;border:1px solid #c9b48c;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font:15px/1.35 'EB Garamond',serif">
+          <b style="grid-column:1/-1;font:700 18px/1 'Cormorant Garamond',serif;margin-bottom:4px">What changes</b>
+          <span>desk → drafting table + easel</span><span>server rack → Leonardo gears (turning)</span><span>whiteboard → large easel, sepia sketch</span><span>water cooler → marble fountain</span><span>arcade → globe on a stand</span><span>plant → cypress in terracotta</span><span>rug → carpet with an ochre border</span><span>lamp → bronze candelabrum</span>
+          <span style="grid-column:1/-1;color:#6e5840;margin-top:4px">Every character wears a belted doublet. Reviewers wear robes with academicians' caps. Beanie → beret, glasses → scholar's cap, tie → ruff, crown → laurel. Marble columns stand at the corners and doorways. The Patron's Study and the Accademia get checkered marble floors.</span>
+        </div>
+      </div>
+    </div>
+    <div id="5f" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5f</span><span style="font:600 16px/1 Geist,sans-serif">Design values · renaissance</span></div>
+      <div style="width:700px;min-height:900px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:20px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-content:start;font:12px/1.3 'Geist Mono',monospace">
+        <sc-for list="{{ renaissance.ui }}" as="t" hint-placeholder-count="20"><div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ renaissance.type }}" as="t" hint-placeholder-count="6"><div style="grid-column:1/-1;display:flex;gap:8px;padding:2px 0"><span style="color:#b6bfcc;width:130px">{{ t.n }}</span><span style="color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ renaissance.rooms }}" as="t" hint-placeholder-count="13"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ renaissance.p3d }}" as="t" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FUTURISTIC ===================== -->
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div id="5g" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5g</span><span style="font:600 16px/1 Geist,sans-serif">Futuristic · busy floor</span></div>
+      <div style="width:1440px;height:900px;overflow:hidden;background:#05070f;color:#e6f6ff;font-family:'Chakra Petch',system-ui,sans-serif;font-size:14px;display:grid;grid-template-rows:56px 44px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #13304a">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;background:#070b18;border-bottom:1px solid #22d3ee55;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 'Chakra Petch',sans-serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px dashed #22d3ee66;font:700 12px/1 'Space Mono',monospace;letter-spacing:1px;white-space:nowrap;flex:none;color:#bfefff"><span style="color:#22d3ee">+</span>LAUNCH DECK</div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:170px;flex:none;height:40px;padding:0 10px;background:rgba(34,211,238,.08);border:1px solid #22d3ee;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);box-shadow:inset 0 0 12px #22d3ee33"><i style="width:10px;height:9px;background:#ff8a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="font:700 13px/1.2 'Space Mono',monospace">REV-1234</b><span style="background:#ff8a2a;color:#140800;padding:0 6px;font:700 11px/16px 'Space Mono',monospace">2</span><span style="grid-column:1/-1;font:500 12px/1.2 'Chakra Petch',sans-serif;color:#ffb27a">awaiting command</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:124px;flex:none;height:40px;padding:0 10px;border:1px solid #22d3ee44"><i style="width:8px;height:8px;border-radius:50%;background:#3dffa2;box-shadow:0 0 6px #3dffa2"></i><b style="font:700 13px/1.2 'Space Mono',monospace">goals</b><span></span><span style="grid-column:1/-1;font:500 12px/1.2 'Chakra Petch',sans-serif;color:#8fb4c8">online</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:160px;flex:none;height:40px;padding:0 10px;border:1px solid #22d3ee44"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #8b9bb4;box-sizing:border-box"></i><b style="font:700 13px/1.2 'Space Mono',monospace">monet</b><span></span><span style="grid-column:1/-1;font:500 12px/1.2 'Chakra Petch',sans-serif;color:#8fb4c8">idle · 2 min</span></div>
+          </nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none;font:600 13px/1 'Chakra Petch',sans-serif;letter-spacing:.5px">
+            <span style="border:1px solid #22d3ee55;padding:7px 10px">DIRECTORY</span><span style="border:1px solid #22d3ee55;padding:7px 10px;white-space:nowrap">EDIT STATION</span><span style="border:1px solid #22d3ee55;padding:7px 10px;white-space:nowrap">THEME: FUTURISTIC ▾</span><span style="border:1px solid #22d3ee55;padding:7px 10px">SETTINGS</span>
+          </div>
+        </header>
+        <div style="display:flex;align-items:center;gap:16px;padding:0 16px;background:rgba(14,22,44,.72);border-bottom:1px solid #22d3ee33;white-space:nowrap">
+          <b style="font:700 13px/1 'Space Mono',monospace">REV-1234</b><span style="color:#8fb4c8;font:12px 'Space Mono',monospace">MISSION</span><b>add date-range filter to budget list endpoint</b><span style="color:#8fb4c8;font:12px 'Space Mono',monospace">~/code/pfm-backend</span>
+          <span style="margin-left:auto;display:flex;gap:14px;font:12px 'Space Mono',monospace;color:#bfefff">
+            <span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:#3dffa2"></i>WORKING 4</span><span style="display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;background:#ffe14d;transform:rotate(45deg)"></i>REVIEWING 1</span><span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:9px;background:#ff8a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i>WAITING 2</span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:2px solid #8b9bb4;box-sizing:border-box"></i>IDLE 0</span><span style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;border:1.5px dashed #8b9bb4;box-sizing:border-box"></i>OFF MISSION 4</span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0">
+          <div style="position:relative;background:#05070f;min-height:0"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="futuristic" scenario="busy" labels="redesign" themed-names="{{ themedNames }}" style="position:absolute;inset:0" hint-size="100%,100%"></x-import></div>
+          <aside style="display:flex;flex-direction:column;gap:12px;background:rgba(10,18,38,.85);border-left:1px solid #22d3ee55;padding:14px 12px;min-height:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font:700 14px/1 'Space Mono',monospace;letter-spacing:2px">INCOMING</span><span style="background:#ff8a2a;color:#140800;padding:0 6px;font:700 11px/16px 'Space Mono',monospace">2</span><span style="margin-left:auto;font:11px 'Space Mono',monospace;color:#8fb4c8">inbox</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;background:rgba(22,34,64,.8);border:1px solid #22d3ee66;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding:12px;box-shadow:inset 0 0 24px #22d3ee14">
+              <div style="font:700 10px/1 'Space Mono',monospace;letter-spacing:2px;color:#22d3ee">▲ TRANSMISSION · PERMISSION</div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="border:1px solid #22d3ee55;white-space:nowrap;padding:0 6px;font:400 11px/18px 'Space Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#ff8a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">BE Engineer 2</b><span style="margin-left:auto;font:700 12px/1 'Space Mono',monospace;color:#bfefff">110s</span></div>
+              <div style="height:2px;background:#0b1328"><div style="width:74%;height:100%;background:#ff8a2a;box-shadow:0 0 6px #ff8a2a"></div></div>
+              <div style="font:600 16px/1.25 'Chakra Petch',sans-serif">Run: Run the budget tests</div>
+              <pre style="margin:0;background:#050a18;border:1px solid #22d3ee33;padding:9px 10px;font:12px/1.5 'Space Mono',monospace;white-space:pre-wrap;color:#bfefff">$ npx jest src/budgets --runInBand</pre>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;white-space:nowrap;font:700 12px/1 'Chakra Petch',sans-serif;letter-spacing:.8px">
+                <span style="display:flex;align-items:center;gap:7px;background:#22d3ee;color:#00141a;padding:8px 11px">AUTHORIZE<kbd style="font:700 10px/1 'Space Mono',monospace;border:1px solid #00141a55;padding:2px 4px">A</kbd></span>
+                <span style="border:1px solid #22d3ee66;padding:7px 10px">ALWAYS</span>
+                <span style="display:flex;align-items:center;gap:7px;border:1px solid #ff5a7a;color:#ff9fb0;padding:7px 10px">REJECT…<kbd style="font:700 10px/1 'Space Mono',monospace;border:1px solid #ff5a7a;padding:2px 4px">D</kbd></span>
+                <span style="color:#8fb4c8;padding:8px 4px">TERMINAL</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;background:rgba(22,34,64,.8);border:1px solid #22d3ee66;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding:12px">
+              <div style="font:700 10px/1 'Space Mono',monospace;letter-spacing:2px;color:#ff4fd8">◆ TRANSMISSION · QUESTION</div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="border:1px solid #22d3ee55;white-space:nowrap;padding:0 6px;font:400 11px/18px 'Space Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#ff8a2a;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b style="white-space:nowrap">Data Engineer</b><span style="margin-left:auto;font:700 12px/1 'Space Mono',monospace;color:#bfefff">110s</span></div>
+              <div style="font:600 16px/1.25 'Chakra Petch',sans-serif">Run the new index migration on staging now?</div>
+              <div style="display:flex;gap:6px;white-space:nowrap;font:700 12px/1 'Chakra Petch',sans-serif;letter-spacing:.8px"><span style="background:#ff4fd8;color:#14001a;padding:8px 11px">YES, RUN IT</span><span style="background:#ff4fd8;color:#14001a;padding:8px 11px">WAIT FOR REVIEW</span></div>
+              <div style="border:1px solid #22d3ee33;background:#050a18;padding:6px 8px;font-size:13px;color:#8fb4c8">Optional note to the agent</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div id="5h" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5h</span><span style="font:600 16px/1 Geist,sans-serif">Close-up · command bridge and ops deck</span></div>
+      <div style="position:relative;width:700px;height:900px;overflow:hidden;background:#05070f;border-radius:4px;box-shadow:0 0 0 1px #13304a">
+        <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="futuristic" scenario="busy" labels="redesign" selected="tl" focus="19,7,2.4" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+        <div style="position:absolute;left:14px;right:14px;bottom:14px;background:rgba(10,18,38,.9);border:1px solid #22d3ee66;color:#e6f6ff;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font:500 13px/1.4 'Chakra Petch',sans-serif">
+          <b style="grid-column:1/-1;font:700 12px/1 'Space Mono',monospace;letter-spacing:2px;color:#22d3ee;margin-bottom:4px">WHAT CHANGES</b>
+          <span>desk → glass desk + hologram screen</span><span>meeting table → holo table (spinning)</span><span>lamp → light pillar (light)</span><span>server rack → server core, magenta bands</span><span>bookshelf → archive core</span><span>plant → hydroponic tube</span><span>water cooler → hovering drone</span><span>arcade → VR ring</span>
+          <span style="grid-column:1/-1;color:#8fb4c8;margin-top:4px">The status ring becomes a glowing floor halo. Every suit has a light stripe. Glasses or cap → visor, beanie → android head, headset → antenna, crown → command halo. Walls are glass with lit edges, and the floor has a grid.</span>
+        </div>
+      </div>
+    </div>
+    <div id="5i" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5i</span><span style="font:600 16px/1 Geist,sans-serif">Design values · futuristic</span></div>
+      <div style="width:700px;min-height:900px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:20px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-content:start;font:12px/1.3 'Geist Mono',monospace">
+        <sc-for list="{{ futuristic.ui }}" as="t" hint-placeholder-count="20"><div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ futuristic.type }}" as="t" hint-placeholder-count="6"><div style="grid-column:1/-1;display:flex;gap:8px;padding:2px 0"><span style="color:#b6bfcc;width:130px">{{ t.n }}</span><span style="color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ futuristic.rooms }}" as="t" hint-placeholder-count="13"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ futuristic.p3d }}" as="t" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">{{ t.v }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VIKINGS + MODERN ===================== -->
+  <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+    <div id="5j" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5j</span><span style="font:600 16px/1 Geist,sans-serif">Vikings close-up · the Jarl's seat and the Forge</span><span style="font-size:13px;color:#8b95a3">main screen: <a href="Office Redesign.dc.html#1e">1e</a></span></div>
+      <div style="position:relative;width:700px;height:900px;overflow:hidden;background:#0b1118;border-radius:4px;box-shadow:0 0 0 1px #4a3828">
+        <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="vikings" scenario="busy" labels="redesign" selected="be2" focus="13,4,2.4" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+      </div>
+    </div>
+    <div id="5k" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5k</span><span style="font:600 16px/1 Geist,sans-serif">Design values · vikings</span></div>
+      <div style="width:700px;min-height:900px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:20px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-content:start;font:12px/1.3 'Geist Mono',monospace">
+        <sc-for list="{{ vikings.ui }}" as="t" hint-placeholder-count="20"><div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ vikings.type }}" as="t" hint-placeholder-count="6"><div style="grid-column:1/-1;display:flex;gap:8px;padding:2px 0"><span style="color:#b6bfcc;width:130px">{{ t.n }}</span><span style="color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ vikings.rooms }}" as="t" hint-placeholder-count="13"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ vikings.p3d }}" as="t" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+      </div>
+    </div>
+    <div id="5l" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">5l</span><span style="font:600 16px/1 Geist,sans-serif">Design values · modern (default)</span></div>
+      <div style="width:700px;min-height:900px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:20px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;align-content:start;font:12px/1.3 'Geist Mono',monospace">
+        <sc-for list="{{ modern.ui }}" as="t" hint-placeholder-count="20"><div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};box-shadow:0 0 0 1px #ffffff22;flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ modern.type }}" as="t" hint-placeholder-count="6"><div style="grid-column:1/-1;display:flex;gap:8px;padding:2px 0"><span style="color:#b6bfcc;width:130px">{{ t.n }}</span><span style="color:#8b95a3">{{ t.v }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ modern.rooms }}" as="t" hint-placeholder-count="13"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.n }}</span></div></sc-for>
+        <div style="grid-column:1/-1;height:1px;background:#2a313b;margin:8px 0"></div>
+        <sc-for list="{{ modern.p3d }}" as="t" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:8px;padding:2px 0"><span style="width:22px;height:16px;border-radius:3px;background:{{ t.v }};flex:none"></span><span style="color:#b6bfcc">{{ t.n }}</span><span style="margin-left:auto;color:#8b95a3">{{ t.v }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPONENTS & MOTION ===================== -->
+<section style="padding:40px 64px 96px;display:flex;flex-direction:column;gap:24px">
+  <div id="6a" style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">6a</span><span style="font:600 16px/1 Geist,sans-serif">Components, states and motion</span></div>
+    <div style="width:1440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;background:#0f1318;border-radius:4px;box-shadow:0 0 0 1px #2a313b;padding:28px;box-sizing:border-box;font-size:13px;line-height:1.5;color:#b6bfcc">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1.5px;color:#f97316">COMPONENTS · STATES</div>
+        <div><b style="color:#e6e9ee">StatusGlyph</b>: working ● · reviewing ◆ · waiting ▲! · idle ○ · absent dashed ○ · closed ■ · failed ✕. Sizes 8, 10, 12.</div>
+        <div><b style="color:#e6e9ee">FloorTab</b>: default · active · waiting (with count) · starting (spinner) · closed · failed · dimmed in the editor. Hover, focus.</div>
+        <div><b style="color:#e6e9ee">FloorStrip</b>: floor · empty (no floors) · starting · terminal hint · closed · failed · renaming · offline · connecting · editor.</div>
+        <div><b style="color:#e6e9ee">AgentLabel</b> (3D overlay): full · name · glyph · hidden (absent) · hover · selected · You with count.</div>
+        <div><b style="color:#e6e9ee">InboxCard</b>: permission/shell · permission/diff (collapsed or expanded) · question · denying (note) · urgent (&lt;15 s) · busy · handed-back receipt · disabled (offline). The oldest card shows the A and D hints.</div>
+        <div><b style="color:#e6e9ee">InboxRail</b>: empty · count · pulse on arrival · peek · pinned open.</div>
+        <div><b style="color:#e6e9ee">AgentCard</b>: model chip, effort, status line, task, now, delegation, Open in Roster.</div>
+        <div><b style="color:#e6e9ee">ModelPicker</b>: inherit (shows the resolved model) · sonnet · opus · haiku · fable, plus an EffortSegmented control.</div>
+        <div><b style="color:#e6e9ee">CapabilityChip</b>: own · inherited ("from X") · removed (struck through, click to restore) · AI-changed. <b style="color:#e6e9ee">CapabilityPicker</b>: search, groups, permission level, "Add new…".</div>
+        <div><b style="color:#e6e9ee">DraftField</b> (builders): normal · changed (Accept / Reject) · updating (shimmer) · error.</div>
+        <div><b style="color:#e6e9ee">DirectoryRail · ListRow · DetailPane · Sheet</b> (MCP add, 3 steps) · <b style="color:#e6e9ee">TestRunOutput</b>.</div>
+        <div><b style="color:#e6e9ee">ThemeCard</b>: preview · selected · previewing (unsaved).</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1.5px;color:#f97316">MOTION</div>
+        <div><b style="color:#e6e9ee">Walk</b>: 2.6 units/s (current value). Legs and arms swing at 11 rad/s. A small body bob. Turns are eased, ×8 per second.</div>
+        <div><b style="color:#e6e9ee">Typing</b> (working): both forearms at −1.15 rad with a 17 Hz jitter of ±0.12, out of phase. <b style="color:#e6e9ee">Reviewing</b>: one arm raised and a slow head tilt.</div>
+        <div><b style="color:#e6e9ee">Waiting pulse</b>: ring scale 1 ± 0.12 at 5 rad/s, "!" bobs 0.05. The label never collapses below its name. Floor tab: the triangle glyph pulses opacity 1 → 0.55 every 1.2 s.</div>
+        <div><b style="color:#e6e9ee">Card arrive</b>: slide in from the right 16 px plus fade, 240 ms ease-out. The rail badge scales 1 → 1.25 → 1, 300 ms. <b style="color:#e6e9ee">Leave</b>: height collapses and fades, 200 ms. A handed-back card turns into a 1-line receipt and fades after 5 s.</div>
+        <div><b style="color:#e6e9ee">Approve feedback</b>: Modern is a 120 ms button flash. Vikings: the rune line glows. Fantasy: the wax seal stamps (scale 1.4 → 1, 180 ms). Renaissance: an ink seal fades in. Futuristic: a scan line sweeps the card.</div>
+        <div><b style="color:#e6e9ee">Links</b>: dash offset runs at a constant speed (2.4 s per cycle), so motion shows direction (from delegator to delegate, from agent to EM).</div>
+        <div><b style="color:#e6e9ee">Theme switch</b>: capture the canvas, rebuild the scene, cross-fade 400 ms. Chrome variables tween over 200 ms. Labels re-measure after fonts load.</div>
+        <div><b style="color:#e6e9ee">Ambient</b> (opt-in): snow 700 points, torch flicker on point-light intensity, spinning holograms and gears. All of it is disabled under prefers-reduced-motion, and walk becomes a 150 ms fade.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1.5px;color:#f97316">INTERACTION NOTES</div>
+        <div><b style="color:#e6e9ee">Shortcuts kept</b>: A approves and D denies the oldest permission. Esc closes the top-most layer: picker, then sheet, then Directory, then agent card. Ctrl+Enter submits New floor and builder messages. In the editor: R, Delete, Ctrl+Z / Ctrl+Y.</div>
+        <div><b style="color:#e6e9ee">Focus</b>: a 2 px ring in --accent-2 with a 2 px offset in every theme. Inbox buttons are tabbable in card order.</div>
+        <div><b style="color:#e6e9ee">Label strategy</b>: greedy placement each frame in priority order (hover or selected, You, waiting, reviewing, working, idle). Colliding labels drop their activity text, then their name. Widths are measured once per content change.</div>
+        <div><b style="color:#e6e9ee">Rooms</b> are named with floor decals: a CanvasTexture plane 0.72 units high, along the room's front edge, 1.15 units in. With themed names off, the decals show the plain room names.</div>
+        <div><b style="color:#e6e9ee">In-world shortcuts</b>: click the Library to open Skills, the server rack to open MCP servers, the EM desk to open the inbox, the reception or empty floor strip to open New floor.</div>
+        <div><b style="color:#e6e9ee">3D build rules</b>: boxes, cylinders, cones, icosahedrons and tori only, with flat colors and emissive glow. No textures except the decal text. Materials are cached by color and options, as in parts.tsx.</div>
+        <div><b style="color:#e6e9ee">Contrast</b>: chrome text is ≥ 4.5:1 in every theme. Parchment and paper themes put ink text on light panels. Status shades were picked per background (Renaissance uses darker greens and oranges).</div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;themedNames&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Themes&quot;}}">
+class Component extends DCLogic {
+  state = { t: null };
+  componentDidMount() {
+    fetch('./theme-tokens.json').then((r) => r.json()).then((t) => this.setState({ t })).catch(() => {});
+  }
+  renderVals() {
+    const t = this.state.t || {};
+    const shape = (k) => {
+      const v = t[k];
+      if (!v) return { ui: [], type: [], rooms: [], p3d: [] };
+      const kv = (o) => Object.entries(o).map(([n, val]) => ({ n, v: val }));
+      return { ui: kv(v.ui), type: kv(v.type), rooms: v.rooms.map(([id, name, fl]) => ({ n: `--room-${id}-floor · ${name}`, v: fl })), p3d: kv(v.p3d) };
+    };
+    return {
+      themedNames: this.props.themedNames === false ? 'false' : 'true',
+      modern: shape('modern'), vikings: shape('vikings'), fantasy: shape('fantasy'), renaissance: shape('renaissance'), futuristic: shape('futuristic'),
+    };
+  }
+}
+</script>
+</body>
+</html>

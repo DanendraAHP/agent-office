@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&family=Cinzel:wght@600&family=Alegreya+Sans:wght@500&family=IM+Fell+English+SC&family=Crimson+Pro:wght@600&family=Cormorant+Garamond:ital,wght@1,600&family=EB+Garamond:wght@600&family=Space+Mono:wght@400;700&family=Chakra+Petch:wght@600&family=JetBrains+Mono:wght@500&display=swap"><style>body{margin:0;background:#07090c;color:#e6e9ee;font-family:Geist,system-ui,sans-serif}a{color:#60a5fa}a:hover{color:#93c5fd}</style></helmet>
+
+<section style="padding:64px 64px 40px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font:600 12px/1 'Geist Mono',monospace;letter-spacing:2px;color:#f97316">TURN 4 · FLOORS, OFFICE EDITOR, SETTINGS, THEMES</div>
+    <div style="font:600 30px/1.2 Geist,sans-serif;letter-spacing:-0.4px">Starting floors, editing the office, switching themes</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+
+    <!-- ========== 4a NEW FLOOR -->
+    <div id="4a" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">4a</span><span style="font:600 16px/1 Geist,sans-serif">New floor · popover from the tab, more options open</span></div>
+      <div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0f1318;font-size:14px;display:grid;grid-template-rows:56px 44px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #2a313b;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 Geist,system-ui,sans-serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid #f97316;background:#2a1708;border-radius:8px;font:600 13px/1 'Geist Mono',monospace;white-space:nowrap;flex:none"><span style="color:#f97316;font-size:16px">+</span>New floor</div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:170px;flex:none;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #2a313b"><i style="display:block;width:8px;height:8px;border-radius:50%;background:#4ade80"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">goals</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#8b95a3">working</span></div>
+          </nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none"><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Directory</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Edit office</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Settings</span></div>
+        </header>
+        <div style="display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #2a313b;background:#161b22;font-size:13px;white-space:nowrap"><span style="font:700 13px/1 'Geist Mono',monospace">goals</span><span style="color:#8b95a3">task</span><span style="font-weight:600">quarterly savings goals screen</span></div>
+        <div style="position:relative;min-height:0;background:#141920">
+          <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="modern" scenario="quiet" labels="redesign" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+          <div style="position:absolute;inset:0;background:#05080c66"></div>
+          <div style="position:absolute;left:132px;top:-6px;width:580px;background:#1c222b;border:1px solid #475569;border-radius:12px;box-shadow:0 24px 70px #000d;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+            <div style="position:absolute;left:28px;top:-7px;width:12px;height:12px;background:#1c222b;border-left:1px solid #475569;border-top:1px solid #475569;transform:rotate(45deg)"></div>
+            <div style="display:flex;align-items:baseline;gap:10px"><span style="font:600 16px/1 Geist,sans-serif">New floor</span><span style="font-size:12px;color:#8b95a3;white-space:nowrap">Opens <b style="color:#b6bfcc">Windows Terminal</b> with Claude Code running in your project.</span><span style="margin-left:auto;color:#8b95a3;font-size:18px;line-height:1">×</span></div>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b6bfcc">Project folder
+              <div style="display:flex;gap:6px"><span style="flex:1;background:#0f1318;border:1px solid #60a5fa;box-shadow:0 0 0 2px #60a5fa33;border-radius:6px;padding:7px 9px;font:12px/1.3 'Geist Mono',monospace;color:#e6e9ee">C:\code\pfm-backend</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:6px 11px;font-size:13px;color:#e6e9ee">Browse…</span></div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap"><span style="background:#0b0f14;border:1px solid #f97316;color:#fdba74;border-radius:6px;padding:1px 8px;font:11px/18px 'Geist Mono',monospace">pfm-backend</span><span style="background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:1px 8px;font:11px/18px 'Geist Mono',monospace;color:#b6bfcc">pfm-web</span><span style="background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:1px 8px;font:11px/18px 'Geist Mono',monospace;color:#b6bfcc">monet</span><span style="background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:1px 8px;font:11px/18px 'Geist Mono',monospace;color:#b6bfcc">infra</span></div>
+            </label>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+              <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b6bfcc">Floor name<span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:7px 9px;font-size:13px;color:#e6e9ee">REV-1290 export to CSV</span></label>
+              <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b6bfcc">Lead agent<span style="display:flex;align-items:center;gap:7px;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:7px 9px;font-size:13px;color:#e6e9ee"><i style="width:9px;height:9px;border-radius:3px;background:#f97316"></i>Tech Lead<span style="font:500 10px/1 'Geist Mono',monospace;color:#c4b5fd">opus</span><span style="margin-left:auto;color:#8b95a3">▾</span></span></label>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b6bfcc">First task <span style="color:#8b95a3">optional; leave empty to type it in the terminal</span><span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:7px 9px;font-size:13px;color:#e6e9ee;min-height:46px;line-height:1.45">Add CSV export to the transactions list, behind the existing feature flag.</span></label>
+            <div style="display:flex;flex-direction:column;gap:10px;border:1px solid #2a313b;border-radius:8px;padding:10px 12px">
+              <span style="font-size:12px;color:#60a5fa">▾ Fewer options</span>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#b6bfcc"><span style="width:84px">Model</span>
+                <div style="display:flex;border:1px solid #2a313b;border-radius:7px;overflow:hidden;font:500 12px/1 'Geist Mono',monospace;white-space:nowrap"><span style="padding:6px 9px;background:#1e2a3a;box-shadow:inset 0 0 0 1px #60a5fa;color:#e6e9ee">agent's (opus)</span><span style="padding:6px 9px;border-left:1px solid #2a313b">sonnet</span><span style="padding:6px 9px;border-left:1px solid #2a313b">opus</span><span style="padding:6px 9px;border-left:1px solid #2a313b">haiku</span><span style="padding:6px 9px;border-left:1px solid #2a313b">fable</span></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#b6bfcc"><span style="width:84px">Permissions</span><span style="flex:1;display:flex;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 9px;font-size:13px;color:#e6e9ee;white-space:nowrap">Ask before edits and commands (default)<span style="margin-left:auto;color:#8b95a3">▾</span></span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#e6e9ee"><span style="width:26px;height:14px;border-radius:7px;background:#2563eb;position:relative;flex:none"><span style="position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span>Work in its own git worktree <span style="font:400 12px/1 'Geist Mono',monospace;color:#8b95a3">branch worktree-rev-1290-export-to-csv</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="background:#2563eb;color:#fff;border-radius:7px;padding:7px 14px;font-size:13px;font-weight:500;white-space:nowrap">Open floor</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:7px 11px;font-size:13px">Cancel</span><span style="margin-left:auto;font:400 11px/1 'Geist Mono',monospace;color:#8b95a3;white-space:nowrap">Ctrl+Enter · Esc</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">The dialog opens as a popover from the "+ New floor" tab, and the office stays visible behind it. The "No floors yet" strip in <a href="Office Redesign.dc.html#1b">1b</a> opens the same popover. If no terminal program is found, a red line appears above the buttons and Open floor is disabled. Custom agents that haven't been synced yet are labelled "sync first" in the Lead agent list.</div>
+    </div>
+
+    <!-- ========== 4b FLOOR STRIP STATES -->
+    <div id="4b" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">4b</span><span style="font:600 16px/1 Geist,sans-serif">Floor tab and floor strip, by state</span></div>
+      <div style="width:1440px;display:flex;flex-direction:column;gap:1px;background:#2a313b;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #2a313b">
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b"><div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:200px;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #60a5fa"><i style="display:block;width:10px;height:10px;border-radius:50%;border:2px solid #fb923c;border-top-color:transparent;box-sizing:border-box"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">REV-1290</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#fdba74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">starting in Windows Terminal…</span></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#161b22;font-size:13px;white-space:nowrap"><span style="font:700 13px/1 'Geist Mono',monospace">REV-1290</span><span style="color:#8b95a3">task</span><span style="font-weight:600">Add CSV export to the transactions list</span><span style="color:#8b95a3;font:12px 'Geist Mono',monospace">pfm-backend</span><span style="margin-left:auto;display:flex;align-items:center;gap:8px;color:#fdba74"><i style="width:10px;height:10px;border-radius:50%;border:2px solid #fb923c;border-top-color:transparent;box-sizing:border-box"></i>Starting in Windows Terminal…</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b"><div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:200px;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #60a5fa"><i style="display:block;width:8px;height:8px;border-radius:50%;border:2px solid #9ca3af;box-sizing:border-box"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">REV-1290</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#8b95a3">open in terminal</span></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#2a1708;border-left:3px solid #c2410c;font-size:13px;white-space:nowrap;color:#fed7aa;min-height:52px"><span style="font:700 13px/1 'Geist Mono',monospace;color:#ffedd5">REV-1290</span><span style="white-space:normal;line-height:1.4">Claude Code is open in Windows Terminal. <b style="color:#ffedd5">Type your first task there.</b> The first time you use a folder, Claude Code asks whether you trust it.</span><span style="margin-left:auto;color:#fdba74;font-size:12px">Hide</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b"><div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:200px;height:40px;padding:0 10px;border-radius:8px;border:1px solid #60a5fa"><i style="display:block;width:8px;height:8px;border-radius:1px;background:#4b5563"></i><span style="font:600 13px/1.2 'Geist Mono',monospace;color:#b6bfcc">sample</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#8b95a3">closed today 15:27</span></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#161b22;font-size:13px;white-space:nowrap;min-height:52px"><span style="font:700 13px/1 'Geist Mono',monospace">sample</span><span style="color:#8b95a3">task</span><span style="font-weight:600">try the demo inbox</span><span style="display:flex;align-items:center;gap:6px;color:#8b95a3"><i style="width:8px;height:8px;border-radius:1px;background:#4b5563"></i>Closed today 15:27</span><span style="margin-left:auto;display:flex;gap:8px;align-items:center"><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 11px">Reopen in terminal</span><span style="color:#8b95a3;padding:5px 6px">Remove floor</span></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b"><div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:200px;height:40px;padding:0 10px;border-radius:8px;background:#2a1215;border:1px solid #991b1b"><span style="font:800 11px/1 Geist,sans-serif;color:#f87171">✕</span><span style="font:600 13px/1.2 'Geist Mono',monospace">infra</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#fca5a5">failed to start</span></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#2a1215;border-left:3px solid #991b1b;font-size:13px;white-space:nowrap;color:#fecaca;min-height:52px"><span style="font:700 13px/1 'Geist Mono',monospace;color:#fee2e2">infra</span><span>Couldn't start: <span style="font-family:'Geist Mono',monospace">claude</span> was not found on PATH.</span><span style="margin-left:auto;display:flex;gap:8px"><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 11px;color:#e6e9ee">Edit and retry</span><span style="color:#fca5a5;padding:5px 6px">Remove floor</span></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b;font:500 11px/1.3 'Geist Mono',monospace;color:#8b95a3">RENAMING</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#161b22;font-size:13px;white-space:nowrap;min-height:52px"><span style="background:#0f1318;border:1px solid #60a5fa;border-radius:5px;padding:3px 8px;font:700 13px/1.2 'Geist Mono',monospace;width:200px">REV-1234 date filter<span style="border-left:1.5px solid #e6e9ee"></span></span><span style="color:#8b95a3;font-size:12px">Enter saves · Esc cancels</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:240px minmax(0,1fr);background:#0f1318">
+          <div style="display:flex;align-items:center;padding:12px 16px;border-right:1px solid #2a313b;font:500 11px/1.3 'Geist Mono',monospace;color:#8b95a3">EDITING THE OFFICE</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#2a1708;border-top:1px solid #f97316;border-bottom:1px solid #f97316;font-size:13px;white-space:nowrap;min-height:52px"><span style="font-weight:600;color:#ffedd5">Office editor</span><span style="color:#fed7aa">Default office · unsaved changes</span><span style="color:#fdba74;font-size:12px">Drag to move · right-drag pans · wheel zooms · R rotates · Delete removes</span><span style="margin-left:auto;background:#f97316;color:#111;border-radius:7px;padding:5px 11px;font-weight:600">Exit editor</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 4c OFFICE EDITOR -->
+    <div id="4c" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">4c</span><span style="font:600 16px/1 Geist,sans-serif">Office editor · top view, room selected</span></div>
+      <div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0f1318;font-size:14px;display:grid;grid-template-rows:56px 52px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #2a313b;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 Geist,system-ui,sans-serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden;opacity:.45"><div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px dashed #3a4350;border-radius:8px;color:#b6bfcc;font:600 13px/1 'Geist Mono',monospace;white-space:nowrap;flex:none"><span style="color:#f97316;font-size:16px">+</span>New floor</div></nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none"><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Directory</span><span style="background:#3a2414;border:1px solid #f97316;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Exit editor</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Settings</span></div>
+        </header>
+        <div style="display:flex;align-items:center;gap:12px;padding:0 16px;background:#2a1708;border-bottom:1px solid #f97316;font-size:13px;white-space:nowrap"><span style="font-weight:600;color:#ffedd5">Office editor</span><span style="color:#fed7aa">Default office · 2 unsaved changes</span><span style="margin-left:auto;color:#fdba74;font-size:12px">Drag to move · right-drag pans · wheel zooms</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0">
+          <div style="position:relative;background:#141920;min-height:0">
+            <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="modern" scenario="empty" labels="redesign" view="top" select-room="data-room" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+            <div style="position:absolute;left:14px;top:14px;display:flex;gap:4px;white-space:nowrap;background:#161b22f2;border:1px solid #2a313b;border-radius:9px;padding:4px;font-size:13px">
+              <span style="background:#3a2414;border:1px solid #f97316;border-radius:6px;padding:5px 10px">Select / move</span><span style="border:1px solid transparent;border-radius:6px;padding:5px 10px;color:#b6bfcc">Draw room</span><span style="width:1px;background:#2a313b;margin:2px 4px"></span><span style="border-radius:6px;padding:5px 10px;color:#b6bfcc">3D view</span><span style="width:1px;background:#2a313b;margin:2px 4px"></span><span style="border-radius:6px;padding:5px 8px;color:#b6bfcc" title="Ctrl+Z">↶ Undo</span><span style="border-radius:6px;padding:5px 8px;color:#5b6573" title="Ctrl+Y">↷ Redo</span>
+            </div>
+            <div style="position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;background:#161b22f2;border:1px solid #2a313b;border-radius:9px;padding:10px;width:420px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#fdba74">FURNITURE · CLICK TO PLACE</div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:12px">
+                <span style="background:#3a2414;border:1px solid #f97316;border-radius:6px;padding:4px 6px">Desk (a seat)</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Plant</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Sofa</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Meeting table</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Whiteboard</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Coffee counter</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Bookshelf</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Rug</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Floor lamp</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Server rack</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Water cooler</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:6px;padding:4px 6px">Arcade cabinet</span>
+              </div>
+            </div>
+          </div>
+          <aside style="display:flex;flex-direction:column;border-left:1px solid #f97316;background:#161b22;min-height:0;overflow:hidden">
+            <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid #2a313b">
+              <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;display:flex;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 8px;font-size:13px;white-space:nowrap">Default office <span style="color:#86efac;font-size:11px;margin-left:6px;align-self:center">in use</span><span style="margin-left:auto;color:#8b95a3">▾</span></span><span style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:6px;color:#b6bfcc">⋯</span></div>
+              <div style="display:flex;gap:6px"><span style="background:#f97316;color:#111;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:600">Save *</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:5px 10px;font-size:13px;white-space:nowrap">Save as new</span><span style="color:#b6bfcc;padding:5px 6px;font-size:13px">Discard</span></div>
+              <div style="font-size:11px;color:#8b95a3">⋯ holds Export, Import, Use this layout, Factory reset and Delete</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0">
+              <div style="display:flex;align-items:center;gap:8px"><span style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#fdba74">ROOM</span><span style="font-size:12px;color:#8b95a3">x 7 · z 7 · 7 × 7</span></div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Name<span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;font-size:13px;color:#e6e9ee">Data Room</span></label>
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Subtitle<span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;font-size:13px;color:#e6e9ee">on demand</span></label>
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Kind<span style="display:flex;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;font-size:13px;color:#e6e9ee">work<span style="margin-left:auto;color:#8b95a3">▾</span></span></label>
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Floor · walls<span style="display:flex;gap:6px"><span style="flex:1;height:28px;border-radius:6px;background:#2a3441;border:1px solid #3a4350"></span><span style="flex:1;height:28px;border-radius:6px;background:#3d4757;border:1px solid #3a4350"></span></span></div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+                <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8b95a3">x<span style="background:#0f1318;border:1px solid #2a313b;border-radius:5px;padding:4px 6px;font:12px 'Geist Mono',monospace;color:#e6e9ee">7</span></label><label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8b95a3">z<span style="background:#0f1318;border:1px solid #2a313b;border-radius:5px;padding:4px 6px;font:12px 'Geist Mono',monospace;color:#e6e9ee">7</span></label><label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8b95a3">width<span style="background:#0f1318;border:1px solid #2a313b;border-radius:5px;padding:4px 6px;font:12px 'Geist Mono',monospace;color:#e6e9ee">7</span></label><label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8b95a3">depth<span style="background:#0f1318;border:1px solid #2a313b;border-radius:5px;padding:4px 6px;font:12px 'Geist Mono',monospace;color:#e6e9ee">7</span></label>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#b6bfcc">Who sits here
+                <div style="display:flex;flex-wrap:wrap;gap:5px">
+                  <span style="display:flex;align-items:center;gap:6px;background:#3a2414;border:1px solid #f97316;border-radius:6px;padding:3px 8px;font-size:12px;color:#e6e9ee"><i style="width:8px;height:8px;border-radius:2px;background:#a855f7"></i>Data Engineer ×</span>
+                  <span style="color:#60a5fa;padding:3px 6px">+ Add role</span>
+                </div>
+                <span style="font-size:11px;color:#8b95a3">2 desks = 2 seats. A third Data Engineer would stand.</span>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:4px"><span style="border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:12px">Delete room</span><span style="border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:12px">Delete with furniture</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div style="width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">The right panel is reduced to two blocks: layout actions (rarely used ones move into ⋯) and properties for the current selection. Tools and the furniture palette now float over the canvas. A selected furniture item shows Rotate and Delete, plus Colour for sofas and rugs. The inbox is hidden while editing, as it is today. The tab row dims, but its badge counts stay visible.</div>
+    </div>
+
+    <!-- ========== 4d SETTINGS + THEMES -->
+    <div id="4d" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">4d</span><span style="font:600 16px/1 Geist,sans-serif">Settings sheet with the theme picker</span></div>
+      <div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0f1318;font-size:14px;display:grid;grid-template-rows:56px 44px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #2a313b;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 Geist,system-ui,sans-serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px dashed #3a4350;border-radius:8px;color:#b6bfcc;font:600 13px/1 'Geist Mono',monospace;white-space:nowrap;flex:none"><span style="color:#f97316;font-size:16px">+</span>New floor</div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:170px;flex:none;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #60a5fa"><i style="display:block;width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">REV-1234</span><span style="background:#f97316;color:#111;border-radius:9px;padding:0 6px;font:700 11px/16px 'Geist Mono',monospace">2</span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#fdba74">waiting for you</span></div>
+          </nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none"><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Directory</span><span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Edit office</span><span style="display:flex;align-items:center;gap:6px;background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 10px;font-size:13px;white-space:nowrap"><span style="color:#8b95a3">Theme</span>Modern<span style="color:#8b95a3;font-size:10px">▾</span></span><span style="background:#1e2a3a;border:1px solid #60a5fa;border-radius:7px;padding:6px 11px;font-size:13px">Settings</span></div>
+        </header>
+        <div style="display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #2a313b;background:#161b22;font-size:13px;white-space:nowrap"><span style="font:700 13px/1 'Geist Mono',monospace">REV-1234</span><span style="color:#8b95a3">task</span><span style="font-weight:600">add date-range filter to budget list endpoint</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 400px 52px;min-height:0">
+          <div style="position:relative;background:#141920;min-height:0"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="modern" scenario="busy" labels="redesign" style="position:absolute;inset:0" hint-size="100%,100%"></x-import></div>
+          <aside style="display:flex;flex-direction:column;gap:14px;border-left:1px solid #2a313b;background:#161b22;padding:14px;min-height:0;overflow:hidden">
+            <div style="display:flex;align-items:center"><span style="font:600 16px/1 Geist,sans-serif">Settings</span><span style="margin-left:auto;color:#8b95a3;font-size:18px">×</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">THEME</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div style="display:flex;flex-direction:column;gap:5px"><div style="position:relative;height:92px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 2px #60a5fa"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="modern" scenario="empty" labels="none" focus="17,9,1.6" style="position:absolute;inset:0;pointer-events:none" hint-size="100%,100%"></x-import></div><span style="font-size:12px;font-weight:600">Modern office ✓</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px"><div style="position:relative;height:92px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px #2a313b"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="vikings" scenario="empty" labels="none" focus="17,9,1.6" style="position:absolute;inset:0;pointer-events:none" hint-size="100%,100%"></x-import></div><span style="font-size:12px;color:#b6bfcc">Vikings</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px"><div style="position:relative;height:92px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px #2a313b"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="fantasy" scenario="empty" labels="none" focus="17,9,1.6" style="position:absolute;inset:0;pointer-events:none" hint-size="100%,100%"></x-import></div><span style="font-size:12px;color:#b6bfcc">Fantasy medieval</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px"><div style="position:relative;height:92px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px #2a313b"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="renaissance" scenario="empty" labels="none" focus="17,9,1.6" style="position:absolute;inset:0;pointer-events:none" hint-size="100%,100%"></x-import></div><span style="font-size:12px;color:#b6bfcc">Renaissance</span></div>
+                <div style="display:flex;flex-direction:column;gap:5px"><div style="position:relative;height:92px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px #2a313b"><x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="futuristic" scenario="empty" labels="none" focus="17,9,1.6" style="position:absolute;inset:0;pointer-events:none" hint-size="100%,100%"></x-import></div><span style="font-size:12px;color:#b6bfcc">Futuristic</span></div>
+                <div style="display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px;border:1px dashed #2a313b;border-radius:7px;font-size:12px;color:#8b95a3;line-height:1.4">Status meanings and shapes never change between themes. Only the shades shift.</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:26px;height:14px;border-radius:7px;background:#2563eb;position:relative;flex:none"><span style="position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span>Use themed names<span style="font-size:12px;color:#8b95a3">rooms, buttons, inbox title</span></div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:26px;height:14px;border-radius:7px;background:#2a313b;position:relative;flex:none"><span style="position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#8b95a3"></span></span>Ambient effects<span style="font-size:12px;color:#8b95a3">snow, flicker, holograms</span></div>
+            </div>
+            <div style="height:1px;background:#2a313b"></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">APPROVALS</div>
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.4"><span style="width:26px;height:14px;border-radius:7px;background:#2a313b;position:relative;flex:none;margin-top:2px"><span style="position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#8b95a3"></span></span><span><b>EM away</b>: send every approval straight to the terminal</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">Hand a request back to the terminal after <b>120 s</b>
+                <div style="position:relative;height:16px"><div style="position:absolute;left:0;right:0;top:7px;height:3px;border-radius:2px;background:#2a313b"></div><div style="position:absolute;left:0;width:39%;top:7px;height:3px;border-radius:2px;background:#60a5fa"></div><div style="position:absolute;left:calc(39% - 7px);top:1px;width:14px;height:14px;border-radius:50%;background:#e6e9ee"></div></div>
+              </div>
+            </div>
+            <div style="height:1px;background:#2a313b"></div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">START A FLOOR</div>
+              <span style="color:#b6bfcc">Each Claude Code session is a floor. Start one with the Tech Lead as its main agent:</span>
+              <pre style="margin:0;background:#0b0f14;border:1px solid #2a313b;border-radius:8px;padding:8px 10px;font:12px/1.5 'Geist Mono',monospace">claude --agent claude-office:tech-lead</pre>
+              <span style="font-size:12px;color:#8b95a3">More commands: start · stop · status · open · url · sync</span>
+            </div>
+          </aside>
+          <aside style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border-left:1px solid #2a313b;background:#161b22"><span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:8px;color:#8b95a3;font-size:13px">⇤</span><span style="writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 Geist,sans-serif">Inbox</span><span style="min-width:20px;height:20px;border-radius:10px;background:#f97316;color:#111;display:flex;align-items:center;justify-content:center;font:700 11px/1 'Geist Mono',monospace">2</span></aside>
+        </div>
+      </div>
+      <div style="width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">Settings opens in the inbox's place. The inbox folds to its rail and keeps its badge, and the office stays fully visible. Clicking a theme card previews it on the main canvas straight away (cross-fade, 400 ms). The "Theme ▾" button in the top bar lists the same five themes. Ambient effects are off by default and always off when "reduce motion" is set.</div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,555 @@
+{
+  "modern": {
+    "label": "Modern office",
+    "ui": {
+      "--bg": "#0f1318",
+      "--panel": "#161b22",
+      "--panel-2": "#1c222b",
+      "--line": "#2a313b",
+      "--text": "#e6e9ee",
+      "--muted": "#8b95a3",
+      "--accent": "#f97316",
+      "--accent-2": "#60a5fa",
+      "--primary": "#2563eb",
+      "--danger": "#f87171",
+      "--status-working": "#4ade80",
+      "--status-reviewing": "#facc15",
+      "--status-waiting": "#fb923c",
+      "--status-idle": "#9ca3af",
+      "--status-absent": "#64748b",
+      "--link-delegation": "#60a5fa",
+      "--link-waiting": "#fb923c",
+      "--scene-bg": "#141920",
+      "--ground": "#10151b",
+      "--wall": "#3d4757"
+    },
+    "type": {
+      "--font-ui": "\"Geist\", system-ui, sans-serif",
+      "--font-display": "\"Geist\", system-ui, sans-serif",
+      "--font-mono": "\"Geist Mono\", ui-monospace, monospace",
+      "--radius": "8px",
+      "--radius-card": "9px",
+      "--radius-tag": "6px"
+    },
+    "rooms": [
+      [
+        "ops",
+        "Ops · SRE",
+        "#26313a"
+      ],
+      [
+        "be-room",
+        "BE Room",
+        "#2a3441"
+      ],
+      [
+        "em-office",
+        "EM Office",
+        "#4a3426"
+      ],
+      [
+        "tech-lead",
+        "Tech Lead",
+        "#2a3441"
+      ],
+      [
+        "spec-desk",
+        "Spec Desk",
+        "#2a3441"
+      ],
+      [
+        "fe-room",
+        "FE Room",
+        "#2a3441"
+      ],
+      [
+        "data-room",
+        "Data Room",
+        "#2a3441"
+      ],
+      [
+        "review-room",
+        "Review Room",
+        "#2a3441"
+      ],
+      [
+        "security",
+        "Security",
+        "#2a3441"
+      ],
+      [
+        "qa-lab",
+        "QA Lab",
+        "#2a3441"
+      ],
+      [
+        "library",
+        "Library",
+        "#2d3a33"
+      ],
+      [
+        "hot-desks",
+        "Hot Desks",
+        "#2a3441"
+      ],
+      [
+        "pantry",
+        "Pantry",
+        "#3b3324"
+      ]
+    ],
+    "p3d": {
+      "--3d-wood": "#8b6a4f",
+      "--3d-metal": "#6b7280",
+      "--3d-dark": "#2b3240",
+      "--3d-screen": "#93c5fd",
+      "--3d-plant": "#22c55e",
+      "--3d-pot": "#b45309",
+      "--3d-skin": "#e8b48a",
+      "--3d-pants": "#334155"
+    }
+  },
+  "vikings": {
+    "label": "Vikings",
+    "ui": {
+      "--bg": "#0d1218",
+      "--panel": "#1d1611",
+      "--panel-2": "#2b2f33",
+      "--line": "#4a3828",
+      "--text": "#efe6d6",
+      "--muted": "#b8a68c",
+      "--accent": "#ff8a3d",
+      "--accent-2": "#d8b98a",
+      "--primary": "#ff8a3d",
+      "--danger": "#ffb4a3",
+      "--status-working": "#7fd17a",
+      "--status-reviewing": "#e8c14a",
+      "--status-waiting": "#ff8a3d",
+      "--status-idle": "#a3a9ae",
+      "--status-absent": "#5c544b",
+      "--link-delegation": "#d8b98a",
+      "--link-waiting": "#ff8a3d",
+      "--scene-bg": "#0b1118",
+      "--ground": "#76838f",
+      "--wall": "#4a3424"
+    },
+    "type": {
+      "--font-ui": "\"Alegreya Sans\", system-ui, sans-serif",
+      "--font-display": "\"Cinzel\", Georgia, serif",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--radius": "2px",
+      "--radius-card": "0 (chamfered 14px)",
+      "--radius-tag": "3px"
+    },
+    "rooms": [
+      [
+        "ops",
+        "Longship Dock",
+        "#3d4349"
+      ],
+      [
+        "be-room",
+        "The Forge",
+        "#4b3a2a"
+      ],
+      [
+        "em-office",
+        "Jarl's High Seat",
+        "#5e3b22"
+      ],
+      [
+        "tech-lead",
+        "Chieftain's Table",
+        "#4e3a28"
+      ],
+      [
+        "spec-desk",
+        "Saga Scribe",
+        "#4e3a28"
+      ],
+      [
+        "fe-room",
+        "Rune Carvers",
+        "#4b3a2a"
+      ],
+      [
+        "data-room",
+        "Mímir's Well",
+        "#3b4248"
+      ],
+      [
+        "review-room",
+        "The Thing",
+        "#4e3a28"
+      ],
+      [
+        "security",
+        "Shield Wall",
+        "#40454b"
+      ],
+      [
+        "qa-lab",
+        "Proving Grounds",
+        "#43403a"
+      ],
+      [
+        "library",
+        "Rune Stones",
+        "#3e4436"
+      ],
+      [
+        "hot-desks",
+        "Mercenary Camp",
+        "#4b3a2a"
+      ],
+      [
+        "pantry",
+        "Mead Hall",
+        "#5a4029"
+      ]
+    ],
+    "p3d": {
+      "--3d-oak": "#6b4a2f",
+      "--3d-oak-dark": "#4a3322",
+      "--3d-stone": "#6b737c",
+      "--3d-iron": "#3a3d42",
+      "--3d-ember": "#ff8a3d",
+      "--3d-fur": "#cbbfa6",
+      "--3d-pine": "#2f5d45",
+      "--3d-snow": "#f2f6fa"
+    }
+  },
+  "fantasy": {
+    "label": "Fantasy medieval",
+    "ui": {
+      "--bg": "#12111a",
+      "--panel": "#e9dcb8",
+      "--panel-2": "#f3e9cf",
+      "--line": "#8a6d3b",
+      "--text": "#2b2118",
+      "--text-chrome": "#f3e7cc",
+      "--muted": "#6e5a3a",
+      "--accent": "#9b1c1c",
+      "--accent-2": "#1e3a8a",
+      "--gold": "#d4a63a",
+      "--primary": "#9b1c1c",
+      "--danger": "#7f1d1d",
+      "--status-working": "#5fcf7a",
+      "--status-reviewing": "#f0c64a",
+      "--status-waiting": "#ff9a3c",
+      "--status-idle": "#a8a8b3",
+      "--status-absent": "#55566a",
+      "--link-delegation": "#b49cff",
+      "--link-waiting": "#ff9a3c",
+      "--scene-bg": "#0d0f17",
+      "--ground": "#2c3a2a",
+      "--wall": "#6e727c"
+    },
+    "type": {
+      "--font-ui": "\"Crimson Pro\", Georgia, serif",
+      "--font-display": "\"IM Fell English SC\", Georgia, serif",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--radius": "2px",
+      "--radius-card": "2px",
+      "--radius-tag": "2px"
+    },
+    "rooms": [
+      [
+        "ops",
+        "Gatehouse",
+        "#4a4d55"
+      ],
+      [
+        "be-room",
+        "Smithy",
+        "#4a4640"
+      ],
+      [
+        "em-office",
+        "Throne Room",
+        "#3a2a3e"
+      ],
+      [
+        "tech-lead",
+        "War Room",
+        "#4a4d55"
+      ],
+      [
+        "spec-desk",
+        "Scriptorium",
+        "#4b4436"
+      ],
+      [
+        "fe-room",
+        "Illuminators' Workshop",
+        "#4b4436"
+      ],
+      [
+        "data-room",
+        "Alchemist's Vault",
+        "#353a48"
+      ],
+      [
+        "review-room",
+        "Council Chamber",
+        "#4a4d55"
+      ],
+      [
+        "security",
+        "Watchtower",
+        "#4a4d55"
+      ],
+      [
+        "qa-lab",
+        "Testing Dungeon",
+        "#3a3c42"
+      ],
+      [
+        "library",
+        "Mage Tower Library",
+        "#3a3550"
+      ],
+      [
+        "hot-desks",
+        "Adventurers' Guild",
+        "#4b4436"
+      ],
+      [
+        "pantry",
+        "Tavern",
+        "#5a4029"
+      ]
+    ],
+    "p3d": {
+      "--3d-oak": "#6d4c2f",
+      "--3d-stone": "#7a7e88",
+      "--3d-gold": "#d4a63a",
+      "--3d-crimson": "#9b1c1c",
+      "--3d-royal": "#1e3a8a",
+      "--3d-crystal": "#9ad8ff",
+      "--3d-arcane": "#7c5cff",
+      "--3d-candle": "#ffcf6a"
+    }
+  },
+  "renaissance": {
+    "label": "Renaissance",
+    "ui": {
+      "--bg": "#efe6d2",
+      "--panel": "#f8f2e4",
+      "--panel-2": "#efe4cc",
+      "--line": "#c9b48c",
+      "--text": "#2e2116",
+      "--muted": "#6e5840",
+      "--accent": "#8c2d1a",
+      "--accent-2": "#2f6b5a",
+      "--gold": "#b8892f",
+      "--primary": "#8c2d1a",
+      "--danger": "#8c2d1a",
+      "--status-working": "#2f8a3f",
+      "--status-reviewing": "#b98a0a",
+      "--status-waiting": "#d9580f",
+      "--status-idle": "#7f7568",
+      "--status-absent": "#b9ad97",
+      "--link-delegation": "#6b4a2b",
+      "--link-waiting": "#c2410c",
+      "--scene-bg": "#e9dfc9",
+      "--ground": "#cdb58a",
+      "--wall": "#d6ad72"
+    },
+    "type": {
+      "--font-ui": "\"EB Garamond\", Georgia, serif",
+      "--font-display": "\"Cormorant Garamond\", Georgia, serif",
+      "--font-mono": "\"JetBrains Mono\", ui-monospace, monospace",
+      "--radius": "2px",
+      "--radius-card": "2px",
+      "--radius-tag": "2px"
+    },
+    "rooms": [
+      [
+        "ops",
+        "Waterworks",
+        "#9aa39a"
+      ],
+      [
+        "be-room",
+        "Engineers' Workshop",
+        "#8a6040"
+      ],
+      [
+        "em-office",
+        "Patron's Study",
+        "#e4ddd0"
+      ],
+      [
+        "tech-lead",
+        "Maestro's Studio",
+        "#b8693f"
+      ],
+      [
+        "spec-desk",
+        "Codex Desk",
+        "#b8693f"
+      ],
+      [
+        "fe-room",
+        "Painters' Atelier",
+        "#b8693f"
+      ],
+      [
+        "data-room",
+        "Counting House",
+        "#8a6040"
+      ],
+      [
+        "review-room",
+        "The Accademia",
+        "#e4ddd0"
+      ],
+      [
+        "security",
+        "Locksmiths' Guild",
+        "#8a6040"
+      ],
+      [
+        "qa-lab",
+        "Hall of Experiments",
+        "#b8693f"
+      ],
+      [
+        "library",
+        "Biblioteca",
+        "#8a6040"
+      ],
+      [
+        "hot-desks",
+        "Apprentices' Bench",
+        "#b8693f"
+      ],
+      [
+        "pantry",
+        "Courtyard Loggia",
+        "#d8c6a0"
+      ]
+    ],
+    "p3d": {
+      "--3d-walnut": "#6a4527",
+      "--3d-marble": "#efe9de",
+      "--3d-terracotta": "#b8693f",
+      "--3d-ochre": "#c9973f",
+      "--3d-bronze": "#8a6a2f",
+      "--3d-verdigris": "#2f6b5a",
+      "--3d-sanguine": "#8c2d1a",
+      "--3d-cypress": "#3f5a34"
+    }
+  },
+  "futuristic": {
+    "label": "Futuristic",
+    "ui": {
+      "--bg": "#05070f",
+      "--panel": "rgba(14,22,44,0.72)",
+      "--panel-2": "rgba(22,34,64,0.80)",
+      "--line": "rgba(34,211,238,0.35)",
+      "--text": "#e6f6ff",
+      "--muted": "#8fb4c8",
+      "--accent": "#22d3ee",
+      "--accent-2": "#ff4fd8",
+      "--lime": "#a3ff4f",
+      "--primary": "#22d3ee",
+      "--danger": "#ff5a7a",
+      "--status-working": "#3dffa2",
+      "--status-reviewing": "#ffe14d",
+      "--status-waiting": "#ff8a2a",
+      "--status-idle": "#8b9bb4",
+      "--status-absent": "#3a4660",
+      "--link-delegation": "#22d3ee",
+      "--link-waiting": "#ff8a2a",
+      "--scene-bg": "#05070f",
+      "--ground": "#070b18",
+      "--wall": "rgba(127,216,255,0.22)"
+    },
+    "type": {
+      "--font-ui": "\"Chakra Petch\", system-ui, sans-serif",
+      "--font-display": "\"Space Mono\", ui-monospace, monospace",
+      "--font-mono": "\"Space Mono\", ui-monospace, monospace",
+      "--radius": "0px",
+      "--radius-card": "0px (cut corner 10px)",
+      "--radius-tag": "0px"
+    },
+    "rooms": [
+      [
+        "ops",
+        "Reactor & Docking Control",
+        "#121a2e"
+      ],
+      [
+        "be-room",
+        "Core Systems Bay",
+        "#0f1730"
+      ],
+      [
+        "em-office",
+        "Command Bridge",
+        "#1a1033"
+      ],
+      [
+        "tech-lead",
+        "Ops Deck",
+        "#0f1730"
+      ],
+      [
+        "spec-desk",
+        "Mission Planning",
+        "#0f1730"
+      ],
+      [
+        "fe-room",
+        "Holo Studio",
+        "#101a36"
+      ],
+      [
+        "data-room",
+        "Quantum Data Vault",
+        "#120f30"
+      ],
+      [
+        "review-room",
+        "Review Pod",
+        "#0f1730"
+      ],
+      [
+        "security",
+        "Defense Grid",
+        "#1a0f22"
+      ],
+      [
+        "qa-lab",
+        "Simulation Chamber",
+        "#0f1730"
+      ],
+      [
+        "library",
+        "Archive Core",
+        "#0e1a2a"
+      ],
+      [
+        "hot-desks",
+        "Drone Bay",
+        "#0f1730"
+      ],
+      [
+        "pantry",
+        "Hydroponics Lounge",
+        "#0d2020"
+      ]
+    ],
+    "p3d": {
+      "--3d-hull": "#dfe8f5",
+      "--3d-dark": "#151b2e",
+      "--3d-cyan": "#22d3ee",
+      "--3d-magenta": "#ff4fd8",
+      "--3d-lime": "#a3ff4f",
+      "--3d-glass": "rgba(154,216,255,0.45)",
+      "--3d-halo-opacity": "0.55"
+    }
+  }
+}

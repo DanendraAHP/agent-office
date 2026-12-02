@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><meta name="design_doc_mode" content="canvas"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#07090c;color:#e6e9ee;font-family:Geist,system-ui,sans-serif}a{color:#60a5fa}a:hover{color:#93c5fd}</style></helmet>
+
+<section style="padding:64px 64px 40px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:1100px">
+    <div style="font:600 12px/1 'Geist Mono',monospace;letter-spacing:2px;color:#f97316">TURN 2 · INBOX, AGENT EDITOR, AGENT BUILDER</div>
+    <div style="font:600 30px/1.2 Geist,sans-serif;letter-spacing:-0.4px">Act and edit without leaving the floor</div>
+    <div style="font:400 15px/1.5 Geist,sans-serif;color:#8b95a3;text-wrap:pretty">The Directory opens as a split view. It takes the left two thirds of the screen, and the office shrinks into the right third, zoomed in on the selected agent's room. The inbox rail stays visible, so you can still approve requests while editing.</div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+
+    <!-- ============================ 2a INBOX STATES -->
+    <div id="2a" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">2a</span><span style="font:600 16px/1 Geist,sans-serif">Inbox cards and rail</span></div>
+      <div style="width:1440px;display:grid;grid-template-columns:repeat(4,336px) 52px 120px;gap:24px;align-items:start;background:#0f1318;padding:28px;box-sizing:border-box;border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">PERMISSION · SHELL</div>
+          <div style="background:#1c222b;border:1px solid #2a313b;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="white-space:nowrap;background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:0 7px;font:500 11px/18px 'Geist Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font-weight:600;white-space:nowrap">BE Engineer 2</span><span style="margin-left:auto;font:500 12px/1 'Geist Mono',monospace;color:#8b95a3">110s</span></div>
+            <div style="height:2px;background:#0b0f14;border-radius:2px;overflow:hidden"><div style="width:74%;height:100%;background:#fb923c"></div></div>
+            <div style="font:600 14px/1.35 Geist,sans-serif">Run: Run the budget tests</div>
+            <pre style="margin:0;background:#0b0f14;border:1px solid #2a313b;border-radius:8px;padding:9px 10px;font:12px/1.5 'Geist Mono',monospace;white-space:pre-wrap">$ npx jest src/budgets --runInBand</pre>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <span style="display:flex;align-items:center;gap:7px;background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500;box-shadow:0 0 0 2px #0f1318,0 0 0 4px #93c5fd">Approve<kbd style="font:600 10px/1 'Geist Mono',monospace;background:#1d4ed8;border:1px solid #93c5fd66;border-radius:3px;padding:2px 4px">A</kbd></span>
+              <span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Always allow</span>
+              <span style="display:flex;align-items:center;gap:7px;border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:13px">Deny…<kbd style="font:600 10px/1 'Geist Mono',monospace;border:1px solid #7f1d1d;border-radius:3px;padding:2px 4px">D</kbd></span>
+              <span style="color:#b6bfcc;padding:5px 8px;font-size:13px">To terminal</span>
+            </div>
+          </div>
+          <div style="font-size:12px;line-height:1.45;color:#8b95a3">The A and D hints appear only on the oldest card, because that's the one the shortcuts act on. The focus ring is shown on Approve.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">PERMISSION · DIFF</div>
+          <div style="background:#1c222b;border:1px solid #2a313b;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="white-space:nowrap;background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:0 7px;font:500 11px/18px 'Geist Mono',monospace">goals</span><i style="width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font-weight:600;white-space:nowrap">FE Engineer</span><span style="margin-left:auto;font:500 12px/1 'Geist Mono',monospace;color:#8b95a3">84s</span></div>
+            <div style="height:2px;background:#0b0f14;border-radius:2px;overflow:hidden"><div style="width:56%;height:100%;background:#fb923c"></div></div>
+            <div style="font:600 14px/1.35 Geist,sans-serif">Edit: src/goals/GoalCard.tsx</div>
+            <pre style="margin:0;background:#0b0f14;border:1px solid #2a313b;border-radius:8px;padding:9px 10px;font:12px/1.55 'Geist Mono',monospace;white-space:pre-wrap"><div style="color:#8b95a3">@@ -12,4 +12,6 @@</div><div style="color:#fca5a5">- const pct = saved / target;</div><div style="color:#86efac">+ const pct = target ? saved / target : 0;</div><div style="color:#86efac">+ const done = pct &gt;= 1;</div><div>  return (</div></pre>
+            <div style="display:flex;align-items:center;gap:6px;font:400 11px/1 'Geist Mono',monospace;color:#8b95a3"><span style="color:#86efac">+2</span><span style="color:#fca5a5">−1</span><span>· 1 file</span><span style="margin-left:auto;color:#60a5fa">Expand</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500">Approve</span>
+              <span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Always allow</span>
+              <span style="border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:13px">Deny…</span>
+              <span style="color:#b6bfcc;padding:5px 8px;font-size:13px">To terminal</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">QUESTION · DENY WITH NOTE</div>
+          <div style="background:#1c222b;border:1px solid #2a313b;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="white-space:nowrap;background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:0 7px;font:500 11px/18px 'Geist Mono',monospace">REV-1234</span><i style="width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font-weight:600;white-space:nowrap">Data Engineer</span><span style="font:600 10px/1 'Geist Mono',monospace;color:#93c5fd;border:1px solid #1d4ed8;border-radius:4px;padding:2px 4px">QUESTION</span><span style="margin-left:auto;font:500 12px/1 'Geist Mono',monospace;color:#8b95a3">110s</span></div>
+            <div style="height:2px;background:#0b0f14;border-radius:2px;overflow:hidden"><div style="width:76%;height:100%;background:#60a5fa"></div></div>
+            <div style="font:600 14px/1.35 Geist,sans-serif">Run the new index migration on staging now?</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500">Yes, run it</span><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500">Wait for review</span></div>
+            <div style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 8px;font-size:13px;color:#8b95a3">Optional note to the agent</div>
+          </div>
+          <div style="background:#1c222b;border:1px solid #2a313b;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="white-space:nowrap;background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:0 7px;font:500 11px/18px 'Geist Mono',monospace">REV-1234</span><span style="font-weight:600">SRE</span><span style="margin-left:auto;font:500 12px/1 'Geist Mono',monospace;color:#8b95a3">62s</span></div>
+            <div style="font:600 14px/1.35 Geist,sans-serif">Run: kubectl rollout restart deploy/api</div>
+            <div style="background:#0f1318;border:1px solid #60a5fa;box-shadow:0 0 0 2px #60a5fa44;border-radius:6px;padding:6px 8px;font-size:13px;min-height:36px">Not on staging yet. Wait for the migration, then ask again.</div>
+            <div style="display:flex;gap:6px;align-items:center"><span style="border:1px solid #7f1d1d;background:#2a1215;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:13px">Deny</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Back</span><span style="margin-left:auto;font:400 11px/1 'Geist Mono',monospace;color:#8b95a3">Enter sends</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">ABOUT TO TIME OUT · HANDED BACK</div>
+          <div style="background:#2a1708;border:1px solid #c2410c;border-radius:9px;padding:10px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="white-space:nowrap;background:#0b0f14;border:1px solid #2a313b;border-radius:6px;padding:0 7px;font:500 11px/18px 'Geist Mono',monospace">monet</span><i style="width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font-weight:600;white-space:nowrap">QA Engineer</span><span style="margin-left:auto;font:700 12px/1 'Geist Mono',monospace;color:#fdba74">8s</span></div>
+            <div style="height:3px;background:#0b0f14;border-radius:2px;overflow:hidden"><div style="width:7%;height:100%;background:#f87171"></div></div>
+            <div style="font:600 14px/1.35 Geist,sans-serif">Run: Start the dev server</div>
+            <pre style="margin:0;background:#0b0f14;border:1px solid #2a313b;border-radius:8px;padding:9px 10px;font:12px/1.5 'Geist Mono',monospace">$ npm run dev -- --port 3000</pre>
+            <div style="font-size:12px;color:#fed7aa">Goes back to the terminal in 8 s</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500">Approve</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Always allow</span><span style="border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:5px 10px;font-size:13px">Deny…</span></div>
+          </div>
+          <div style="background:#161b22;border:1px dashed #3a4350;border-radius:9px;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:12px;color:#8b95a3">
+            <i style="width:8px;height:8px;border-radius:1px;background:#4b5563"></i><span><b style="color:#b6bfcc">QA Engineer</b> · Start the dev server went back to the terminal</span><span style="margin-left:auto;color:#60a5fa;white-space:nowrap">Undo 4s</span>
+          </div>
+          <div style="font-size:12px;line-height:1.45;color:#8b95a3">Below 15 s the card warms to orange and the bar turns red. Once a request is handed back, the card collapses into a one-line receipt that fades out after 5 s.</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px;writing-mode:vertical-rl;transform:rotate(180deg);height:60px">RAIL</div>
+          <div style="width:52px;height:300px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:#161b22;border:1px solid #2a313b;border-radius:8px;box-sizing:border-box">
+            <span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:8px;color:#8b95a3;font-size:13px">⇤</span>
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 Geist,sans-serif;color:#b6bfcc">Inbox</span>
+            <span style="min-width:20px;height:20px;border-radius:10px;border:1px solid #3a4350;color:#8b95a3;display:flex;align-items:center;justify-content:center;font:600 11px/1 'Geist Mono',monospace">0</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px;height:60px;display:flex;align-items:flex-end">ARRIVING</div>
+          <div style="position:relative;width:120px;height:300px">
+            <div style="position:absolute;right:68px;top:30px;width:150px;background:#1c222b;border:1px solid #fb923c;border-radius:8px;padding:8px;font-size:12px;box-shadow:0 8px 24px #000a;display:flex;flex-direction:column;gap:4px;opacity:.9">
+              <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><b>BE Engineer 2</b></span><span style="color:#b6bfcc">Run the budget tests</span>
+            </div>
+            <div style="position:absolute;right:0;top:0;width:52px;height:300px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:#161b22;border:1px solid #fb923c;border-radius:8px;box-sizing:border-box;box-shadow:0 0 0 3px #fb923c33">
+              <span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:8px;color:#8b95a3;font-size:13px">⇤</span>
+              <span style="writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 Geist,sans-serif;color:#e6e9ee">Inbox</span>
+              <span style="min-width:20px;height:20px;border-radius:10px;background:#f97316;color:#111;display:flex;align-items:center;justify-content:center;font:700 11px/1 'Geist Mono',monospace">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">When a card arrives, the rail pulses and the panel slides open (240 ms). If you're typing in the Directory, the rail only pulses and shows a peek of the card, so focus isn't taken from you. Cards keep the same order everywhere: oldest at the top.</div>
+    </div>
+
+    <!-- ============================ 2b AGENT EDITOR -->
+    <div id="2b" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">2b</span><span style="font:600 16px/1 Geist,sans-serif">Directory › Roster · agent editor, split with the office</span></div>
+      <div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0f1318;color:#e6e9ee;font-family:Geist,system-ui,sans-serif;font-size:14px;display:grid;grid-template-rows:56px minmax(0,1fr);grid-template-columns:minmax(0,1fr);border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <header style="display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #2a313b;min-width:0">
+          <div style="display:flex;align-items:center;flex:none;white-space:nowrap;font:700 14px/1 Geist,system-ui,sans-serif;letter-spacing:-0.1px;color:inherit">Claude Workspace</div>
+          <nav style="display:flex;gap:6px;align-items:center;flex:1;min-width:0;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px dashed #3a4350;border-radius:8px;color:#b6bfcc;font:600 13px/1 'Geist Mono',monospace;white-space:nowrap;flex:none"><span style="color:#f97316;font-size:16px">+</span>New floor</div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:170px;flex:none;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #60a5fa"><i style="display:block;width:10px;height:9px;background:#fb923c;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">REV-1234</span><span style="background:#f97316;color:#111;border-radius:9px;padding:0 6px;font:700 11px/16px 'Geist Mono',monospace">2</span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#fdba74">waiting for you</span></div>
+            <div style="display:grid;grid-template-columns:auto 1fr auto;column-gap:7px;align-items:center;width:120px;flex:none;height:40px;padding:0 10px;border-radius:8px;background:#161b22;border:1px solid #2a313b"><i style="display:block;width:8px;height:8px;border-radius:50%;background:#4ade80"></i><span style="font:600 13px/1.2 'Geist Mono',monospace">goals</span><span></span><span style="grid-column:1/-1;font:400 11px/1.3 'Geist Mono',monospace;color:#8b95a3">working</span></div>
+          </nav>
+          <div style="display:flex;align-items:center;gap:6px;flex:none">
+            <span style="background:#1e2a3a;border:1px solid #60a5fa;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Directory</span>
+            <span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Edit office</span>
+            <span style="display:flex;align-items:center;gap:6px;background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 10px;font-size:13px;white-space:nowrap"><span style="color:#8b95a3">Theme</span>Modern<span style="color:#8b95a3;font-size:10px">▾</span></span>
+            <span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px;white-space:nowrap">Settings</span>
+          </div>
+        </header>
+        <div style="display:grid;grid-template-columns:148px 252px minmax(0,1fr) 360px 52px;min-height:0">
+          <!-- directory rail -->
+          <nav style="display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-right:1px solid #2a313b;background:#0f1318">
+            <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1.5px;color:#8b95a3;padding:4px 8px 10px">DIRECTORY</div>
+            <span style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;background:#1e2a3a;color:#e6e9ee;font-weight:500">Roster<span style="margin-left:auto;font:500 11px/1 'Geist Mono',monospace;color:#93c5fd">12</span></span>
+            <span style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;color:#b6bfcc">Skills<span style="margin-left:auto;font:500 11px/1 'Geist Mono',monospace;color:#8b95a3">9</span></span>
+            <span style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;color:#b6bfcc">Tools<span style="margin-left:auto;font:500 11px/1 'Geist Mono',monospace;color:#8b95a3">31</span></span>
+            <span style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;color:#b6bfcc">MCP servers<span style="margin-left:auto;display:flex;align-items:center;gap:5px;font:500 11px/1 'Geist Mono',monospace;color:#8b95a3"><i style="width:7px;height:7px;background:#f87171;transform:rotate(45deg)"></i>4</span></span>
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding:8px 4px 0;border-top:1px solid #2a313b">
+              <span style="font-size:12px;color:#b6bfcc;padding:4px">Sync to Claude Code</span>
+              <span style="font-size:12px;color:#b6bfcc;padding:4px">Export plugin</span>
+              <span style="font-size:12px;color:#8b95a3;padding:4px">⇤ Back to office <kbd style="font:500 10px/1 'Geist Mono',monospace;border:1px solid #3a4350;border-radius:3px;padding:1px 4px">Esc</kbd></span>
+            </div>
+          </nav>
+          <!-- tree -->
+          <div style="display:flex;flex-direction:column;border-right:1px solid #2a313b;min-height:0">
+            <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-bottom:1px solid #2a313b">
+              <div style="display:flex;gap:6px"><span style="flex:1;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;font-size:13px;color:#8b95a3">Search agents</span><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:500;white-space:nowrap">New agent</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;padding:6px 0;font-size:13px">
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#64748b"></i><span style="flex:1">Engineer</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">base</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#93c5fd">sonnet</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#3b82f6"></i><span style="flex:1">BE Engineer</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#8b95a3">↑ sonnet</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px;background:#1e2a3a;box-shadow:inset 2px 0 0 #60a5fa"><i style="width:10px;height:10px;border-radius:3px;background:#a855f7"></i><span style="flex:1;font-weight:600">Data Engineer</span><span style="font-size:10px;border:1px solid #1d4ed8;border-radius:4px;padding:0 4px;color:#93c5fd">customized</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#c4b5fd">opus</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#06b6d4"></i><span style="flex:1">FE Engineer</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#8b95a3">↑ sonnet</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#22c55e"></i><span style="flex:1">QA Engineer</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#86efac">haiku</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#ef4444"></i><span style="flex:1">SRE</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#8b95a3">↑ sonnet</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#64748b"></i><span style="flex:1">Reviewer</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">base</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#c4b5fd">opus</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#eab308"></i><span style="flex:1">Distinguished Eng.</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">built-in</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px 5px 26px"><i style="width:10px;height:10px;border-radius:3px;background:#ef4444"></i><span style="flex:1">Security Reviewer</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">built-in</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#ec4899"></i><span style="flex:1">Spec Writer</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">built-in</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#f97316"></i><span style="flex:1">Tech Lead</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">built-in</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#c4b5fd">opus</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#ec4899"></i><span style="flex:1">Tech Writer</span><span style="font-size:10px;border:1px solid #2a313b;border-radius:4px;padding:0 4px;color:#8b95a3">built-in</span><span style="font:500 10px/1 'Geist Mono',monospace;color:#86efac">haiku</span></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:5px 10px"><i style="width:10px;height:10px;border-radius:3px;background:#64748b"></i><span style="flex:1;color:#fca5a5">Migration Bot</span><span style="font-size:10px;border:1px solid #991b1b;border-radius:4px;padding:0 4px;color:#fca5a5">! extends missing</span></div>
+            </div>
+          </div>
+          <!-- editor -->
+          <div style="display:flex;flex-direction:column;min-width:0;min-height:0">
+            <div style="display:flex;align-items:flex-end;gap:12px;padding:12px 18px 0;border-bottom:1px solid #2a313b">
+              <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:10px">
+                <span style="font:600 18px/1.2 Geist,sans-serif">Data Engineer</span>
+                <span style="font:400 12px/1 'Geist Mono',monospace;color:#8b95a3">engineer › data-engineer</span>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:16px;font-size:13px">
+                <span style="padding:0 2px 10px;border-bottom:2px solid #60a5fa;font-weight:600">Settings</span>
+                <span style="padding:0 2px 10px;color:#8b95a3">Compiled .md</span>
+              </div>
+            </div>
+            <div style="flex:1;min-height:0;overflow:hidden;padding:14px 18px;display:flex;flex-direction:column;gap:16px">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Display name<span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 8px;font-size:13px;color:#e6e9ee">Data Engineer</span></label>
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Extends<span style="display:flex;background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 8px;font-size:13px;color:#e6e9ee">Engineer (engineer)<span style="margin-left:auto;color:#8b95a3">▾</span></span></label>
+              </div>
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Description <span style="color:#8b95a3">Claude reads this to decide when to delegate.</span><span style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:6px 8px;font-size:13px;color:#e6e9ee;line-height:1.4">Owns schemas, migrations and queries. Every migration ships with a rollback.</span></label>
+
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 13px/1 Geist,sans-serif">Model</span><span style="font-size:12px;color:#8b95a3">Inherit uses Engineer's choice, or the floor's default.</span></div>
+                <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+                  <div style="display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #2a313b;border-radius:8px;background:#161b22"><span style="font:600 13px/1 Geist,sans-serif">Inherit</span><span style="font:400 11px/1.35 'Geist Mono',monospace;color:#8b95a3">Sonnet from Engineer</span></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #2a313b;border-radius:8px;background:#161b22"><span style="display:flex;align-items:center;gap:6px;font:600 13px/1 Geist,sans-serif"><i style="width:7px;height:7px;border-radius:50%;background:#60a5fa"></i>Sonnet</span><span style="font-size:11px;line-height:1.35;color:#8b95a3">Balanced default for everyday coding.</span></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #a78bfa;border-radius:8px;background:#221c35;box-shadow:0 0 0 1px #a78bfa55"><span style="display:flex;align-items:center;gap:6px;font:600 13px/1 Geist,sans-serif"><i style="width:7px;height:7px;border-radius:50%;background:#c4b5fd"></i>Opus<span style="margin-left:auto;font-size:11px;color:#c4b5fd">✓</span></span><span style="font-size:11px;line-height:1.35;color:#c9c2e6">Deepest reasoning, slower and pricier.</span></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #2a313b;border-radius:8px;background:#161b22"><span style="display:flex;align-items:center;gap:6px;font:600 13px/1 Geist,sans-serif"><i style="width:7px;height:7px;border-radius:50%;background:#86efac"></i>Haiku</span><span style="font-size:11px;line-height:1.35;color:#8b95a3">Fast and light for routine work.</span></div>
+                  <div style="display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid #2a313b;border-radius:8px;background:#161b22"><span style="display:flex;align-items:center;gap:6px;font:600 13px/1 Geist,sans-serif"><i style="width:7px;height:7px;border-radius:50%;background:#fcd34d"></i>Fable</span><span style="font-size:11px;line-height:1.35;color:#8b95a3">Creative, expressive writing and ideas.</span></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="font-size:12px;color:#b6bfcc;width:44px">Effort</span>
+                  <div style="display:flex;border:1px solid #2a313b;border-radius:7px;overflow:hidden;font:500 12px/1 'Geist Mono',monospace">
+                    <span style="padding:6px 10px;color:#8b95a3">inherit</span><span style="padding:6px 10px;border-left:1px solid #2a313b;color:#b6bfcc">low</span><span style="padding:6px 10px;border-left:1px solid #2a313b;color:#b6bfcc">medium</span><span style="padding:6px 10px;border-left:1px solid #60a5fa;background:#1e2a3a;color:#e6e9ee;box-shadow:inset 0 0 0 1px #60a5fa">high</span><span style="padding:6px 10px;border-left:1px solid #2a313b;color:#b6bfcc">xhigh</span><span style="padding:6px 10px;border-left:1px solid #2a313b;color:#b6bfcc">max</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 13px/1 Geist,sans-serif">Capabilities</span><span style="font-size:12px;color:#8b95a3">Blue chips are inherited. Click one to cross it out for this agent.</span></div>
+                <div style="display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px 10px;align-items:start;font-size:12px">
+                  <span style="color:#b6bfcc;padding-top:5px">Skills</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px">
+                    <span style="display:flex;align-items:center;gap:5px;background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">conventional-commits<span style="font:400 10px/1 Geist,sans-serif;color:#7aa2d6">from Engineer</span></span>
+                    <span style="display:flex;align-items:center;gap:6px;background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">postgres-migrations<span style="color:#8b95a3">×</span></span>
+                    <span style="color:#60a5fa;padding:3px 6px;font-size:12px">+ Add skill</span>
+                  </div>
+                  <span style="color:#b6bfcc;padding-top:5px">Tools</span>
+                  <div style="position:relative;display:flex;flex-wrap:wrap;gap:5px">
+                    <span style="display:flex;align-items:center;gap:5px;background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Read<span style="font:400 10px/1 Geist,sans-serif;color:#7aa2d6">from Engineer</span></span>
+                    <span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Grep</span>
+                    <span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Glob</span>
+                    <span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Edit</span>
+                    <span style="display:flex;align-items:center;gap:5px;background:transparent;border:1px dashed #3a4350;color:#8b95a3;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace;text-decoration:line-through">Write<span style="font:400 10px/1 Geist,sans-serif;text-decoration:none;color:#8b95a3">removed ↺</span></span>
+                    <span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Bash</span>
+                    <span style="display:flex;align-items:center;gap:6px;background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace"><i style="width:7px;height:7px;border-radius:50%;border:1.5px solid #fb923c;box-sizing:border-box"></i>check-migrations.sh<span style="color:#8b95a3">×</span></span>
+                    <span style="color:#e6e9ee;background:#1e2a3a;border:1px solid #60a5fa;border-radius:6px;padding:3px 8px;font-size:12px">+ Add tool</span>
+                    <div style="position:absolute;left:220px;top:30px;width:320px;background:#1c222b;border:1px solid #475569;border-radius:10px;box-shadow:0 16px 40px #000c;z-index:3;display:flex;flex-direction:column;overflow:hidden">
+                      <div style="padding:8px;border-bottom:1px solid #2a313b"><div style="background:#0f1318;border:1px solid #60a5fa;border-radius:6px;padding:5px 8px;font:13px/1.3 'Geist Mono',monospace">post<span style="border-left:1.5px solid #e6e9ee;margin-left:1px"></span></div></div>
+                      <div style="padding:6px 0;display:flex;flex-direction:column;font-size:12px">
+                        <div style="padding:4px 10px;font:600 10px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">MCP · POSTGRES</div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1e2a3a"><span style="width:14px;height:14px;border-radius:3px;background:#2563eb;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center">✓</span><span style="font-family:'Geist Mono',monospace">postgres.query</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px;color:#86efac"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80"></i>allowed</span></div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px"><span style="width:14px;height:14px;border-radius:3px;border:1px solid #475569;box-sizing:border-box"></span><span style="font-family:'Geist Mono',monospace">postgres.list_tables</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px;color:#86efac"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80"></i>allowed</span></div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px"><span style="width:14px;height:14px;border-radius:3px;border:1px solid #475569;box-sizing:border-box"></span><span style="font-family:'Geist Mono',monospace">postgres.execute</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px;color:#fdba74"><i style="width:7px;height:7px;border-radius:50%;border:1.5px solid #fb923c;box-sizing:border-box"></i>asks you</span></div>
+                        <div style="padding:8px 10px 4px;font:600 10px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">SCRIPTS</div>
+                        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px"><span style="width:14px;height:14px;border-radius:3px;border:1px solid #475569;box-sizing:border-box"></span><span style="font-family:'Geist Mono',monospace">seed-postgres.sh</span><span style="margin-left:auto;display:flex;align-items:center;gap:5px;color:#fca5a5"><i style="width:8px;height:8px;background:#f87171;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)"></i>blocked</span></div>
+                      </div>
+                      <div style="padding:8px 10px;border-top:1px solid #2a313b;font-size:12px;color:#60a5fa">+ Add new tool in Directory…</div>
+                    </div>
+                  </div>
+                  <span style="color:#b6bfcc;padding-top:5px">MCP</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:5px">
+                    <span style="display:flex;align-items:center;gap:5px;background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80"></i>github<span style="font:400 10px/1 Geist,sans-serif;color:#7aa2d6">from Engineer</span></span>
+                    <span style="display:flex;align-items:center;gap:6px;background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80"></i>postgres<span style="color:#8b95a3">×</span></span>
+                    <span style="color:#60a5fa;padding:3px 6px;font-size:12px">+ Add server</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #2a313b;border-radius:8px"><span style="font:600 13px/1 Geist,sans-serif">Look and seat</span><i style="width:16px;height:16px;border-radius:4px;background:#a855f7;box-shadow:0 0 0 2px #0f1318,0 0 0 3px #fff"></i><span style="font-size:12px;color:#b6bfcc">glasses · Data Room</span><span style="margin-left:auto;font-size:12px;color:#60a5fa">Edit</span></div>
+                <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #2a313b;border-radius:8px"><span style="font:600 13px/1 Geist,sans-serif">Behaviour</span><span style="font:400 12px/1 'Geist Mono',monospace;color:#b6bfcc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">default · 40 turns · worktree</span><span style="margin-left:auto;font-size:12px;color:#60a5fa">Edit</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="font:600 13px/1 Geist,sans-serif">Instructions</span><span style="color:#93c5fd">▸ Inherited from engineer (14 lines)</span></div>
+                <div style="background:#0f1318;border:1px solid #2a313b;border-radius:6px;padding:8px 10px;font:12px/1.55 'Geist Mono',monospace;color:#e6e9ee;height:64px;overflow:hidden">Every migration ships with a rollback.<br>Never run anything against production.<br>Prefer CREATE INDEX CONCURRENTLY on large tables.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid #2a313b;background:#161b22">
+              <span style="background:#2563eb;color:#fff;border-radius:7px;padding:6px 12px;font-size:13px;font-weight:500">Save</span>
+              <span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px">Create child</span>
+              <span style="border:1px solid #7f1d1d;color:#fca5a5;border-radius:7px;padding:6px 11px;font-size:13px">Reset to built-in</span>
+              <span style="margin-left:auto;font-size:12px;color:#fdba74;display:flex;align-items:center;gap:6px"><i style="width:7px;height:7px;border-radius:50%;background:#fb923c"></i>Unsaved · not synced yet</span>
+            </div>
+          </div>
+          <!-- office mini -->
+          <div style="position:relative;border-left:1px solid #2a313b;background:#141920;min-height:0">
+            <x-import component-from-global-scope="office-scene" from="./office-scene.js" theme="modern" scenario="busy" labels="redesign" selected="data" focus="10.5,10,3.2" style="position:absolute;inset:0" hint-size="100%,100%"></x-import>
+            <div style="position:absolute;left:10px;top:10px;right:10px;display:flex;align-items:center;gap:8px;font:500 11px/1 'Geist Mono',monospace;color:#b6bfcc"><span style="background:#0d1117e6;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;white-space:nowrap">REV-1234 · Data Room</span><span style="margin-left:auto;background:#0d1117e6;border:1px solid #2a313b;border-radius:6px;padding:5px 8px;white-space:nowrap">⤢ Full office</span></div>
+            <div style="position:absolute;left:10px;right:10px;bottom:10px;background:#161b22f2;border:1px solid #2a313b;border-radius:8px;padding:9px 10px;font-size:12px;line-height:1.45;color:#b6bfcc">The preview follows the agent you're editing. Saving updates its look and seat here right away. You can still click characters and use A / D.</div>
+          </div>
+          <!-- rail -->
+          <aside style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border-left:1px solid #2a313b;background:#161b22">
+            <span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:8px;color:#8b95a3;font-size:13px">⇤</span>
+            <span style="writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 Geist,sans-serif;color:#e6e9ee">Inbox</span>
+            <span style="min-width:20px;height:20px;border-radius:10px;background:#f97316;color:#111;display:flex;align-items:center;justify-content:center;font:700 11px/1 'Geist Mono',monospace">2</span>
+          </aside>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">
+        <div><b style="color:#e6e9ee">The roster list shows each agent's model.</b> "↑ sonnet" means the model is inherited. Errors such as a missing parent template show inline. When you click a character in the office, its card shows the same model chip.</div>
+        <div><b style="color:#e6e9ee">The long form is reduced to four blocks:</b> Identity, Model, Capabilities and Instructions. Look/seat and Behaviour fold into summary rows that expand in place, so every current field is still here: kind, room, color, shirt, accessory, permission mode, max turns, worktree, background, memory, base-template toggle and id.</div>
+        <div><b style="color:#e6e9ee">Pickers</b> search the whole Directory and show each item's permission level (● allowed, ○ asks you, ⬣ blocked). "Add new…" opens the Directory's add flow, then returns here with the new item attached.</div>
+      </div>
+    </div>
+
+    <!-- ============================ 2c AGENT BUILDER -->
+    <div id="2c" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="font:700 12px/1 'Geist Mono',monospace;background:#f97316;color:#111;padding:5px 8px;border-radius:5px">2c</span><span style="font:600 16px/1 Geist,sans-serif">Agent builder helper · draft ready for review</span></div>
+      <div style="position:relative;width:1440px;height:900px;overflow:hidden;background:#0f1318;color:#e6e9ee;font-family:Geist,system-ui,sans-serif;font-size:14px;display:grid;grid-template-columns:420px minmax(0,1fr) 52px;border-radius:4px;box-shadow:0 0 0 1px #2a313b">
+        <!-- chat -->
+        <div style="display:flex;flex-direction:column;border-right:1px solid #2a313b;background:#0f1318;min-height:0">
+          <div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-bottom:1px solid #2a313b">
+            <span style="display:flex;gap:8px;align-items:baseline;white-space:nowrap"><span style="font-size:13px;color:#8b95a3">Roster ›</span><span style="font:600 15px/1 Geist,sans-serif">New agent</span></span>
+            <div style="display:flex;align-self:flex-start;border:1px solid #2a313b;border-radius:7px;overflow:hidden;font-size:12px;white-space:nowrap"><span style="padding:5px 9px;background:#1e2a3a;color:#e6e9ee">Describe it</span><span style="padding:5px 9px;border-left:1px solid #2a313b;color:#b6bfcc">From template</span><span style="padding:5px 9px;border-left:1px solid #2a313b;color:#b6bfcc">Blank</span></div>
+          </div>
+          <div style="flex:1;min-height:0;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:14px;font-size:13px;line-height:1.5">
+            <div style="align-self:flex-end;max-width:320px;background:#1e2a3a;border:1px solid #29466e;border-radius:10px 10px 2px 10px;padding:9px 11px">A data engineer who writes Postgres migrations with rollbacks and never touches production.</div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:360px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">DRAFT 1</div>
+              <div style="color:#b6bfcc">I based it on <b style="color:#e6e9ee">Engineer</b>, since it already has Read, Edit and Bash plus your commit rules. I added the postgres MCP server and your <code style="font:12px 'Geist Mono',monospace;background:#232a34;padding:1px 4px;border-radius:3px">check-migrations.sh</code> tool, and blocked postgres.execute against any host whose name ends in <code style="font:12px 'Geist Mono',monospace;background:#232a34;padding:1px 4px;border-radius:3px">-prod</code>.</div>
+            </div>
+            <div style="align-self:flex-end;max-width:320px;background:#1e2a3a;border:1px solid #29466e;border-radius:10px 10px 2px 10px;padding:9px 11px">Make it read-only on main and use Haiku.</div>
+            <div style="display:flex;flex-direction:column;gap:8px;max-width:360px">
+              <div style="font:600 11px/1 'Geist Mono',monospace;letter-spacing:1px;color:#8b95a3">DRAFT 2 · 3 CHANGES</div>
+              <div style="color:#b6bfcc">Switched the model to Haiku and removed Write. I also turned on its own git worktree, so its edits never land on main directly. Review the three highlighted fields on the right.</div>
+            </div>
+          </div>
+          <div style="padding:12px 16px;border-top:1px solid #2a313b;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="background:#161b22;border:1px solid #2a313b;border-radius:14px;padding:3px 10px;font-size:12px;color:#b6bfcc">Explain the tools</span><span style="background:#161b22;border:1px solid #2a313b;border-radius:14px;padding:3px 10px;font-size:12px;color:#b6bfcc">Stricter permissions</span><span style="background:#161b22;border:1px solid #2a313b;border-radius:14px;padding:3px 10px;font-size:12px;color:#b6bfcc">Shorter instructions</span></div>
+            <div style="display:flex;gap:8px;align-items:flex-end;background:#161b22;border:1px solid #3a4350;border-radius:10px;padding:8px 8px 8px 12px"><span style="flex:1;font-size:13px;color:#8b95a3;padding:4px 0">Refine the draft…</span><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:500">Send <span style="opacity:.7">Ctrl↵</span></span></div>
+          </div>
+        </div>
+        <!-- draft -->
+        <div style="display:flex;flex-direction:column;min-width:0;min-height:0">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #2a313b">
+            <span style="font:600 18px/1 Geist,sans-serif">Postgres Migrator</span><span style="font:400 12px/1 'Geist Mono',monospace;color:#8b95a3">engineer › postgres-migrator</span>
+            <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:#fde68a"><i style="width:8px;height:8px;border-radius:2px;background:#facc15"></i>3 changes to review</span>
+            <span style="font-size:12px;color:#60a5fa">Accept all</span>
+          </div>
+          <div style="flex:1;min-height:0;overflow:hidden;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px;align-content:start">
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Extends<div style="display:flex;flex-direction:column;gap:4px;background:#161b22;border:1px solid #2a313b;border-radius:8px;padding:8px 10px"><span style="font-size:13px;color:#e6e9ee">Engineer</span><span style="font-size:12px;color:#8b95a3">Why: already has Read/Edit/Bash and conventional-commits</span></div></div>
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">
+              <span style="display:flex;align-items:center;gap:6px">Model <span style="font:600 10px/1 'Geist Mono',monospace;color:#111;background:#facc15;border-radius:3px;padding:2px 4px">CHANGED</span></span>
+              <div style="display:flex;flex-direction:column;gap:6px;background:#2a2410;border:1px solid #a16207;border-radius:8px;padding:8px 10px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#e6e9ee"><span style="color:#8b95a3;text-decoration:line-through">Sonnet</span>→<span style="display:flex;align-items:center;gap:5px;font-weight:600"><i style="width:7px;height:7px;border-radius:50%;background:#86efac"></i>Haiku</span><span style="margin-left:auto;display:flex;gap:4px"><span style="border:1px solid #166534;color:#86efac;border-radius:5px;padding:2px 7px;font-size:12px">Accept</span><span style="border:1px solid #3a4350;color:#b6bfcc;border-radius:5px;padding:2px 7px;font-size:12px">Reject</span></span></div>
+                <span style="font-size:12px;color:#d6c79a">You asked for Haiku. Effort stays at medium.</span>
+              </div>
+            </div>
+            <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#b6bfcc">
+              <span style="display:flex;align-items:center;gap:6px">Tools <span style="font:600 10px/1 'Geist Mono',monospace;color:#111;background:#facc15;border-radius:3px;padding:2px 4px">CHANGED</span><span style="margin-left:auto;display:flex;gap:4px"><span style="border:1px solid #166534;color:#86efac;border-radius:5px;padding:2px 7px;font-size:12px">Accept</span><span style="border:1px solid #3a4350;color:#b6bfcc;border-radius:5px;padding:2px 7px;font-size:12px">Reject</span></span></span>
+              <div style="display:flex;flex-direction:column;gap:6px;background:#2a2410;border:1px solid #a16207;border-radius:8px;padding:9px 10px">
+                <div style="display:flex;flex-wrap:wrap;gap:5px">
+                  <span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Read</span><span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Grep</span><span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Edit</span><span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">Bash</span>
+                  <span style="border:1px dashed #a16207;color:#d6c79a;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace;text-decoration:line-through">Write</span>
+                  <span style="background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">postgres.query</span>
+                  <span style="background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">check-migrations.sh</span>
+                </div>
+                <span style="font-size:12px;color:#d6c79a">Write removed: "read-only on main". Edits still work inside its own worktree.</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Skills<div style="display:flex;flex-direction:column;gap:6px;background:#161b22;border:1px solid #2a313b;border-radius:8px;padding:8px 10px"><div style="display:flex;flex-wrap:wrap;gap:5px"><span style="background:#132033;border:1px solid #1d4ed8;color:#bfdbfe;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">conventional-commits</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:6px;padding:3px 8px;font:500 12px/1.2 'Geist Mono',monospace">postgres-migrations</span></div><span style="font-size:12px;color:#8b95a3">Why: matches "migrations with rollbacks"</span></div></div>
+            <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">
+              <span style="display:flex;align-items:center;gap:6px">Git worktree <span style="font:600 10px/1 'Geist Mono',monospace;color:#111;background:#facc15;border-radius:3px;padding:2px 4px">CHANGED</span></span>
+              <div style="display:flex;align-items:center;gap:8px;background:#2a2410;border:1px solid #a16207;border-radius:8px;padding:8px 10px;font-size:13px;color:#e6e9ee"><span style="width:26px;height:14px;border-radius:7px;background:#2563eb;position:relative;display:inline-block"><span style="position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff"></span></span>Own git worktree<span style="margin-left:auto;display:flex;gap:4px"><span style="border:1px solid #166534;color:#86efac;border-radius:5px;padding:2px 7px;font-size:12px">Accept</span><span style="border:1px solid #3a4350;color:#b6bfcc;border-radius:5px;padding:2px 7px;font-size:12px">Reject</span></span></div>
+            </div>
+            <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#b6bfcc">Instructions<div style="background:#161b22;border:1px solid #2a313b;border-radius:8px;padding:9px 11px;font:12px/1.6 'Geist Mono',monospace;color:#e6e9ee">Every migration ships with a down migration that you have tested locally.<br>Never connect to a host whose name ends in -prod. If asked to, stop and ask the EM.<br>Prefer CREATE INDEX CONCURRENTLY and batched backfills on tables over 1M rows.</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid #2a313b;background:#161b22">
+            <span style="background:#2563eb;color:#fff;border-radius:7px;padding:6px 12px;font-size:13px;font-weight:500;opacity:.5">Save agent</span>
+            <span style="background:#1c222b;border:1px solid #2a313b;border-radius:7px;padding:6px 11px;font-size:13px;opacity:.5">Save and try it on a new floor</span>
+            <span style="margin-left:auto;font-size:12px;color:#8b95a3">Saving unlocks once you've accepted or rejected every change.</span>
+          </div>
+        </div>
+        <aside style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border-left:1px solid #2a313b;background:#161b22">
+          <span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid #2a313b;border-radius:8px;color:#8b95a3;font-size:13px">⇤</span>
+          <span style="writing-mode:vertical-rl;transform:rotate(180deg);font:600 13px/1 Geist,sans-serif;color:#e6e9ee">Inbox</span>
+          <span style="min-width:20px;height:20px;border-radius:10px;background:#f97316;color:#111;display:flex;align-items:center;justify-content:center;font:700 11px/1 'Geist Mono',monospace">2</span>
+        </aside>
+      </div>
+      <!-- builder states -->
+      <div style="width:1440px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+        <div style="display:flex;flex-direction:column;gap:8px;background:#0f1318;border:1px solid #2a313b;border-radius:8px;padding:14px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">EMPTY · ENTRY</div>
+          <div style="font:600 15px/1.3 Geist,sans-serif">Describe the agent you need</div>
+          <div style="background:#161b22;border:1px solid #3a4350;border-radius:8px;padding:9px 10px;font-size:13px;color:#8b95a3;min-height:54px">e.g. a reviewer who only checks accessibility in React components</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><span style="background:#161b22;border:1px solid #2a313b;border-radius:14px;padding:3px 9px;font-size:12px;color:#b6bfcc">Security-minded reviewer</span><span style="background:#161b22;border:1px solid #2a313b;border-radius:14px;padding:3px 9px;font-size:12px;color:#b6bfcc">Docs updater</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;background:#0f1318;border:1px solid #2a313b;border-radius:8px;padding:14px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">DRAFTING</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b6bfcc">
+            <span style="display:flex;align-items:center;gap:8px"><span style="color:#4ade80">✓</span>Picked a parent: Engineer</span>
+            <span style="display:flex;align-items:center;gap:8px"><span style="color:#4ade80">✓</span>Matched 2 skills and 1 MCP server</span>
+            <span style="display:flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:50%;border:2px solid #60a5fa;border-top-color:transparent;box-sizing:border-box"></i>Writing instructions…</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px"><div style="height:8px;border-radius:4px;background:#1c222b;width:90%"></div><div style="height:8px;border-radius:4px;background:#1c222b;width:70%"></div></div>
+          <span style="font-size:12px;color:#60a5fa">Stop</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;background:#0f1318;border:1px solid #2a313b;border-radius:8px;padding:14px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">ERROR</div>
+          <div style="background:#2a1215;border:1px solid #7f1d1d;border-radius:8px;padding:9px 10px;font-size:13px;line-height:1.45;color:#fecaca">Couldn't reach the model to draft this. Your description is kept.</div>
+          <div style="display:flex;gap:6px"><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Try again</span><span style="color:#b6bfcc;padding:5px 8px;font-size:13px">Fill it in myself</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;background:#0f1318;border:1px solid #2a313b;border-radius:8px;padding:14px">
+          <div style="font:500 11px/1 'Geist Mono',monospace;color:#8b95a3;letter-spacing:1px">SAVED</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="color:#4ade80">✓</span><b>Postgres Migrator</b> saved to the roster</div>
+          <div style="font-size:12px;color:#8b95a3;line-height:1.45">It sits in the Data Room and is ready for the next floor. Sync it to use it from Claude Code directly.</div>
+          <div style="display:flex;gap:6px"><span style="background:#2563eb;color:#fff;border-radius:7px;padding:5px 10px;font-size:13px">Try it on a floor</span><span style="background:#1c222b;border:1px solid #3a4350;border-radius:7px;padding:5px 10px;font-size:13px">Sync</span></div>
+        </div>
+      </div>
+      <div style="width:1440px;font-size:13px;line-height:1.5;color:#b6bfcc">The flow is describe → draft → refine → review → save. Each draft lists what changed. A field the assistant changed turns yellow with a "CHANGED" tag and its own Accept and Reject buttons. If you edit that field by hand, that counts as accepting it. "Try it" opens the New floor dialog with this agent preselected as the lead.</div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

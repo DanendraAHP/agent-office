@@ -1,0 +1,120 @@
+# Claude Office
+
+A 3D office for Claude Code. Every Claude Code session is a **floor** with its own Tech Lead, and every agent works at a desk. You are the **Engineering Manager**: tool calls that need permission, and questions from agents, land in one inbox, and you approve them with a click.
+
+![The office with a busy floor and two items in the inbox](docs/office.png)
+
+- **Live office.** Agents walk to their room when they start, show what they are doing in a speech bubble, and head to the pantry when they finish. Dashed lines show who delegated to whom, and who is waiting for you.
+- **One approval inbox.** Approve, deny with a note, "always allow", or hand a request back to the terminal. If you don't answer in time, the normal terminal prompt appears, so nothing gets stuck.
+- **Agent builder with inheritance.** Make a `Programmer` base and a `Data Engineer` that extends it: tools, skills, MCP servers and instructions add up. The office compiles them into ordinary Claude Code agent files.
+- **Room editor.** Draw rooms, place desks, plants, sofas and whiteboards, choose who sits where, and save and share layouts as JSON.
+- **Starter team.** Tech Lead, Spec Writer, BE, FE, Data and QA Engineers, SRE, a senior code reviewer, a security reviewer and a tech writer.
+
+It wraps the Claude Code you already use, through plugin hooks and a small MCP server. It does not replace the terminal or change how Claude Code signs in.
+
+## Install
+
+You need Claude Code and **Node.js 20 or newer** on your PATH.
+
+```
+/plugin marketplace add <owner>/claude-office
+/plugin install claude-office@claude-office
+```
+
+Then restart Claude Code.
+
+## Use
+
+1. **Open the office:** run `/claude-office:office` in Claude Code. It starts the local office server and opens it in your browser.
+2. **Start a floor:** click **+ New floor**, pick a project folder (or click **Browse…**), and optionally give a first task. The office opens a terminal tab running Claude Code with the Tech Lead as the lead agent, and the floor appears right away. You type to the lead in that tab; everything it and its team do shows up in the office.
+   - Windows uses Windows Terminal (all floors become tabs of one "claude-office" window), or a Command Prompt window if Windows Terminal isn't installed. macOS uses Terminal. Linux uses the first terminal it finds (gnome-terminal, konsole, kitty, xterm, …).
+   - **More options** lets you choose another lead agent, the model, the permission mode, and a **git worktree** so several floors can change the same repository without stepping on each other.
+   - The first time you open a folder, Claude Code asks in the terminal whether you trust it. Answer there.
+   - Leave a floor with `/exit` (or Ctrl+C twice). **Reopen in terminal** on a closed floor resumes its conversation.
+
+   You can also start sessions yourself; any Claude Code session shows up as a floor:
+
+   ```
+   claude --agent claude-office:tech-lead
+   ```
+3. **Name the floor:** set it in **+ New floor**, click the floor name in the office, or run `/claude-office:floor REV-123 date filter`.
+4. **Approve:** permission requests appear in the inbox. **A** approves and **D** denies the oldest request.
+
+No session at hand? `claude-office demo` fills the office with example floors and two inbox items you can answer. It doesn't use Claude or spend tokens.
+
+### Roster (agent builder)
+
+![The roster with inherited tools](docs/roster.png)
+
+Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
+
+Templates live in `~/.claude-office/roster/*.yaml`, so you can also edit them by hand:
+
+```yaml
+id: data-engineer
+displayName: Data Engineer
+extends: engineer          # inherits engineer's tools and instructions
+description: Owns schemas, migrations and queries.
+room: data-room
+color: purple
+tools: { add: [mcp__postgres__query], remove: [Write] }
+prompt: |
+  Every migration ships with a rollback.
+```
+
+### Office editor
+
+![The editor in top view](docs/editor.png)
+
+Click **Edit office**. You can draw rooms, place furniture from the palette, and drag things around. **R** rotates, **Delete** removes, and **Ctrl+Z** / **Ctrl+Y** undo and redo. Desks are seats, and agents sit at the desks of the room their role is assigned to. Use **Export** and **Import** to share a layout.
+
+### Command line
+
+The plugin puts `claude-office` on Claude Code's Bash PATH. Outside Claude Code, run `node <plugin folder>/dist/cli.mjs`.
+
+```
+claude-office start | stop | status | open | url
+claude-office run-floor <session-id>     # used by the terminals the office opens
+claude-office sync [--project DIR] [--all]
+claude-office demo [--minutes N]
+```
+
+## How it works
+
+```
+claude (any session)  --plugin hooks (HTTP)-->  office server (127.0.0.1:47821)  --WebSocket-->  browser (three.js)
+     ^                                            |  approval broker holds PermissionRequest
+     '-------- allow / deny / no decision -------'  until you decide, or times out to the terminal prompt
+```
+
+- **Hooks** (`hooks/hooks.json`) post every tool call, subagent start and stop, prompt and session end to the office. Events from subagents carry `agent_id` and `agent_type`, so the office knows exactly who did what.
+- **New floors** get their session id from the office (`claude --session-id …`), so the floor exists before Claude starts and every hook lands on it. The terminal runs a small launcher (`claude-office run-floor`) that starts `claude` with an argument list (no shell), reports back when it starts or exits, and leaves Ctrl+C to Claude. The launcher removes the parent session's `CLAUDECODE`/`CLAUDE_CODE_SESSION_*` variables, so a floor never mistakes itself for a nested session.
+- **Approvals** use the `PermissionRequest` hook: the office keeps the HTTP request open until you decide (up to the timeout in Settings, at most 290 s).
+- **The `office` MCP server** gives agents `status` (set their speech bubble) and `ask_em` (ask you a multiple-choice question in the inbox).
+- **If the office is not running**, the hooks can't connect and Claude Code carries on as usual; you may see a short hook-error notice.
+- **Security:** the server listens on 127.0.0.1 only and checks the Host header. The browser UI needs a private token, which `/claude-office:office` opens for you. Hook endpoints refuse requests from web pages.
+
+Data lives in `~/.claude-office`: token, settings, roster, layouts, and the last office state.
+
+## Develop
+
+```
+npm install
+npm run build      # roster -> plugin agents, bundles server/cli/mcp, builds the web UI into plugins/claude-office/dist
+npm test           # unit + HTTP tests, including replays of real recorded hook payloads (fixtures/)
+npm run typecheck
+claude --plugin-dir ./plugins/claude-office --agent claude-office:tech-lead   # try it without installing
+```
+
+For UI work, run `npm run dev:server` (rebuilds and restarts the server) and `npm run dev:web` (Vite on :5173, which proxies to the server). Then open `http://127.0.0.1:5173/?t=$(claude-office url | sed 's/.*t=//')`.
+
+| Path | What it is |
+|---|---|
+| `packages/shared` | Types, hook normalizer, office reducer, roster compiler (inheritance), layouts and seating |
+| `packages/server` | Office server, approval broker, storage, agent sync, CLI, demo |
+| `packages/mcp` | The `office` MCP server (no dependencies) |
+| `packages/web` | React + react-three-fiber UI |
+| `roster/` | Starter agent templates, compiled into `plugins/claude-office/agents` |
+| `plugins/claude-office` | The installable plugin; `dist/`, `agents/` and `roster/` are build output and are committed so the plugin installs without a build |
+
+The committed build must stay current: run `npm run build` before you push. When you add `bin/claude-office` to git from Windows, mark it executable for macOS and Linux users: `git update-index --chmod=+x plugins/claude-office/bin/claude-office`.

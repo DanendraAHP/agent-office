@@ -1,0 +1,28 @@
+{
+  "name": "claude-office-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A 3D gamified office for Claude Code, shipped as a Claude Code plugin.",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:roster": "node scripts/build.mjs --roster-only",
+    "dev:server": "node scripts/build.mjs --server-only --watch",
+    "dev:web": "npm run dev -w @claude-office/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/mcp && tsc -p packages/web"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

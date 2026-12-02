@@ -1,0 +1,144 @@
+import { create } from "zustand";
+import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent } from "@claude-office/shared";
+import type { ServerMessage, Settings } from "./api.ts";
+
+export interface RosterData {
+  templates: AgentTemplate[];
+  builtInIds: string[];
+  resolved: Record<string, ResolvedAgent>;
+  errors: Record<string, string[]>;
+}
+
+export type EditTool = { kind: "select" } | { kind: "draw-room" } | { kind: "place"; type: FurnitureType };
+export type Selection = { kind: "room"; id: string } | { kind: "furniture"; id: string } | null;
+export type Panel = "none" | "roster" | "settings";
+
+interface Store {
+  connection: "connecting" | "open" | "closed" | "unauthorized";
+  office: OfficeState | null;
+  roster: RosterData | null;
+  layouts: Layout[];
+  activeLayoutId: string;
+  settings: Settings | null;
+  now: number;
+
+  floorId: string | null;
+  panel: Panel;
+  inboxOpen: boolean;
+  newFloorOpen: boolean;
+  selectedAgent: string | null;
+  toast: { text: string; kind: "info" | "error" } | null;
+
+  // Room editor
+  editing: boolean;
+  draft: Layout | null;
+  past: Layout[];
+  future: Layout[];
+  dirty: boolean;
+  tool: EditTool;
+  selection: Selection;
+  view: "iso" | "top";
+
+  receive: (m: ServerMessage) => void;
+  set: (p: Partial<Store>) => void;
+  notify: (text: string, kind?: "info" | "error") => void;
+  startEditing: () => void;
+  stopEditing: () => void;
+  /** Change the draft layout; `record` pushes the previous draft onto the undo stack. */
+  editDraft: (fn: (l: Layout) => Layout, record?: boolean) => void;
+  /** Push the current draft onto the undo stack (call once before a drag). */
+  checkpoint: () => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+const clone = <T,>(x: T): T => structuredClone(x);
+
+export const useStore = create<Store>((set, get) => ({
+  connection: "connecting",
+  office: null,
+  roster: null,
+  layouts: [],
+  activeLayoutId: "default",
+  settings: null,
+  now: Date.now(),
+  floorId: null,
+  panel: "none",
+  inboxOpen: true,
+  newFloorOpen: false,
+  selectedAgent: null,
+  toast: null,
+  editing: false,
+  draft: null,
+  past: [],
+  future: [],
+  dirty: false,
+  tool: { kind: "select" },
+  selection: null,
+  view: "iso",
+
+  receive: (m) => {
+    switch (m.type) {
+      case "state": {
+        const s = get();
+        let floorId = s.floorId;
+        if (!floorId || !m.state.floors[floorId]) {
+          const floors = Object.values(m.state.floors).sort((a, b) => b.updatedAt - a.updatedAt);
+          floorId = floors[0]?.sessionId ?? null;
+        }
+        set({ office: m.state, floorId });
+        break;
+      }
+      case "roster":
+        set({ roster: { templates: m.templates, builtInIds: m.builtInIds, resolved: m.resolved, errors: m.errors } });
+        break;
+      case "layouts":
+        set({ layouts: m.layouts, activeLayoutId: m.activeLayoutId });
+        break;
+      case "settings":
+        set({ settings: m.settings });
+        break;
+      case "tick":
+        set({ now: m.now });
+        break;
+    }
+  },
+  set: (p) => set(p),
+  notify: (text, kind = "info") => {
+    set({ toast: { text, kind } });
+    const current = get().toast;
+    setTimeout(() => get().toast === current && set({ toast: null }), kind === "error" ? 6000 : 3500);
+  },
+  startEditing: () => {
+    const s = get();
+    const layout = s.layouts.find((l) => l.id === s.activeLayoutId) ?? s.layouts[0];
+    if (!layout) return;
+    set({ editing: true, draft: clone(layout), past: [], future: [], dirty: false, tool: { kind: "select" }, selection: null, view: "top", selectedAgent: null });
+  },
+  stopEditing: () => set({ editing: false, draft: null, past: [], future: [], dirty: false, selection: null, tool: { kind: "select" }, view: "iso" }),
+  editDraft: (fn, record = true) => {
+    const { draft, past } = get();
+    if (!draft) return;
+    const next = fn(clone(draft));
+    set({ draft: next, dirty: true, ...(record ? { past: [...past.slice(-80), draft], future: [] } : {}) });
+  },
+  checkpoint: () => {
+    const { draft, past } = get();
+    if (draft) set({ past: [...past.slice(-80), clone(draft)], future: [] });
+  },
+  undo: () => {
+    const { past, draft, future } = get();
+    if (!past.length || !draft) return;
+    set({ draft: past[past.length - 1], past: past.slice(0, -1), future: [draft, ...future], dirty: true });
+  },
+  redo: () => {
+    const { past, draft, future } = get();
+    if (!future.length || !draft) return;
+    set({ draft: future[0], future: future.slice(1), past: [...past, draft], dirty: true });
+  },
+}));
+
+/** The layout to draw: the draft while editing, otherwise the active layout. */
+export function useLayout(): Layout | null {
+  return useStore((s) => s.draft ?? s.layouts.find((l) => l.id === s.activeLayoutId) ?? s.layouts[0] ?? null);
+}

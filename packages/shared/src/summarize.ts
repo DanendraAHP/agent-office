@@ -1,0 +1,95 @@
+// Turns tool calls into short speech-bubble text and into inbox previews.
+import type { InboxPreview } from "./types.ts";
+
+type Input = Record<string, any> | undefined;
+
+const base = (p: unknown): string => {
+  const s = String(p ?? "");
+  const parts = s.split(/[\\/]/);
+  return parts[parts.length - 1] || s;
+};
+
+export const clip = (s: string, n: number): string => {
+  const one = s.replace(/\s+/g, " ").trim();
+  return one.length > n ? one.slice(0, n - 1) + "…" : one;
+};
+
+/** Short activity text for a tool call, e.g. "Edit budget.ts" or "$ npm test". */
+export function summarizeTool(tool: string, input: unknown): string {
+  const i = (input ?? {}) as Input & {};
+  switch (tool) {
+    case "Bash":
+    case "PowerShell":
+      return clip(i.description ? String(i.description) : `$ ${i.command ?? ""}`, 40);
+    case "Read":
+      return `reading ${base(i.file_path)}`;
+    case "Edit":
+    case "MultiEdit":
+      return `editing ${base(i.file_path)}`;
+    case "Write":
+      return `writing ${base(i.file_path)}`;
+    case "NotebookEdit":
+      return `editing ${base(i.notebook_path)}`;
+    case "Grep":
+      return clip(`searching "${i.pattern ?? ""}"`, 40);
+    case "Glob":
+      return clip(`finding ${i.pattern ?? "files"}`, 40);
+    case "WebFetch":
+      try {
+        return `reading ${new URL(String(i.url)).host}`;
+      } catch {
+        return "reading the web";
+      }
+    case "WebSearch":
+      return clip(`searching web: ${i.query ?? ""}`, 40);
+    case "Agent":
+    case "Task":
+      return clip(`delegating: ${i.description ?? i.subagent_type ?? "subtask"}`, 40);
+    case "Skill":
+      return clip(`using skill ${i.skill ?? i.name ?? ""}`, 40);
+    case "AskUserQuestion":
+      return "asking you a question";
+    case "SendMessage":
+      return clip(`messaging ${i.to ?? "a teammate"}`, 40);
+    case "TodoWrite":
+    case "TaskCreate":
+    case "TaskUpdate":
+      return "updating the task list";
+    default: {
+      const mcp = tool.match(/^mcp__(.+?)__(.+)$/);
+      if (mcp) return clip(`${mcp[2]} (${mcp[1].replace(/^plugin_/, "")})`, 40);
+      return clip(tool, 40);
+    }
+  }
+}
+
+/** Larger preview for an approval card. */
+export function previewTool(tool: string, input: unknown): InboxPreview {
+  const i = (input ?? {}) as Input & {};
+  switch (tool) {
+    case "Bash":
+    case "PowerShell":
+      return { title: i.description ? `Run: ${clip(String(i.description), 60)}` : `Run a ${tool} command`, body: String(i.command ?? ""), format: "shell" };
+    case "Edit": {
+      const lines = [
+        ...String(i.old_string ?? "").split("\n").map((l) => `- ${l}`),
+        ...String(i.new_string ?? "").split("\n").map((l) => `+ ${l}`),
+      ];
+      return { title: `Edit ${base(i.file_path)}`, body: `${i.file_path}\n${lines.slice(0, 60).join("\n")}`, format: "diff" };
+    }
+    case "MultiEdit":
+      return { title: `Edit ${base(i.file_path)} (${(i.edits ?? []).length} changes)`, body: String(i.file_path ?? ""), format: "text" };
+    case "Write": {
+      const content = String(i.content ?? "");
+      const lines = content.split("\n");
+      const body = lines.slice(0, 40).join("\n") + (lines.length > 40 ? `\n… ${lines.length - 40} more lines` : "");
+      return { title: `Create ${base(i.file_path)}`, body: `${i.file_path}\n\n${body}`, format: "text" };
+    }
+    case "WebFetch":
+      return { title: "Fetch a web page", body: String(i.url ?? ""), format: "text" };
+    case "WebSearch":
+      return { title: "Search the web", body: String(i.query ?? ""), format: "text" };
+    default:
+      return { title: `Use ${summarizeTool(tool, input)}`, body: JSON.stringify(input ?? {}, null, 2).slice(0, 4000), format: "json" };
+  }
+}

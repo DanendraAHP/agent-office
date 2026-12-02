@@ -1,0 +1,5 @@
+* text=auto
+# The POSIX wrapper must keep LF endings to run on macOS and Linux.
+plugins/claude-office/bin/claude-office text eol=lf
+*.cmd text eol=crlf
+*.png binary

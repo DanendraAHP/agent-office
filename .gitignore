@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+# raw hook recordings contain local paths; only sanitized fixtures are committed
+fixtures/raw/
+packages/*/dist/
+.vite/
+coverage/
+# design handoff archives (the unpacked folder is committed)
+docs/*.zip

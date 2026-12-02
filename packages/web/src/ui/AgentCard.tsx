@@ -1,0 +1,35 @@
+import { useStore } from "../store.ts";
+import { agentNames, STATUS_COLOR, STATUS_LABEL, timeAgo, visibleAgents } from "../view.ts";
+
+export function AgentCard() {
+  const key = useStore((s) => s.selectedAgent);
+  const office = useStore((s) => s.office);
+  const roster = useStore((s) => s.roster);
+  const now = useStore((s) => s.now);
+  const set = useStore((s) => s.set);
+  if (!key || !office) return null;
+  const a = office.agents[key];
+  if (!a) return null;
+  const names = agentNames(visibleAgents(office, a.sessionId, now), roster?.resolved);
+  const template = roster?.resolved[a.role];
+  const parent = a.parentKey ? office.agents[a.parentKey] : undefined;
+  const children = Object.values(office.agents).filter((c) => c.parentKey === a.key);
+  return (
+    <div className="agent-card">
+      <button className="close" onClick={() => set({ selectedAgent: null })}>×</button>
+      <h3>{names[a.key] ?? a.role}</h3>
+      <div className="status-line">
+        <i style={{ background: STATUS_COLOR[a.status] }} />
+        {STATUS_LABEL[a.status]} · started {timeAgo(a.startedAt, now)}
+      </div>
+      {a.task && <p><span className="muted">Task:</span> {a.task}</p>}
+      {a.bubble && <p><span className="muted">Now:</span> {a.bubble}</p>}
+      <p className="muted small">
+        {a.agentId === null ? "Main agent of this session" : `Agent type ${a.rawType ?? a.role}`} · {a.toolCount} tool calls
+        {parent && <> · delegated by {names[parent.key] ?? parent.role}</>}
+        {children.length > 0 && <> · delegated to {children.length}</>}
+      </p>
+      {template && <p className="muted small">{template.description}</p>}
+    </div>
+  );
+}

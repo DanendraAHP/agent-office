@@ -1,0 +1,16 @@
+{
+  "name": "claude-office",
+  "version": "0.1.0",
+  "description": "A 3D gamified office for Claude Code: watch every agent work, approve tool calls from one inbox, build agents with inheritance, and decorate your office.",
+  "author": {
+    "name": "Claude Office contributors"
+  },
+  "keywords": [
+    "office",
+    "dashboard",
+    "agents",
+    "approvals",
+    "3d",
+    "gamification"
+  ]
+}
