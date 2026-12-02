@@ -171,21 +171,32 @@ button.floor-id:hover { border-bottom-color: var(--accent-2); }
 .legend b { color: var(--text); }
 
 /* ---------- agent card (bottom-left of the canvas) */
-.agent-card { position: absolute; left: 14px; bottom: 14px; width: 300px; background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.agent-card { position: absolute; z-index: 5; left: 14px; bottom: 14px; width: 300px; background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
 .agent-card h3 { margin: 0; font: 600 15px/1.2 var(--font-ui); }
 .agent-card p { margin: 0; }
 .agent-card .close { position: absolute; right: 8px; top: 6px; }
 .status-line { display: flex; align-items: center; gap: 7px; font: 400 12px/1.2 var(--font-mono); color: var(--text-2); }
 
-/* ---------- 3D labels */
-.room-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 6px #000; user-select: none; }
-.room-sub { font-size: 9px; letter-spacing: 0.5px; text-transform: none; opacity: 0.8; }
-.name-tag { background: #0d1117e6; border: 1px solid #334155; color: white; font: 600 12px/1.45 var(--font-ui); padding: 1px 8px; border-radius: 6px; white-space: nowrap; user-select: none; position: relative; }
-.name-tag.em { background: #f97316; border-color: #f97316; color: #111; }
-.name-tag.dim { opacity: 0.5; font-weight: 500; }
-.name-tag.selected { border-color: #60a5fa; box-shadow: 0 0 0 2px #60a5fa66; }
-.tag-badge { position: absolute; top: -9px; right: -10px; background: #ea580c; color: white; border: 2px solid #0d1117; border-radius: 10px; font-size: 10px; padding: 0 5px; }
-.bubble { transform: translateY(26px); background: #0d1117e6; border: 1.5px solid; border-radius: 4px; padding: 1px 7px; font-family: var(--font-mono); font-size: 11px; white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; user-select: none; color: #e6e9ee; }
+/* ---------- labels and links over the 3D office (placed by scene/Overlay.tsx) */
+:root {
+  --tag-bg: rgba(13, 17, 23, 0.92); --tag-border: #334155; --tag-text: #e6e9ee; --tag-mute: #9aa5b4;
+  --tag-font: var(--font-ui); --tag-mono: var(--font-mono); --tag-radius: 6px; --tag-em: #f97316; --tag-em-text: #111;
+}
+[data-theme="vikings"] { --tag-bg: rgba(24, 18, 13, 0.94); --tag-border: #6b4f36; --tag-text: #efe6d6; --tag-mute: #b8a68c; --tag-radius: 3px; --tag-em: #ff8a3d; --tag-em-text: #1a0f08; }
+[data-theme="fantasy"] { --tag-bg: rgba(28, 22, 16, 0.94); --tag-border: #8a6d3b; --tag-text: #f3e7cc; --tag-mute: #c9b48a; --tag-radius: 2px; --tag-em: #d4a63a; --tag-em-text: #1a1206; }
+[data-theme="renaissance"] { --tag-bg: rgba(250, 244, 230, 0.97); --tag-border: #b89b6e; --tag-text: #2e2116; --tag-mute: #6e5840; --tag-radius: 2px; --tag-em: #8c2d1a; --tag-em-text: #fbf3e2; }
+[data-theme="futuristic"] { --tag-bg: rgba(6, 12, 28, 0.9); --tag-border: rgba(34, 211, 238, 0.5); --tag-text: #e6f6ff; --tag-mute: #8fb4c8; --tag-radius: 0px; --tag-em: #ff4fd8; --tag-em-text: #14001a; }
+.scene-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.link-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.scene-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 2px 8px 2px 6px; border-radius: var(--tag-radius); background: var(--tag-bg); border: 1px solid var(--tag-border); color: var(--tag-text); font: 600 12px/1.35 var(--tag-font); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.15s; user-select: none; }
+.scene-label .act { font: 500 11px/1.35 var(--tag-mono); color: var(--tag-mute); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.scene-label.waiting { border-color: var(--status-waiting); }
+.scene-label.waiting .act { color: var(--status-waiting); }
+.scene-label.em { padding: 2px 8px; background: var(--tag-em); border-color: var(--tag-em); color: var(--tag-em-text); }
+.scene-label.em .badge { background: #111; color: var(--tag-em); border-radius: 8px; padding: 0 5px; font: 700 10px/1.5 var(--tag-mono); }
+.scene-label.selected { border-color: var(--accent-2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 40%, transparent), 0 2px 8px rgba(0, 0, 0, 0.35); }
+.scene-label.dim { font-weight: 500; }
+.scene-hint { position: absolute; left: 14px; bottom: 14px; z-index: 2; font: 400 12px/1.4 var(--font-mono); color: var(--muted); pointer-events: none; }
 
 /* ---------- inbox panel (360 px) and rail (52 px) */
 .inbox { width: 360px; display: flex; flex-direction: column; gap: 10px; min-height: 0; border-left: 1px solid var(--line); background: var(--panel); padding: 12px; animation: slide-in 0.24s ease-out; }

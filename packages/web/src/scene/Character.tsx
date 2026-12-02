@@ -1,27 +1,22 @@
-// A blocky low-poly office worker with a status ring, a name tag and a speech bubble.
-import { Html } from "@react-three/drei";
+// A blocky low-poly office worker with a status ring. Its label lives in the overlay (Overlay.tsx).
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { AgentStatus, Spot } from "@claude-office/shared";
 import { STATUS_COLOR, type Avatar } from "../view.ts";
 import { Box, boxGeo, mat } from "./parts.tsx";
-import { positions } from "./positions.ts";
+import { hover, positions } from "./positions.ts";
 
 const SPEED = 2.6;
 const FLOOR_Y = 0.08;
 
 export interface CharacterProps {
   id: string;
-  name: string;
-  bubble?: string;
   status: AgentStatus | "absent";
   avatar: Avatar;
   spot: Spot;
   /** Drawn translucent: a roster role that is not on the current task. */
   dim?: boolean;
-  /** Number shown on the name tag (the EM's open items). */
-  badge?: number;
   isEm?: boolean;
   errorAt?: number;
   selected?: boolean;
@@ -53,6 +48,7 @@ export function Character(p: CharacterProps) {
     positions.set(p.id, pos);
     return () => {
       if (positions.get(p.id) === pos) positions.delete(p.id);
+      if (hover.key === p.id) hover.key = null;
     };
   }, [p.id, pos]);
 
@@ -121,9 +117,21 @@ export function Character(p: CharacterProps) {
 
   const acc = p.avatar.accessory;
   return (
-    <group ref={root} onClick={p.onClick ? (e) => (e.stopPropagation(), p.onClick!()) : undefined}>
-      {/* Invisible hit box makes the character easy to click. */}
-      <mesh position={[0, 0.8, 0]} geometry={boxGeo(0.7, 1.7, 0.7)} visible={false} />
+    <group
+      ref={root}
+      onClick={p.onClick ? (e) => (e.stopPropagation(), p.onClick!()) : undefined}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        hover.key = p.id;
+        if (p.onClick) document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        if (hover.key === p.id) hover.key = null;
+        document.body.style.cursor = "";
+      }}
+    >
+      {/* Invisible hit box: easy to click, and hovering it shows the label of a role that is not on this task. */}
+      <mesh position={[0, 0.9, 0]} geometry={boxGeo(0.8, 1.9, 0.8)} visible={false} />
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
         <ringGeometry args={[0.36, p.selected ? 0.5 : 0.44, 32]} />
         <meshBasicMaterial color={p.dim ? "#475569" : ringColor} transparent opacity={p.dim ? 0.4 : 0.95} />
@@ -158,19 +166,6 @@ export function Character(p: CharacterProps) {
         <Box size={[0.09, 0.26, 0.09]} position={[0, 0.12, 0]} color="#fb923c" emissive="#fb923c" emissiveIntensity={0.7} shadow={false} />
         <Box size={[0.09, 0.09, 0.09]} position={[0, -0.1, 0]} color="#fb923c" emissive="#fb923c" emissiveIntensity={0.7} shadow={false} />
       </group>
-      <Html position={[0, 1.78, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: "none" }}>
-        <div className={`name-tag${p.isEm ? " em" : ""}${p.dim ? " dim" : ""}${p.selected ? " selected" : ""}`}>
-          {p.name}
-          {!!p.badge && <span className="tag-badge">{p.badge}</span>}
-        </div>
-      </Html>
-      {p.bubble && !p.dim && (
-        <Html position={[0, -0.05, 0]} center zIndexRange={[20, 10]} style={{ pointerEvents: "none" }}>
-          <div className="bubble" style={{ borderColor: ringColor }}>
-            {p.bubble}
-          </div>
-        </Html>
-      )}
     </group>
   );
 }

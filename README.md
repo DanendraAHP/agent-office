@@ -4,7 +4,7 @@ A 3D office for Claude Code. Every Claude Code session is a **floor** with its o
 
 ![The office with a busy floor and two items in the inbox](docs/office.png)
 
-- **Live office.** Agents walk to their room when they start, show what they are doing in a speech bubble, and head to the pantry when they finish. Dashed lines show who delegated to whom, and who is waiting for you.
+- **Live office.** Agents walk to their room when they start, show what they are doing in their label, and head to the pantry when they finish. When labels crowd, the less urgent ones shrink to a name or a status shape; agents waiting for you always keep their name. Room names are painted on the floor, and roles that aren't on the task show their name when you hover their desk. Moving dashed lines show who delegated to whom, and who is waiting for you.
 - **One approval inbox.** Approve, deny with a note, "always allow", or hand a request back to the terminal. If you don't answer in time, the normal terminal prompt appears, so nothing gets stuck.
 - **Agent builder with inheritance.** Make a `Programmer` base and a `Data Engineer` that extends it: tools, skills, MCP servers and instructions add up. The office compiles them into ordinary Claude Code agent files.
 - **Room editor.** Draw rooms, place desks, plants, sofas and whiteboards, choose who sits where, and save and share layouts as JSON.
@@ -90,7 +90,7 @@ claude (any session)  --plugin hooks (HTTP)-->  office server (127.0.0.1:47821) 
 - **Hooks** (`hooks/hooks.json`) post every tool call, subagent start and stop, prompt and session end to the office. Events from subagents carry `agent_id` and `agent_type`, so the office knows exactly who did what.
 - **New floors** get their session id from the office (`claude --session-id …`), so the floor exists before Claude starts and every hook lands on it. The terminal runs a small launcher (`claude-office run-floor`) that starts `claude` with an argument list (no shell), reports back when it starts or exits, and leaves Ctrl+C to Claude. The launcher removes the parent session's `CLAUDECODE`/`CLAUDE_CODE_SESSION_*` variables, so a floor never mistakes itself for a nested session.
 - **Approvals** use the `PermissionRequest` hook: the office keeps the HTTP request open until you decide (up to the timeout in Settings, at most 290 s).
-- **The `office` MCP server** gives agents `status` (set their speech bubble) and `ask_em` (ask you a multiple-choice question in the inbox).
+- **The `office` MCP server** gives agents `status` (set the activity in their label) and `ask_em` (ask you a multiple-choice question in the inbox).
 - **If the office is not running**, the hooks can't connect and Claude Code carries on as usual; you may see a short hook-error notice.
 - **Security:** the server listens on 127.0.0.1 only and checks the Host header. The browser UI needs a private token, which `/claude-office:office` opens for you. Hook endpoints refuse requests from web pages.
 

@@ -1,18 +1,16 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { computeSeating, type Layout } from "@claude-office/shared";
-import { useLayout, useStore } from "../store.ts";
-import { agentNames, avatarFor, visibleAgents } from "../view.ts";
+import type { Layout } from "@claude-office/shared";
+import { useStore } from "../store.ts";
 import { Character } from "./Character.tsx";
 import { Editor } from "./Editor.tsx";
 import { FurnitureItem } from "./Furniture.tsx";
-import { Links, type Link } from "./Links.tsx";
+import { OverlayPass, SceneOverlay } from "./Overlay.tsx";
 import { Box } from "./parts.tsx";
+import { useSceneData, type SceneData } from "./people.ts";
 import { RoomModel } from "./Room.tsx";
-
-const EM_AVATAR = { shirt: "#fb923c", skin: "#e8b48a", hair: "#1f2937", accessory: "crown" as const };
 
 /** Ask the camera to re-fit or rotate (used by toolbar buttons). */
 export const cameraCommand = (cmd: "fit" | "left" | "right") => window.dispatchEvent(new CustomEvent("office:camera", { detail: cmd }));
@@ -110,34 +108,11 @@ function Lights({ layout }: { layout: Layout }) {
   );
 }
 
-function Scene() {
-  const layout = useLayout();
+function Scene({ data }: { data: SceneData }) {
+  const { layout, people, links } = data;
   const editing = useStore((s) => s.editing);
   const view = useStore((s) => s.view);
-  const office = useStore((s) => s.office);
-  const floorId = useStore((s) => s.floorId);
-  const roster = useStore((s) => s.roster);
-  const now = useStore((s) => s.now);
   const selection = useStore((s) => s.selection);
-  const selectedAgent = useStore((s) => s.selectedAgent);
-  const emAway = useStore((s) => s.settings?.emAway ?? false);
-  const set = useStore((s) => s.set);
-
-  const resolved = roster?.resolved ?? {};
-  const agents = useMemo(() => visibleAgents(office, floorId, now), [office, floorId, now]);
-  const names = useMemo(() => agentNames(agents, resolved), [agents, resolved]);
-  const seating = useMemo(() => (layout ? computeSeating({ layout, roster: resolved, agents }) : null), [layout, resolved, agents]);
-  const floorInbox = office?.inbox.filter((i) => i.sessionId === floorId) ?? [];
-
-  const links = useMemo<Link[]>(() => {
-    const out: Link[] = [];
-    const keys = new Set(agents.map((a) => a.key));
-    for (const a of agents) {
-      if (a.status !== "done" && a.parentKey && keys.has(a.parentKey)) out.push({ id: `d:${a.key}`, from: a.parentKey, to: a.key, color: "#60a5fa" });
-    }
-    for (const item of floorInbox) if (keys.has(item.agentKey)) out.push({ id: `w:${item.id}`, from: item.agentKey, to: "em", color: "#fb923c" });
-    return out;
-  }, [agents, floorInbox]);
 
   if (!layout) return null;
   return (
@@ -153,46 +128,22 @@ function Scene() {
         <FurnitureItem key={f.id} item={f} />
       ))}
       {editing && <Editor />}
-      {!editing && seating && (
-        <>
-          {seating.em && (
-            <Character
-              id="em"
-              name="You"
-              isEm
-              avatar={EM_AVATAR}
-              spot={seating.em}
-              status={floorInbox.length ? "waiting" : emAway ? "idle" : "working"}
-              badge={floorInbox.length}
-              bubble={floorInbox.length ? `${floorInbox.length} item${floorInbox.length > 1 ? "s" : ""} from this floor` : emAway ? "away" : undefined}
-              onClick={() => useStore.getState().openInbox()}
-            />
-          )}
-          {seating.idle.map(({ role, spot }) => (
-            <Character key={`idle:${role}`} id={`idle:${role}`} name={resolved[role]?.displayName ?? role} status="absent" dim avatar={avatarFor(role, resolved)} spot={spot} />
-          ))}
-          {agents.map((a) => {
-            const spot = seating.agents[a.key];
-            if (!spot) return null;
-            return (
-              <Character
-                key={a.key}
-                id={a.key}
-                name={names[a.key]}
-                bubble={a.bubble}
-                status={a.status}
-                avatar={avatarFor(a.role, resolved)}
-                spot={spot}
-                errorAt={a.errorAt}
-                selected={selectedAgent === a.key}
-                spawnFrom={a.parentKey}
-                onClick={() => set({ selectedAgent: a.key })}
-              />
-            );
-          })}
-          <Links links={links} />
-        </>
-      )}
+      {people.map((p) => (
+        <Character
+          key={p.key}
+          id={p.key}
+          status={p.status}
+          avatar={p.avatar}
+          spot={p.spot}
+          dim={p.dim}
+          isEm={p.isEm}
+          errorAt={p.errorAt}
+          selected={p.selected}
+          spawnFrom={p.spawnFrom}
+          onClick={p.onClick}
+        />
+      ))}
+      <OverlayPass people={people} links={links} />
     </>
   );
 }
@@ -201,16 +152,27 @@ export function OfficeCanvas() {
   const set = useStore((s) => s.set);
   // Offline the scene freezes on the last known state (the CSS greys it out).
   const offline = useStore((s) => s.connection === "closed");
+  const noFloors = useStore((s) => !!s.office && Object.keys(s.office.floors).length === 0);
+  const data = useSceneData();
+  const roster = data.people.filter((p) => p.dim).length;
   return (
-    <Canvas
-      frameloop={offline ? "demand" : "always"}
-      shadows
-      orthographic
-      camera={{ position: [40, 40, 40], zoom: 30, near: 0.1, far: 1000 }}
-      dpr={[1, 2]}
-      onPointerMissed={() => set({ selectedAgent: null })}
-    >
-      <Scene />
-    </Canvas>
+    <>
+      <Canvas
+        frameloop={offline ? "demand" : "always"}
+        shadows
+        orthographic
+        camera={{ position: [40, 40, 40], zoom: 30, near: 0.1, far: 1000 }}
+        dpr={[1, 1.5]}
+        onPointerMissed={() => set({ selectedAgent: null })}
+      >
+        <Scene data={data} />
+      </Canvas>
+      <SceneOverlay people={data.people} links={data.links} />
+      {noFloors && roster > 0 && (
+        <div className="scene-hint">
+          {roster} agent{roster === 1 ? "" : "s"} on the roster · hover a desk to see who sits there
+        </div>
+      )}
+    </>
   );
 }
