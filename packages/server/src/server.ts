@@ -15,13 +15,18 @@ import {
   parseTemplate,
   resolveRoster,
   THEMES,
+  validateScriptTool,
   type AgentTemplate,
+  type ScriptTool,
+  type SkillDoc,
   type Layout,
   type OfficeEvent,
   type OfficeState,
 } from "@claude-office/shared";
 import { Broker, type Decision } from "./broker.ts";
-import { agentFlagFor, detectTerminal, isPluginInstalled, isSessionId, launchFloor, pickFolder, validateLaunch, type LaunchDeps, type LaunchRequest } from "./launcher.ts";
+import { runScriptTool } from "@claude-office/shared/runScript";
+import { attachSkillFile, CatalogError, deleteScriptTool, deleteSkill, listSkills, loadScriptTools, permissionLevels, projectDir, saveScriptTool, saveSkill, scriptCwd, type WritableScope } from "./catalog.ts";
+import { agentFlagFor, cleanEnv, detectTerminal, isPluginInstalled, isSessionId, launchFloor, pickFile, pickFolder, validateLaunch, type LaunchDeps, type LaunchRequest } from "./launcher.ts";
 import { paths } from "./paths.ts";
 import {
   deleteLayout,
@@ -42,6 +47,9 @@ import {
   type Settings,
 } from "./store.ts";
 import { agentsDirFor, exportRosterPlugin, syncAgents } from "./sync.ts";
+
+/** Claude Code's built-in tools, as the Directory lists them. */
+const BUILT_IN_TOOLS = ["Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "WebFetch", "WebSearch", "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"];
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 const MAX_BODY = 4 * 1024 * 1024;
@@ -121,7 +129,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     broadcast(rosterMessage());
   };
 
-  const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway });
+  const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway, scriptTool: (name) => loadScriptTools().find((t) => t.name === name) });
 
   // ---------------------------------------------------------------- helpers
   const readBody = (req: http.IncomingMessage): Promise<string> =>
@@ -274,6 +282,24 @@ export function createOfficeServer(opts: OfficeServerOptions) {
         pickingFolder = false;
       }
     }
+    if (head === "pick-file" && method === "POST") {
+      if (pickingFolder) throw new HttpError(409, "a file picker is already open");
+      pickingFolder = true;
+      try {
+        const body = await readJson<{ title?: string }>(req);
+        return json(res, 200, { path: await pickFile(body.title ?? "Choose a file") });
+      } finally {
+        pickingFolder = false;
+      }
+    }
+    if (head === "skills" || head === "tools") {
+      try {
+        return await catalogRoute(head, id, sub, method, url, req, res);
+      } catch (e) {
+        if (e instanceof CatalogError) throw new HttpError(e.status, e.message);
+        throw e;
+      }
+    }
     if (head === "floors" && id === "launch" && method === "POST") {
       const body = await readJson<LaunchRequest>(req);
       const err = validateLaunch(body);
@@ -410,6 +436,54 @@ export function createOfficeServer(opts: OfficeServerOptions) {
       json(res, 200, { ok: true });
       setTimeout(() => opts.onShutdown?.(), 50);
       return;
+    }
+    throw new HttpError(404, "not found");
+  }
+
+  // ---------------------------------------------------------------- Directory catalog: skills and script tools
+  async function catalogRoute(head: string, id: string | undefined, sub: string | undefined, method: string, url: URL, req: http.IncomingMessage, res: http.ServerResponse) {
+    const project = projectDir(url.searchParams.get("project"));
+    if (head === "skills") {
+      if (!id && method === "GET") return json(res, 200, { skills: await listSkills(project, opts.launchDeps?.plugins) });
+      const scope = id as WritableScope;
+      const name = sub ?? "";
+      if (scope !== "user" && scope !== "project") throw new HttpError(400, "skills can be changed in user or project scope only");
+      if (method === "POST" && url.pathname.endsWith("/files")) {
+        const body = await readJson<{ source: string }>(req);
+        return json(res, 200, { skill: attachSkillFile(scope, name, String(body.source ?? ""), project) });
+      }
+      if (method === "PUT") {
+        const body = await readJson<{ doc: SkillDoc; from?: { scope: WritableScope; name: string } }>(req);
+        if (!body.doc || body.doc.name !== name) throw new HttpError(400, "the skill name in the URL and the body must match");
+        return json(res, 200, { skill: saveSkill(scope, { ...body.doc, extra: body.doc.extra ?? {}, allowedTools: body.doc.allowedTools ?? [] }, project, body.from) });
+      }
+      if (method === "DELETE") {
+        deleteSkill(scope, name, project);
+        return json(res, 200, { ok: true });
+      }
+      throw new HttpError(404, "not found");
+    }
+    // tools
+    if (!id && method === "GET") {
+      const perms = permissionLevels(project);
+      const builtIn = BUILT_IN_TOOLS.map((name) => ({ name, level: perms.level(name) }));
+      return json(res, 200, { builtIn, scripts: loadScriptTools(), sources: perms.sources, project: project ?? null });
+    }
+    if (id === "test" && method === "POST") {
+      const body = await readJson<{ tool: ScriptTool; values?: Record<string, unknown> }>(req);
+      const errors = validateScriptTool({ ...body.tool, name: body.tool?.name || "test", description: body.tool?.description || "test run" });
+      if (errors.length) throw new HttpError(400, errors.join("; "));
+      const run = await runScriptTool(body.tool, body.values ?? {}, scriptCwd(body.tool, project), { timeoutMs: 30_000, env: cleanEnv(process.env) });
+      return json(res, 200, run);
+    }
+    if (id && method === "PUT") {
+      // PUT tools/<name> saves the tool now called <name> (it may rename it); { create: true } adds a new one.
+      const body = await readJson<{ tool: ScriptTool; create?: boolean }>(req);
+      return json(res, 200, { tool: saveScriptTool(body.tool, body.create ? undefined : id) });
+    }
+    if (id && method === "DELETE") {
+      deleteScriptTool(id);
+      return json(res, 200, { ok: true });
     }
     throw new HttpError(404, "not found");
   }

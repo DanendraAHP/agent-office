@@ -38,6 +38,11 @@ describe("capability chips", () => {
     expect(kids.find((c) => c.name === "Bash")!.locked).toBeUndefined();
   });
 
+  it("shows script tools as chips but not the office's automatic status and ask_em", () => {
+    const child: AgentTemplate = { id: "c", displayName: "C", extends: "engineer", tools: { add: ["mcp__plugin_claude-office_office__lint-sql", "mcp__plugin_claude-office_office__status"] } };
+    expect(toolChips(child, resolved.engineer).chips.filter((x) => x.state === "own").map((x) => x.name)).toEqual(["mcp__plugin_claude-office_office__lint-sql"]);
+  });
+
   it("lists skills with where they came from", () => {
     const child: AgentTemplate = { id: "c", displayName: "C", extends: "data", removeSkills: ["conventional-commits"], skills: ["etl"] };
     expect(listChips(child.skills, child.removeSkills, resolved.data.skills, resolved.data.skillSources)).toEqual([

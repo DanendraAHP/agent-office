@@ -1,9 +1,55 @@
-// Claude Office MCP server (stdio, bundled to <plugin>/dist/mcp.mjs). Gives agents two tools:
-//   status  – set the agent's speech bubble in the office (the PreToolUse hook carries it; this just says ok)
+// Claude Office MCP server (stdio, bundled to <plugin>/dist/mcp.mjs). Gives agents:
+//   status  – set the agent's label in the office (the PreToolUse hook carries it; this just says ok)
 //   ask_em  – ask the Engineering Manager a question and wait for the answer from the office inbox
+//   one tool per script tool the EM registered in the Directory (~/.claude-office/tools/*.json)
 // A minimal JSON-RPC implementation keeps the plugin free of dependencies.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import readline from "node:readline";
 import { OFFICE_PORT, OFFICE_VERSION } from "@claude-office/shared/constants";
+import { formatRun, runScriptTool } from "@claude-office/shared/runScript";
+import { inputSchema, RESERVED_TOOL_NAMES, SCRIPT_NAME_RE, toolDescription, type ScriptTool } from "@claude-office/shared/scriptTools";
+
+const toolsDir = path.join(process.env.CLAUDE_OFFICE_HOME ?? path.join(os.homedir(), ".claude-office"), "tools");
+/** Script tools run for up to two minutes. */
+const SCRIPT_TIMEOUT_MS = 120_000;
+
+function loadScriptTools(): ScriptTool[] {
+  try {
+    return fs
+      .readdirSync(toolsDir)
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => {
+        try {
+          return JSON.parse(fs.readFileSync(path.join(toolsDir, f), "utf8")) as ScriptTool;
+        } catch {
+          return null;
+        }
+      })
+      .filter((t): t is ScriptTool => !!t && SCRIPT_NAME_RE.test(t.name) && !RESERVED_TOOL_NAMES.includes(t.name) && typeof t.command === "string");
+  } catch {
+    return [];
+  }
+}
+
+const scriptToolSpec = (t: ScriptTool) => ({
+  name: t.name,
+  description: t.risk === "deny" ? `${toolDescription(t)}\n(Turned off by the EM: calls are refused.)` : toolDescription(t),
+  inputSchema: inputSchema(t),
+  annotations: { readOnlyHint: false, openWorldHint: false },
+});
+
+/** The project the session runs in: Claude Code starts MCP servers there. */
+const projectDir = () => process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+
+async function runScript(t: ScriptTool, args: Json) {
+  if (t.risk === "deny") return text(`The EM turned the ${t.name} tool off in Claude Workspace. Don't try to run its command another way; say in your reply that you needed it.`, true);
+  const cwd = t.cwd && t.cwd !== "<project>" ? path.resolve(projectDir(), t.cwd) : projectDir();
+  const run = await runScriptTool(t, args, cwd, { timeoutMs: SCRIPT_TIMEOUT_MS });
+  // A non-zero exit is a normal result (a linter that found problems), not a tool error.
+  return text(formatRun(run), !!run.error);
+}
 
 const port = Number(process.env.CLAUDE_OFFICE_PORT ?? OFFICE_PORT);
 const base = `http://127.0.0.1:${port}`;
@@ -72,18 +118,20 @@ async function handle(msg: Json) {
     case "initialize":
       return reply(id, {
         protocolVersion: params.protocolVersion ?? "2025-06-18",
-        capabilities: { tools: { listChanged: false } },
+        capabilities: { tools: { listChanged: true } },
         serverInfo: { name: "claude-office", version: OFFICE_VERSION },
-        instructions: "Claude Office tools: report a short status with `status`; ask the Engineering Manager a decision with `ask_em`.",
+        instructions: "Claude Office tools: report a short status with `status`; ask the Engineering Manager a decision with `ask_em`. Other tools here are scripts the EM registered for this team.",
       });
     case "ping":
       return reply(id, {});
     case "tools/list":
-      return reply(id, { tools: TOOLS });
+      return reply(id, { tools: [...TOOLS, ...loadScriptTools().map(scriptToolSpec)] });
     case "tools/call": {
       const name = params.name;
       if (name === "status") return reply(id, text("ok"));
       if (name === "ask_em") return reply(id, await askEm(params.arguments ?? {}));
+      const script = loadScriptTools().find((t) => t.name === name);
+      if (script) return reply(id, await runScript(script, params.arguments ?? {}));
       return fail(id, -32602, `unknown tool: ${name}`);
     }
     default:
@@ -103,3 +151,15 @@ rl.on("line", (line) => {
   handle(msg).catch((e) => msg.id != null && fail(msg.id, -32603, (e as Error).message));
 });
 rl.on("close", () => process.exit(0));
+
+// Tell Claude Code when the EM adds, changes or removes a script tool.
+let notifyTimer: NodeJS.Timeout | undefined;
+try {
+  fs.mkdirSync(toolsDir, { recursive: true });
+  fs.watch(toolsDir, () => {
+    clearTimeout(notifyTimer);
+    notifyTimer = setTimeout(() => write({ jsonrpc: "2.0", method: "notifications/tools/list_changed" }), 300);
+  });
+} catch {
+  // Can't watch the folder: new script tools show up in the next session.
+}

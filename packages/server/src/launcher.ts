@@ -195,33 +195,44 @@ export async function detectTerminal(): Promise<TerminalInfo> {
 
 // ------------------------------------------------------------------ plugin + agents
 
-let pluginCache: { at: number; installed: boolean } | null = null;
-/** Is claude-office installed in Claude Code (so new sessions load it without --plugin-dir)? */
-export function isPluginInstalled(): Promise<boolean> {
-  if (pluginCache && Date.now() - pluginCache.at < 60_000) return Promise.resolve(pluginCache.installed);
-  const parse = (stdout: string) => {
+export interface PluginEntry {
+  id: string;
+  enabled?: boolean;
+  installPath?: string;
+}
+
+let pluginCache: { at: number; list: PluginEntry[] } | null = null;
+/** Claude Code's installed plugins (`claude plugin list --json`), cached for a minute. Empty if the CLI can't be run. */
+export function listPlugins(): Promise<PluginEntry[]> {
+  if (pluginCache && Date.now() - pluginCache.at < 60_000) return Promise.resolve(pluginCache.list);
+  const parse = (stdout: string): PluginEntry[] => {
     try {
-      const list = JSON.parse(stdout) as Array<{ id: string; enabled?: boolean }>;
-      return list.some((p) => p.id.split("@")[0] === "claude-office" && p.enabled !== false);
+      const list = JSON.parse(stdout);
+      return Array.isArray(list) ? list.filter((p) => p && typeof p.id === "string") : [];
     } catch {
-      return false;
+      return [];
     }
   };
   const opts = { windowsHide: true, timeout: 20_000 };
   return new Promise((resolve) => {
-    const done = (installed: boolean) => {
-      pluginCache = { at: Date.now(), installed };
-      resolve(installed);
+    const done = (list: PluginEntry[]) => {
+      pluginCache = { at: Date.now(), list };
+      resolve(list);
     };
     execFile("claude", ["plugin", "list", "--json"], opts, (err, stdout) => {
       if (!err) return done(parse(stdout));
       // npm installs of Claude Code on Windows are a .cmd shim, which only cmd.exe can run.
       if ((err as NodeJS.ErrnoException).code === "ENOENT" && process.platform === "win32") {
-        return execFile("cmd.exe", ["/d", "/s", "/c", "claude plugin list --json"], opts, (err2, out2) => done(!err2 && parse(out2)));
+        return execFile("cmd.exe", ["/d", "/s", "/c", "claude plugin list --json"], opts, (err2, out2) => done(err2 ? [] : parse(out2)));
       }
-      done(false);
+      done([]);
     });
   });
+}
+
+/** Is claude-office installed in Claude Code (so new sessions load it without --plugin-dir)? */
+export async function isPluginInstalled(): Promise<boolean> {
+  return (await listPlugins()).some((p) => p.id.split("@")[0] === "claude-office" && p.enabled !== false);
 }
 
 /**
@@ -255,6 +266,8 @@ export interface LaunchDeps {
   open?: (cmd: TerminalCommand, cwd: string) => Promise<void>;
   terminal?: () => Promise<TerminalInfo>;
   pluginInstalled?: () => Promise<boolean>;
+  /** Installed plugins (for their skills); replaced in tests. */
+  plugins?: () => Promise<PluginEntry[]>;
 }
 
 export async function openTerminal(cmd: TerminalCommand, cwd: string): Promise<void> {
@@ -291,22 +304,34 @@ export async function launchFloor(
 
 /** Show the operating system's folder picker. Resolves to the chosen folder, or null if cancelled. */
 export function pickFolder(): Promise<string | null> {
+  return pickPath("folder", "Project folder for the new floor");
+}
+
+/** Show the operating system's file picker. Resolves to the chosen file, or null if cancelled. */
+export function pickFile(title = "Choose a file"): Promise<string | null> {
+  return pickPath("file", title);
+}
+
+function pickPath(kind: "folder" | "file", title: string): Promise<string | null> {
   const run = (command: string, args: string[]) =>
     new Promise<string | null>((resolve) => {
       execFile(command, args, { timeout: 10 * 60_000, windowsHide: true, encoding: "utf8" }, (err, stdout) => resolve(err ? null : stdout.trim() || null));
     });
+  const safeTitle = title.replace(/['"]/g, "");
   if (process.platform === "win32") {
+    const dialog =
+      kind === "folder"
+        ? ["$d = New-Object System.Windows.Forms.FolderBrowserDialog", `$d.Description = '${safeTitle}'`, "$d.ShowNewFolderButton = $true", "$pick = { $d.SelectedPath }"]
+        : ["$d = New-Object System.Windows.Forms.OpenFileDialog", `$d.Title = '${safeTitle}'`, "$pick = { $d.FileName }"];
     const ps = [
       "[Console]::OutputEncoding = [Text.Encoding]::UTF8",
       "Add-Type -AssemblyName System.Windows.Forms",
       "$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }",
-      "$d = New-Object System.Windows.Forms.FolderBrowserDialog",
-      "$d.Description = 'Project folder for the new floor'",
-      "$d.ShowNewFolderButton = $true",
-      "if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($d.SelectedPath) }",
+      ...dialog,
+      "if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write((& $pick)) }",
     ].join("; ");
     return run("powershell.exe", ["-NoProfile", "-STA", "-Command", ps]);
   }
-  if (process.platform === "darwin") return run("osascript", ["-e", 'POSIX path of (choose folder with prompt "Project folder for the new floor")']);
-  return run("zenity", ["--file-selection", "--directory", "--title=Project folder for the new floor"]);
+  if (process.platform === "darwin") return run("osascript", ["-e", `POSIX path of (choose ${kind} with prompt "${safeTitle}")`]);
+  return run("zenity", ["--file-selection", ...(kind === "folder" ? ["--directory"] : []), `--title=${safeTitle}`]);
 }

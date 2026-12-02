@@ -1,9 +1,11 @@
 // The Directory: Roster, Skills, Tools and MCP servers, split with a live view of the office.
-import { roomForRole } from "@claude-office/shared";
-import { useMemo, useState } from "react";
+import { roomForRole, scriptToolName } from "@claude-office/shared";
+import { useEffect, useMemo, useState } from "react";
 import { OfficeCanvas, type CameraFocus } from "../scene/Office.tsx";
-import { closeDirectory, useLayout, useStore, type DirectorySection } from "../store.ts";
+import { closeDirectory, loadCatalog, useLayout, useStore, type DirectorySection } from "../store.ts";
 import { ExportDialog, KNOWN_TOOLS, RosterSection, SyncDialog } from "./Roster.tsx";
+import { SkillsSection } from "./Skills.tsx";
+import { ToolsSection } from "./Tools.tsx";
 
 const SECTIONS: Array<{ id: DirectorySection; label: string }> = [
   { id: "roster", label: "Roster" },
@@ -15,30 +17,31 @@ const SECTIONS: Array<{ id: DirectorySection; label: string }> = [
 export function Directory() {
   const section = useStore((s) => s.directorySection);
   const roster = useStore((s) => s.roster);
+  const catalog = useStore((s) => s.catalog);
+  const project = useStore((s) => (s.floorId ? (s.office?.floors[s.floorId]?.cwd ?? null) : null));
   const set = useStore((s) => s.set);
   const [dialog, setDialog] = useState<"sync" | "export" | null>(null);
 
-  // Until the Skills, Tools and MCP pages exist, count what the roster already uses.
+  // Skills and tools depend on the selected floor's project.
+  useEffect(() => {
+    void loadCatalog();
+  }, [project]);
+
   const counts = useMemo(() => {
-    const skills = new Set<string>();
-    const tools = new Set<string>(KNOWN_TOOLS);
+    const tools = new Set<string>([...KNOWN_TOOLS, ...(catalog?.scripts ?? []).map((t) => t.name)]);
     const mcp = new Set<string>();
     for (const t of roster?.templates ?? []) {
-      (t.skills ?? []).forEach((x) => skills.add(x));
       (t.mcpServers ?? []).forEach((x) => mcp.add(x));
-      (t.tools?.add ?? []).filter((x) => !x.startsWith("mcp__plugin_claude-office")).forEach((x) => tools.add(x));
+      (t.tools?.add ?? []).filter((x) => !scriptToolName(x) && !x.startsWith("mcp__plugin_claude-office")).forEach((x) => tools.add(x));
     }
-    return { roster: roster?.templates.length ?? 0, skills: skills.size, tools: tools.size, mcp: mcp.size };
-  }, [roster]);
+    return { roster: roster?.templates.length ?? 0, skills: catalog?.skills.length ?? 0, tools: tools.size, mcp: mcp.size };
+  }, [roster, catalog]);
 
-  const go = (id: DirectorySection) => {
-    if (id === section) return;
-    if (useStore.getState().rosterDirty && !confirm("Discard unsaved changes to this agent?")) return;
-    set({ directorySection: id, rosterDirty: false });
-  };
+  // The roster editor stays mounted while the EM visits other sections, so an unsaved agent survives.
+  const go = (id: DirectorySection) => id !== section && set({ directorySection: id, directoryReturn: null });
 
   return (
-    <div className="directory">
+    <div className={`directory${section === "tools" ? " wide" : ""}`}>
       <nav className="dir-rail" aria-label="Directory">
         <div className="dir-label">DIRECTORY</div>
         {SECTIONS.map((s) => (
@@ -59,8 +62,25 @@ export function Directory() {
           </button>
         </div>
       </nav>
-      {section === "roster" ? <RosterSection onDialog={setDialog} /> : <ComingNext section={section} />}
-      <LiveOffice />
+      <div className="dir-section" hidden={section !== "roster"}>
+        <RosterSection onDialog={setDialog} />
+      </div>
+      {section === "skills" && (
+        <div className="dir-section">
+          <SkillsSection />
+        </div>
+      )}
+      {section === "tools" && (
+        <div className="dir-section">
+          <ToolsSection />
+        </div>
+      )}
+      {section === "mcp" && (
+        <div className="dir-section">
+          <ComingNext section={section} />
+        </div>
+      )}
+      {section !== "tools" && <LiveOffice section={section} />}
       {dialog === "sync" && <SyncDialog onClose={() => setDialog(null)} />}
       {dialog === "export" && roster && <ExportDialog onClose={() => setDialog(null)} roster={roster} />}
     </div>
@@ -73,21 +93,22 @@ function ComingNext({ section }: { section: DirectorySection }) {
     <div className="dir-coming">
       <h3>{label}</h3>
       <p className="muted">
-        {label} get their own page in the next update: browse, add and test them here. Until then, attach them to an agent from its Capabilities in the Roster.
+        {label} get their own page in the next update: add, test and choose which of their tools agents may use. Until then, attach them to an agent from its Capabilities in the Roster.
       </p>
     </div>
   );
 }
 
-/** The office, zoomed on the room of the agent being edited. Still live: click characters, use A / D. */
-function LiveOffice() {
+/** The office, zoomed on the room of the agent being edited (the Library for skills). Still live: click characters, use A / D. */
+function LiveOffice({ section }: { section: DirectorySection }) {
   const selected = useStore((s) => s.rosterFocus);
   const roster = useStore((s) => s.roster);
   const floor = useStore((s) => (s.floorId ? s.office?.floors[s.floorId] : undefined));
   const layout = useLayout();
-  const room = layout && selected && roster ? roomForRole(layout, selected, roster.resolved) : undefined;
+  const library = section === "skills" ? layout?.rooms.find((r) => r.kind === "library") : undefined;
+  const room = library ?? (layout && selected && roster ? roomForRole(layout, selected, roster.resolved) : undefined);
   const focus: CameraFocus | undefined = room ? { x: room.x + room.w / 2, z: room.z + room.d / 2, zoom: 3.2 } : undefined;
-  const where = [floor?.name, room?.name.replace(/\s+·\s+.*$/, "")].filter(Boolean).join(" · ");
+  const where = library ? `${library.name.replace(/\s+·\s+.*$/, "")} · home of Skills` : [floor?.name, room?.name.replace(/\s+·\s+.*$/, "")].filter(Boolean).join(" · ");
   return (
     <section className="live-office" aria-label="Live office">
       <OfficeCanvas focus={focus} />
@@ -97,7 +118,7 @@ function LiveOffice() {
           ⤢ Full office
         </button>
       </div>
-      <div className="live-note">The preview follows the agent you're editing. Saving updates its look and seat here right away. You can still click characters and use A / D.</div>
+      {section === "roster" && <div className="live-note">The preview follows the agent you're editing. Saving updates its look and seat here right away. You can still click characters and use A / D.</div>}
     </section>
   );
 }

@@ -50,7 +50,9 @@ export interface Chip {
   locked?: boolean;
 }
 
-const hidden = (tool: string) => tool.startsWith("mcp__plugin_claude-office_office__");
+/** The office's own status and ask_em tools are added to every agent automatically; script tools are shown. */
+const hidden = (tool: string) => tool === "mcp__plugin_claude-office_office__status" || tool === "mcp__plugin_claude-office_office__ask_em";
+export { hidden as isAutoOfficeTool };
 
 export interface ToolChips {
   /** "all": the agent may use every tool except the blocked ones; "list": only the listed tools. */

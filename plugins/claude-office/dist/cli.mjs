@@ -7617,6 +7617,9 @@ ${body}
 `;
 }
 
+// packages/shared/src/skills.ts
+var import_yaml2 = __toESM(require_dist(), 1);
+
 // packages/shared/src/constants.ts
 var OFFICE_PORT = 47821;
 var OFFICE_VERSION = "0.1.0";
@@ -7737,6 +7740,8 @@ var paths = {
   state: path.join(dataDir, "state.json"),
   roster: path.join(dataDir, "roster"),
   layouts: path.join(dataDir, "layouts"),
+  /** Script tools: one JSON file each (also read by the MCP server). */
+  tools: path.join(dataDir, "tools"),
   log: path.join(dataDir, "server.log"),
   pid: path.join(dataDir, "server.pid"),
   builtInRoster: process.env.CLAUDE_OFFICE_BUILTIN_ROSTER ?? path.join(pluginRoot, "roster"),

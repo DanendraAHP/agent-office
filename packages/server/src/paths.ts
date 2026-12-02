@@ -17,6 +17,8 @@ export const paths = {
   state: path.join(dataDir, "state.json"),
   roster: path.join(dataDir, "roster"),
   layouts: path.join(dataDir, "layouts"),
+  /** Script tools: one JSON file each (also read by the MCP server). */
+  tools: path.join(dataDir, "tools"),
   log: path.join(dataDir, "server.log"),
   pid: path.join(dataDir, "server.pid"),
   builtInRoster: process.env.CLAUDE_OFFICE_BUILTIN_ROSTER ?? path.join(pluginRoot, "roster"),

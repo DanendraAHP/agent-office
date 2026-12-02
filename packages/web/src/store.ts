@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent } from "@claude-office/shared";
-import type { ServerMessage, Settings } from "./api.ts";
+import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent, ScriptTool, SkillInfo } from "@claude-office/shared";
+import { api, type ServerMessage, type Settings } from "./api.ts";
 import { copyFor, type CopyKey } from "./copy.ts";
 import { initialRail, railCollapse, railDismissPeek, railOpenPeek, railPin, type RailState } from "./rail.ts";
 
@@ -15,6 +15,17 @@ export type EditTool = { kind: "select" } | { kind: "draw-room" } | { kind: "pla
 export type Selection = { kind: "room"; id: string } | { kind: "furniture"; id: string } | null;
 export type Panel = "none" | "directory" | "settings";
 export type DirectorySection = "roster" | "skills" | "tools" | "mcp";
+export type PermissionLevel = "allowed" | "asks" | "blocked";
+
+/** Skills and tools for the Directory, read for the current floor's project. */
+export interface Catalog {
+  project: string | null;
+  skills: SkillInfo[];
+  builtIn: Array<{ name: string; level: PermissionLevel }>;
+  scripts: ScriptTool[];
+  /** Claude Code settings files the levels came from. */
+  sources: string[];
+}
 
 /** Values to fill the New floor form with (from "Edit and retry"). `replaces` is the failed floor to remove after a good launch. */
 export interface NewFloorPrefill {
@@ -51,6 +62,11 @@ interface Store {
   rosterDirty: boolean;
   /** Whose room the Directory's live office shows. */
   rosterFocus: string | null;
+  catalog: Catalog | null;
+  /** The agent editor sent the EM here to add a new tool or skill; "Add and attach" goes back. */
+  directoryReturn: { agentName: string; kind: "tools" | "skills" } | null;
+  /** Something to add to the open agent's draft when the editor shows again. */
+  pendingAttach: { kind: "tools" | "skills"; value: string } | null;
   rail: RailState;
   newFloorOpen: boolean;
   newFloorPrefill: NewFloorPrefill | null;
@@ -111,6 +127,9 @@ export const useStore = create<Store>((set, get) => ({
   rosterSelected: null,
   rosterDirty: false,
   rosterFocus: null,
+  catalog: null,
+  directoryReturn: null,
+  pendingAttach: null,
   rail: initialRail,
   newFloorOpen: false,
   newFloorPrefill: null,
@@ -237,3 +256,32 @@ export function closeDirectory(): boolean {
 export function openInRoster(id: string) {
   useStore.getState().set({ panel: "directory", directorySection: "roster", rosterSelected: id });
 }
+
+/** The project folder of the selected floor, where project skills and settings live. */
+export function currentProject(): string | null {
+  const s = useStore.getState();
+  const floor = s.floorId ? s.office?.floors[s.floorId] : undefined;
+  return floor?.cwd ?? null;
+}
+
+/** Load (or reload) the Directory's skills and tools. */
+export async function loadCatalog(): Promise<void> {
+  const project = currentProject();
+  const q = project ? `?project=${encodeURIComponent(project)}` : "";
+  try {
+    const [skills, tools] = await Promise.all([
+      api<{ skills: SkillInfo[] }>(`skills${q}`),
+      api<{ builtIn: Catalog["builtIn"]; scripts: ScriptTool[]; sources: string[]; project: string | null }>(`tools${q}`),
+    ]);
+    // The server says whether the floor's folder exists; project skills and test runs need it.
+    useStore.getState().set({ catalog: { project: tools.project, skills: skills.skills, builtIn: tools.builtIn, scripts: tools.scripts, sources: tools.sources } });
+  } catch (e) {
+    useStore.getState().notify(`Couldn't read skills and tools: ${(e as Error).message}`, "error");
+  }
+}
+
+/** The project query string for catalog calls. */
+export const projectQuery = () => {
+  const p = currentProject();
+  return p ? `?project=${encodeURIComponent(p)}` : "";
+};

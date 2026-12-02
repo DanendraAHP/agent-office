@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCESSORIES, CLAUDE_COLORS, COLOR_HEX, type AgentTemplate, type ResolvedAgent } from "@claude-office/shared";
 import { api } from "../api.ts";
-import { EFFORT_LEVELS, fieldSource, inheritedList, listChips, MODEL_CHOICES, modelChoice, modelName, toolChips } from "../capabilities.ts";
+import { scriptToolId, scriptToolName } from "@claude-office/shared";
+import { EFFORT_LEVELS, fieldSource, isAutoOfficeTool, inheritedList, listChips, MODEL_CHOICES, modelChoice, modelName, toolChips } from "../capabilities.ts";
+import { RISK_LEVEL } from "../catalogView.ts";
 import { useLayout, useStore, type RosterData } from "../store.ts";
 import { CapabilityRow, toolLabel, type PickerGroup } from "./Capabilities.tsx";
 
@@ -68,7 +70,8 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
       <div className="editor">
         {initial ? (
           <AgentEditor
-            key={creating ? `new:${creating.parent ?? ""}:${creating.nonce}` : `edit:${initial.id}`}
+            // Re-open the editor when the saved template changes (after a save, or an attach from Skills or Tools).
+            key={creating ? `new:${creating.parent ?? ""}:${creating.nonce}` : `edit:${initial.id}:${hash(JSON.stringify(initial))}`}
             initial={initial}
             isNew={!!creating}
             roster={roster}
@@ -87,6 +90,12 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
       </div>
     </div>
   );
+}
+
+function hash(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return h;
 }
 
 function Tree({ roster, selected, query, onSelect }: { roster: RosterData; selected: string | null; query: string; onSelect: (id: string) => void }) {
@@ -164,6 +173,8 @@ function AgentEditor(props: {
   const { roster, isNew } = props;
   const notify = useStore((s) => s.notify);
   const set = useStore((s) => s.set);
+  const catalog = useStore((s) => s.catalog);
+  const pendingAttach = useStore((s) => s.pendingAttach);
   const layout = useLayout();
   const [t, setT] = useState<AgentTemplate>(props.initial);
   const [baseline, setBaseline] = useState(() => JSON.stringify(clean(props.initial)));
@@ -221,21 +232,39 @@ function AgentEditor(props: {
     const all = new Set<string>();
     for (const x of roster.templates) for (const tool of [...(x.tools?.add ?? []), ...(x.tools?.remove ?? [])]) all.add(tool);
     for (const r of Object.values(roster.resolved)) if (r.tools !== "all") r.tools.forEach((tool) => all.add(tool));
-    return [...all].filter((x) => !x.startsWith("mcp__plugin_claude-office_office__"));
+    return [...all].filter((x) => !isAutoOfficeTool(x));
   }, [roster]);
   const toolGroups: PickerGroup[] = useMemo(() => {
     const byServer = new Map<string, string[]>();
     for (const tool of knownTools) {
       const m = /^mcp__(.+?)__/.exec(tool);
-      if (m) byServer.set(m[1], [...(byServer.get(m[1]) ?? []), tool]);
+      if (m && !scriptToolName(tool)) byServer.set(m[1], [...(byServer.get(m[1]) ?? []), tool]);
     }
     const others = knownTools.filter((x) => !x.startsWith("mcp__") && !KNOWN_TOOLS.includes(x));
+    const levels = new Map((catalog?.builtIn ?? []).map((t) => [t.name, t.level]));
+    const scripts = new Map((catalog?.scripts ?? []).map((t) => [scriptToolId(t.name), t]));
+    for (const tool of knownTools) if (scriptToolName(tool) && !scripts.has(tool)) scripts.set(tool, undefined as never);
     return [
-      { name: "Built-in", items: KNOWN_TOOLS.map((v) => ({ value: v, label: v })) },
+      { name: "Built-in", items: KNOWN_TOOLS.map((v) => ({ value: v, label: v, level: levels.get(v) })) },
+      ...(scripts.size ? [{ name: "Scripts", items: [...scripts].map(([v, t]) => ({ value: v, label: toolLabel(v), level: t ? RISK_LEVEL[t.risk] : undefined })) }] : []),
       ...[...byServer].sort().map(([server, list]) => ({ name: `MCP · ${server}`, items: list.sort().map((v) => ({ value: v, label: toolLabel(v) })) })),
       ...(others.length ? [{ name: "Other", items: others.map((v) => ({ value: v, label: v })) }] : []),
     ];
-  }, [knownTools]);
+  }, [knownTools, catalog]);
+  const scriptLevel = (tool: string) => {
+    const name = scriptToolName(tool);
+    const t = name ? catalog?.scripts.find((x) => x.name === name) : undefined;
+    return t ? RISK_LEVEL[t.risk] : undefined;
+  };
+  const goAdd = (kind: "tools" | "skills") => set({ directoryReturn: { agentName: t.displayName || "this agent", kind }, directorySection: kind });
+
+  // A tool or skill added in the Directory with "Add and attach" lands on this draft.
+  useEffect(() => {
+    if (!pendingAttach) return;
+    set({ pendingAttach: null });
+    if (pendingAttach.kind === "skills") setT((x) => ({ ...x, skills: [...(x.skills ?? []).filter((v) => v !== pendingAttach.value), pendingAttach.value], removeSkills: (x.removeSkills ?? []).filter((v) => v !== pendingAttach.value) }));
+    else setT((x) => ({ ...x, tools: { add: [...(x.tools?.add ?? []).filter((v) => v !== pendingAttach.value), pendingAttach.value], remove: (x.tools?.remove ?? []).filter((v) => v !== pendingAttach.value) } }));
+  }, [pendingAttach, set]);
 
   const listRow = (kind: "skills" | "mcp") => {
     const ownKey = kind === "skills" ? "skills" : "mcpServers";
@@ -250,6 +279,13 @@ function AgentEditor(props: {
     };
     const known = new Set<string>();
     for (const x of roster.templates) for (const v of [...(x[ownKey] ?? []), ...(x[removeKey] ?? [])]) known.add(v);
+    const catalogSkills = kind === "skills" ? (catalog?.skills ?? []) : [];
+    const scopeName = { user: "Mine", project: "This project", plugin: "Plugins" } as const;
+    const skillGroups: PickerGroup[] = (["user", "project", "plugin"] as const)
+      .map((sc) => ({ name: scopeName[sc], items: catalogSkills.filter((x) => x.scope === sc).map((x) => ({ value: x.name, label: x.name })) }))
+      .filter((g) => g.items.length);
+    const inCatalog = new Set(catalogSkills.map((x) => x.name));
+    const rest = [...known].filter((v) => !inCatalog.has(v)).sort();
     return (
       <CapabilityRow
         label={kind === "skills" ? "Skills" : "MCP"}
@@ -259,11 +295,12 @@ function AgentEditor(props: {
         onRemoveOwn={(v) => toggle(v, false)}
         addLabel={kind === "skills" ? "+ Add skill" : "+ Add MCP server"}
         picker={{
-          groups: known.size ? [{ name: "Used by your agents", items: [...known].sort().map((v) => ({ value: v, label: v })) }] : [],
+          groups: [...skillGroups, ...(rest.length ? [{ name: "Used by your agents", items: rest.map((v) => ({ value: v, label: v })) }] : [])],
           isOn: (v) => (inherited.includes(v) ? !removed?.includes(v) : !!own?.includes(v)),
           onToggle: toggle,
           custom: (v) => (SKILL_NAME.test(v) ? null : "Use lowercase letters, digits and dashes"),
           empty: kind === "skills" ? "Type a skill's name to add it." : "Type an MCP server's name (as in .mcp.json) to add it.",
+          footer: kind === "skills" ? { label: "+ Add new skill in Directory…", onClick: () => goAdd("skills") } : undefined,
         }}
       />
     );
@@ -436,6 +473,7 @@ function AgentEditor(props: {
                 chips={tools.chips}
                 nameOf={nameOf}
                 format={toolLabel}
+                levelOf={scriptLevel}
                 onToggleInherited={(v, crossOut) => toggleTool(v, !crossOut)}
                 onRemoveOwn={(v) => toggleTool(v, false)}
                 addLabel={tools.mode === "all" ? "+ Block a tool" : "+ Add tool"}
@@ -445,6 +483,7 @@ function AgentEditor(props: {
                   onToggle: toggleTool,
                   custom: (v) => (TOOL_NAME.test(v) ? null : "Not a valid tool name"),
                   empty: "No tools to show.",
+                  footer: { label: "+ Add new tool in Directory…", onClick: () => goAdd("tools") },
                 }}
                 extra={
                   !parentList.length && (

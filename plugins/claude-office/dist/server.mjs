@@ -98,7 +98,7 @@ var require_visit = __commonJS({
     "use strict";
     var identity = require_identity();
     var BREAK = /* @__PURE__ */ Symbol("break visit");
-    var SKIP = /* @__PURE__ */ Symbol("skip children");
+    var SKIP2 = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove node");
     function visit(node, visitor) {
       const visitor_ = initVisitor(visitor);
@@ -110,19 +110,19 @@ var require_visit = __commonJS({
         visit_(null, node, visitor_, Object.freeze([]));
     }
     visit.BREAK = BREAK;
-    visit.SKIP = SKIP;
+    visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path6) {
-      const ctrl = callVisitor(key, node, visitor, path6);
+    function visit_(key, node, visitor, path7) {
+      const ctrl = callVisitor(key, node, visitor, path7);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path6, ctrl);
-        return visit_(key, ctrl, visitor, path6);
+        replaceNode(key, path7, ctrl);
+        return visit_(key, ctrl, visitor, path7);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path6 = Object.freeze(path6.concat(node));
+          path7 = Object.freeze(path7.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path6);
+            const ci = visit_(i, node.items[i], visitor, path7);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -133,13 +133,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path6 = Object.freeze(path6.concat(node));
-          const ck = visit_("key", node.key, visitor, path6);
+          path7 = Object.freeze(path7.concat(node));
+          const ck = visit_("key", node.key, visitor, path7);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path6);
+          const cv = visit_("value", node.value, visitor, path7);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -158,19 +158,19 @@ var require_visit = __commonJS({
         await visitAsync_(null, node, visitor_, Object.freeze([]));
     }
     visitAsync.BREAK = BREAK;
-    visitAsync.SKIP = SKIP;
+    visitAsync.SKIP = SKIP2;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path6) {
-      const ctrl = await callVisitor(key, node, visitor, path6);
+    async function visitAsync_(key, node, visitor, path7) {
+      const ctrl = await callVisitor(key, node, visitor, path7);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path6, ctrl);
-        return visitAsync_(key, ctrl, visitor, path6);
+        replaceNode(key, path7, ctrl);
+        return visitAsync_(key, ctrl, visitor, path7);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path6 = Object.freeze(path6.concat(node));
+          path7 = Object.freeze(path7.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path6);
+            const ci = await visitAsync_(i, node.items[i], visitor, path7);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -181,13 +181,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path6 = Object.freeze(path6.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path6);
+          path7 = Object.freeze(path7.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path7);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path6);
+          const cv = await visitAsync_("value", node.value, visitor, path7);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -214,23 +214,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path6) {
+    function callVisitor(key, node, visitor, path7) {
       if (typeof visitor === "function")
-        return visitor(key, node, path6);
+        return visitor(key, node, path7);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path6);
+        return visitor.Map?.(key, node, path7);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path6);
+        return visitor.Seq?.(key, node, path7);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path6);
+        return visitor.Pair?.(key, node, path7);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path6);
+        return visitor.Scalar?.(key, node, path7);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path6);
+        return visitor.Alias?.(key, node, path7);
       return void 0;
     }
-    function replaceNode(key, path6, node) {
-      const parent = path6[path6.length - 1];
+    function replaceNode(key, path7, node) {
+      const parent = path7[path7.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -842,10 +842,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path6, value) {
+    function collectionFromPath(schema, path7, value) {
       let v = value;
-      for (let i = path6.length - 1; i >= 0; --i) {
-        const k = path6[i];
+      for (let i = path7.length - 1; i >= 0; --i) {
+        const k = path7[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -864,7 +864,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path6) => path6 == null || typeof path6 === "object" && !!path6[Symbol.iterator]().next().done;
+    var isEmptyPath = (path7) => path7 == null || typeof path7 === "object" && !!path7[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -894,11 +894,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path6, value) {
-        if (isEmptyPath(path6))
+      addIn(path7, value) {
+        if (isEmptyPath(path7))
           this.add(value);
         else {
-          const [key, ...rest] = path6;
+          const [key, ...rest] = path7;
           const node = this.get(key, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
@@ -912,8 +912,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path6) {
-        const [key, ...rest] = path6;
+      deleteIn(path7) {
+        const [key, ...rest] = path7;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
@@ -927,8 +927,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path6, keepScalar) {
-        const [key, ...rest] = path6;
+      getIn(path7, keepScalar) {
+        const [key, ...rest] = path7;
         const node = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
@@ -946,8 +946,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path6) {
-        const [key, ...rest] = path6;
+      hasIn(path7) {
+        const [key, ...rest] = path7;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
@@ -957,8 +957,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path6, value) {
-        const [key, ...rest] = path6;
+      setIn(path7, value) {
+        const [key, ...rest] = path7;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3473,9 +3473,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path6, value) {
+      addIn(path7, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path6, value);
+          this.contents.addIn(path7, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3550,14 +3550,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path6) {
-        if (Collection.isEmptyPath(path6)) {
+      deleteIn(path7) {
+        if (Collection.isEmptyPath(path7)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path6) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path7) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3572,10 +3572,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path6, keepScalar) {
-        if (Collection.isEmptyPath(path6))
+      getIn(path7, keepScalar) {
+        if (Collection.isEmptyPath(path7))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path6, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path7, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3586,10 +3586,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path6) {
-        if (Collection.isEmptyPath(path6))
+      hasIn(path7) {
+        if (Collection.isEmptyPath(path7))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path6) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path7) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3606,13 +3606,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path6, value) {
-        if (Collection.isEmptyPath(path6)) {
+      setIn(path7, value) {
+        if (Collection.isEmptyPath(path7)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path6), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path7), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path6, value);
+          this.contents.setIn(path7, value);
         }
       }
       /**
@@ -5563,7 +5563,7 @@ var require_cst_visit = __commonJS({
   "node_modules/yaml/dist/parse/cst-visit.js"(exports) {
     "use strict";
     var BREAK = /* @__PURE__ */ Symbol("break visit");
-    var SKIP = /* @__PURE__ */ Symbol("skip children");
+    var SKIP2 = /* @__PURE__ */ Symbol("skip children");
     var REMOVE = /* @__PURE__ */ Symbol("remove item");
     function visit(cst, visitor) {
       if ("type" in cst && cst.type === "document")
@@ -5571,11 +5571,11 @@ var require_cst_visit = __commonJS({
       _visit(Object.freeze([]), cst, visitor);
     }
     visit.BREAK = BREAK;
-    visit.SKIP = SKIP;
+    visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path6) => {
+    visit.itemAtPath = (cst, path7) => {
       let item = cst;
-      for (const [field, index] of path6) {
+      for (const [field, index] of path7) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5584,23 +5584,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path6) => {
-      const parent = visit.itemAtPath(cst, path6.slice(0, -1));
-      const field = path6[path6.length - 1][0];
+    visit.parentCollection = (cst, path7) => {
+      const parent = visit.itemAtPath(cst, path7.slice(0, -1));
+      const field = path7[path7.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path6, item, visitor) {
-      let ctrl = visitor(item, path6);
+    function _visit(path7, item, visitor) {
+      let ctrl = visitor(item, path7);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path6.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path7.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5611,10 +5611,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path6);
+            ctrl = ctrl(item, path7);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path6) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path7) : ctrl;
     }
     exports.visit = visit;
   }
@@ -6916,14 +6916,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs6 = this.flowScalar(this.type);
+              const fs7 = this.flowScalar(this.type);
               if (atNextItem || it.value) {
-                map.items.push({ start, key: fs6, sep: [] });
+                map.items.push({ start, key: fs7, sep: [] });
                 this.onKeyLine = true;
               } else if (it.sep) {
-                this.stack.push(fs6);
+                this.stack.push(fs7);
               } else {
-                Object.assign(it, { key: fs6, sep: [] });
+                Object.assign(it, { key: fs7, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -7051,13 +7051,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs6 = this.flowScalar(this.type);
+              const fs7 = this.flowScalar(this.type);
               if (!it || it.value)
-                fc.items.push({ start: [], key: fs6, sep: [] });
+                fc.items.push({ start: [], key: fs7, sep: [] });
               else if (it.sep)
-                this.stack.push(fs6);
+                this.stack.push(fs7);
               else
-                Object.assign(it, { key: fs6, sep: [] });
+                Object.assign(it, { key: fs7, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -11111,7 +11111,7 @@ var require_websocket_server = __commonJS({
 });
 
 // packages/server/src/index.ts
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 
 // packages/shared/src/types.ts
 var THEMES = ["modern", "vikings", "fantasy", "renaissance", "futuristic"];
@@ -11201,6 +11201,94 @@ function roleFromAgentType(agentType) {
   return last.toLowerCase();
 }
 
+// packages/shared/src/scriptTools.ts
+var OFFICE_MCP_PREFIX = "mcp__plugin_claude-office_office__";
+var RESERVED_TOOL_NAMES = ["status", "ask_em"];
+var SCRIPT_NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+var PLACEHOLDER_RE = /\{([a-z][a-z0-9_]{0,30})\}/g;
+var UNSAFE_ARG = /[&|<>^"`;$%\n\r]/;
+function scriptToolName(tool) {
+  if (!tool.startsWith(OFFICE_MCP_PREFIX)) return null;
+  const name = tool.slice(OFFICE_MCP_PREFIX.length);
+  return RESERVED_TOOL_NAMES.includes(name) ? null : name;
+}
+function validateScriptTool(t) {
+  const e = [];
+  if (!SCRIPT_NAME_RE.test(t.name ?? "")) e.push("Name: lowercase letters, digits and dashes, up to 40 characters");
+  else if (RESERVED_TOOL_NAMES.includes(t.name)) e.push(`"${t.name}" is one of the office's own tools; pick another name`);
+  if (!t.description?.trim()) e.push("Description: say what it does, so agents know when to use it");
+  if (!t.command?.trim()) e.push("Command is required");
+  else {
+    const tok = tokenize(t.command);
+    if ("error" in tok) e.push(tok.error);
+    else if (!tok.tokens.length || /\{/.test(tok.tokens[0])) e.push("Command must start with a program, not a placeholder");
+  }
+  if (!["allow", "ask", "deny"].includes(t.risk)) e.push("Risk must be allow, ask or deny");
+  return e;
+}
+function placeholders(command) {
+  return [...new Set([...command.matchAll(PLACEHOLDER_RE)].map((m) => m[1]))];
+}
+function tokenize(command) {
+  const tokens = [];
+  let cur = "";
+  let quote = null;
+  let has = false;
+  for (const ch of command) {
+    if (quote) {
+      if (ch === quote) quote = null;
+      else cur += ch;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      has = true;
+    } else if (/\s/.test(ch)) {
+      if (has || cur) tokens.push(cur);
+      cur = "";
+      has = false;
+    } else cur += ch;
+  }
+  if (quote) return { error: "Command has an unclosed quote" };
+  if (has || cur) tokens.push(cur);
+  return { tokens };
+}
+function buildArgv(command, values) {
+  const tok = tokenize(command);
+  if ("error" in tok) return tok;
+  const names = placeholders(command);
+  const read = (k) => String(values[k] ?? "").trim();
+  for (const k of names.length ? names : ["args"]) {
+    const v = read(k);
+    if (UNSAFE_ARG.test(v)) return { error: `"${k}" contains a character that isn't allowed in arguments (& | < > ^ " \` ; $ % or a line break)` };
+  }
+  const argv = [];
+  for (const word of tok.tokens) {
+    const whole = /^\{([a-z][a-z0-9_]{0,30})\}$/.exec(word);
+    if (whole) {
+      argv.push(...read(whole[1]).split(/\s+/).filter(Boolean));
+      continue;
+    }
+    let bad = null;
+    const replaced = word.replace(PLACEHOLDER_RE, (_, k) => {
+      const v = read(k);
+      if (/\s/.test(v)) bad = k;
+      return v;
+    });
+    if (bad) return { error: `"${bad}" must be a single value without spaces here` };
+    argv.push(replaced);
+  }
+  if (!names.length) argv.push(...read("args").split(/\s+/).filter(Boolean));
+  if (!argv.length) return { error: "Nothing to run" };
+  return { argv };
+}
+function previewScript(t, values) {
+  const built = buildArgv(t.command, values);
+  if ("error" in built) return `${t.command}
+(${built.error})`;
+  return built.argv.map((a) => /\s/.test(a) ? `"${a}"` : a).join(" ");
+}
+
 // packages/shared/src/summarize.ts
 var base = (p) => {
   const s = String(p ?? "");
@@ -11252,6 +11340,8 @@ function summarizeTool(tool, input) {
     case "TaskUpdate":
       return "updating the task list";
     default: {
+      const script = scriptToolName(tool);
+      if (script) return clip(`running ${script}`, 40);
       const mcp = tool.match(/^mcp__(.+?)__(.+)$/);
       if (mcp) return clip(`${mcp[2]} (${mcp[1].replace(/^plugin_/, "")})`, 40);
       return clip(tool, 40);
@@ -11908,6 +11998,45 @@ function createDefaultLayout() {
   return { id: "default", name: "Default office", version: 1, width: 31, depth: 22, rooms, furniture };
 }
 
+// packages/shared/src/skills.ts
+var import_yaml2 = __toESM(require_dist(), 1);
+var SKILL_NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+var FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+function parseSkill(text, fallbackName = "") {
+  const m = FRONTMATTER.exec(text);
+  let fm = {};
+  let body = text;
+  if (m) {
+    try {
+      const parsed = import_yaml2.default.parse(m[1]);
+      if (parsed && typeof parsed === "object") fm = parsed;
+    } catch {
+      fm = {};
+    }
+    body = m[2];
+  }
+  const { name, description, "allowed-tools": allowed, ...extra } = fm;
+  const allowedTools = Array.isArray(allowed) ? allowed.map(String) : typeof allowed === "string" ? allowed.split(",").map((s) => s.trim()).filter(Boolean) : [];
+  return { name: String(name ?? fallbackName), description: String(description ?? "").trim(), allowedTools, body: body.replace(/^\n+/, ""), extra };
+}
+function renderSkill(s) {
+  const fm = { name: s.name, description: s.description.trim() };
+  if (s.allowedTools.length) fm["allowed-tools"] = s.allowedTools.join(", ");
+  Object.assign(fm, s.extra);
+  return `---
+${import_yaml2.default.stringify(fm, { lineWidth: 0 }).trimEnd()}
+---
+
+${s.body.trim()}
+`;
+}
+function validateSkill(s) {
+  const e = [];
+  if (!SKILL_NAME_RE.test(s.name)) e.push("Name: lowercase letters, digits and dashes, up to 64 characters");
+  if (!s.description.trim()) e.push("When to use is required: Claude reads it to decide whether to load the skill");
+  return e;
+}
+
 // packages/shared/src/constants.ts
 var OFFICE_PORT = 47821;
 var OFFICE_VERSION = "0.1.0";
@@ -11925,6 +12054,8 @@ var paths = {
   state: path.join(dataDir, "state.json"),
   roster: path.join(dataDir, "roster"),
   layouts: path.join(dataDir, "layouts"),
+  /** Script tools: one JSON file each (also read by the MCP server). */
+  tools: path.join(dataDir, "tools"),
   log: path.join(dataDir, "server.log"),
   pid: path.join(dataDir, "server.pid"),
   builtInRoster: process.env.CLAUDE_OFFICE_BUILTIN_ROSTER ?? path.join(pluginRoot, "roster"),
@@ -11934,10 +12065,10 @@ var paths = {
 
 // packages/server/src/server.ts
 import { timingSafeEqual } from "node:crypto";
-import fs4 from "node:fs";
+import fs5 from "node:fs";
 import http from "node:http";
 import os2 from "node:os";
-import path5 from "node:path";
+import path6 from "node:path";
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -11966,7 +12097,12 @@ var Broker = class {
   /** Handle a raw PermissionRequest body. Resolves when decided, timed out or aborted. */
   permission(raw) {
     const tool = String(raw.tool_name ?? "unknown");
-    if (officeToolName(tool)) return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    const office2 = officeToolName(tool);
+    if (office2 === "status" || office2 === "ask_em") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    const scriptName = scriptToolName(tool);
+    const script = scriptName ? this.opts.scriptTool?.(scriptName) : void 0;
+    if (script?.risk === "allow") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Claude Workspace.` }, raw)) };
     if (this.opts.emAway()) return { id: null, reply: Promise.resolve(null) };
     const sessionId = String(raw.session_id ?? "unknown");
     const agentId = typeof raw.agent_id === "string" ? raw.agent_id : null;
@@ -11978,7 +12114,7 @@ var Broker = class {
       agentKey: agentKey(sessionId, agentId),
       toolName: tool,
       toolInput: raw.tool_input,
-      preview: previewTool(tool, raw.tool_input),
+      preview: script ? scriptPreview(script, raw.tool_input) : previewTool(tool, raw.tool_input),
       suggestions: Array.isArray(raw.permission_suggestions) ? raw.permission_suggestions : void 0,
       createdAt: created,
       expiresAt: created + this.opts.timeoutSec() * 1e3
@@ -12059,9 +12195,68 @@ function permissionReply(d, raw) {
   }
   return out({ behavior: "allow" });
 }
+function scriptPreview(t, input) {
+  return { title: `Run ${t.name}: ${clip(t.description, 60)}`, body: previewScript(t, input ?? {}), format: "shell" };
+}
+
+// packages/shared/src/runScript.ts
+import { spawn } from "node:child_process";
+var MAX_OUTPUT = 64 * 1024;
+var cmdQuote = (a) => /[\s,;=]/.test(a) || a === "" ? `"${a}"` : a;
+function runScriptTool(t, values, cwd, opts) {
+  const built = buildArgv(t.command, values);
+  if ("error" in built) return Promise.resolve({ argv: [], exitCode: null, durationMs: 0, output: "", truncated: false, timedOut: false, error: built.error });
+  const argv = built.argv;
+  const started = Date.now();
+  const attempt = (command, args, allowFallback) => new Promise((resolve) => {
+    let output = "";
+    let truncated = false;
+    let timedOut = false;
+    let child;
+    try {
+      child = spawn(command, args, { cwd, shell: false, windowsHide: true, env: opts.env ?? process.env, windowsVerbatimArguments: command === "cmd.exe" });
+    } catch (e) {
+      return resolve(fallbackOr(e));
+    }
+    const add = (chunk) => {
+      if (truncated) return;
+      output += chunk.toString("utf8");
+      if (output.length > MAX_OUTPUT) {
+        output = output.slice(0, MAX_OUTPUT);
+        truncated = true;
+      }
+    };
+    child.stdout?.on("data", add);
+    child.stderr?.on("data", add);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill();
+    }, opts.timeoutMs);
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolve(fallbackOr(e));
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ argv, exitCode: code, durationMs: Date.now() - started, output, truncated, timedOut });
+    });
+    function fallbackOr(e) {
+      if (allowFallback && process.platform === "win32" && (e.code === "ENOENT" || e.code === "EINVAL")) {
+        return attempt("cmd.exe", ["/d", "/s", "/c", `"${argv.map(cmdQuote).join(" ")}"`], false);
+      }
+      const hint = process.platform === "win32" && /\.sh$/i.test(argv[0]) ? " Shell scripts need bash on Windows: start the command with `bash`." : "";
+      return { argv, exitCode: null, durationMs: Date.now() - started, output, truncated, timedOut, error: `Couldn't start ${argv[0]}: ${e.code ?? e.message}.${hint}` };
+    }
+  });
+  return attempt(argv[0], argv.slice(1), true);
+}
+
+// packages/server/src/catalog.ts
+import fs3 from "node:fs";
+import path4 from "node:path";
 
 // packages/server/src/launcher.ts
-import { execFile, spawn } from "node:child_process";
+import { execFile, spawn as spawn2 } from "node:child_process";
 import crypto3 from "node:crypto";
 import fs2 from "node:fs";
 import path3 from "node:path";
@@ -12347,30 +12542,33 @@ async function detectTerminal() {
   return terminalCache;
 }
 var pluginCache = null;
-function isPluginInstalled() {
-  if (pluginCache && Date.now() - pluginCache.at < 6e4) return Promise.resolve(pluginCache.installed);
+function listPlugins() {
+  if (pluginCache && Date.now() - pluginCache.at < 6e4) return Promise.resolve(pluginCache.list);
   const parse = (stdout) => {
     try {
       const list2 = JSON.parse(stdout);
-      return list2.some((p) => p.id.split("@")[0] === "claude-office" && p.enabled !== false);
+      return Array.isArray(list2) ? list2.filter((p) => p && typeof p.id === "string") : [];
     } catch {
-      return false;
+      return [];
     }
   };
   const opts = { windowsHide: true, timeout: 2e4 };
   return new Promise((resolve) => {
-    const done = (installed) => {
-      pluginCache = { at: Date.now(), installed };
-      resolve(installed);
+    const done = (list2) => {
+      pluginCache = { at: Date.now(), list: list2 };
+      resolve(list2);
     };
     execFile("claude", ["plugin", "list", "--json"], opts, (err, stdout) => {
       if (!err) return done(parse(stdout));
       if (err.code === "ENOENT" && process.platform === "win32") {
-        return execFile("cmd.exe", ["/d", "/s", "/c", "claude plugin list --json"], opts, (err2, out2) => done(!err2 && parse(out2)));
+        return execFile("cmd.exe", ["/d", "/s", "/c", "claude plugin list --json"], opts, (err2, out2) => done(err2 ? [] : parse(out2)));
       }
-      done(false);
+      done([]);
     });
   });
+}
+async function isPluginInstalled() {
+  return (await listPlugins()).some((p) => p.id.split("@")[0] === "claude-office" && p.enabled !== false);
 }
 function agentFlagFor(agent, ctx) {
   if (!agent) return null;
@@ -12387,7 +12585,7 @@ function agentFlagFor(agent, ctx) {
 }
 async function openTerminal(cmd, cwd) {
   await new Promise((resolve, reject) => {
-    const child = spawn(cmd.command, cmd.args, { cwd, detached: true, stdio: "ignore", windowsHide: false, windowsVerbatimArguments: cmd.verbatim, env: cleanEnv(process.env) });
+    const child = spawn2(cmd.command, cmd.args, { cwd, detached: true, stdio: "ignore", windowsHide: false, windowsVerbatimArguments: cmd.verbatim, env: cleanEnv(process.env) });
     child.once("error", reject);
     child.once("spawn", () => {
       child.unref();
@@ -12409,57 +12607,241 @@ async function launchFloor(req, opts, deps = {}) {
   return { sessionId, terminal, args };
 }
 function pickFolder() {
+  return pickPath("folder", "Project folder for the new floor");
+}
+function pickFile(title = "Choose a file") {
+  return pickPath("file", title);
+}
+function pickPath(kind, title) {
   const run = (command, args) => new Promise((resolve) => {
     execFile(command, args, { timeout: 10 * 6e4, windowsHide: true, encoding: "utf8" }, (err, stdout) => resolve(err ? null : stdout.trim() || null));
   });
+  const safeTitle2 = title.replace(/['"]/g, "");
   if (process.platform === "win32") {
+    const dialog = kind === "folder" ? ["$d = New-Object System.Windows.Forms.FolderBrowserDialog", `$d.Description = '${safeTitle2}'`, "$d.ShowNewFolderButton = $true", "$pick = { $d.SelectedPath }"] : ["$d = New-Object System.Windows.Forms.OpenFileDialog", `$d.Title = '${safeTitle2}'`, "$pick = { $d.FileName }"];
     const ps = [
       "[Console]::OutputEncoding = [Text.Encoding]::UTF8",
       "Add-Type -AssemblyName System.Windows.Forms",
       "$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }",
-      "$d = New-Object System.Windows.Forms.FolderBrowserDialog",
-      "$d.Description = 'Project folder for the new floor'",
-      "$d.ShowNewFolderButton = $true",
-      "if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($d.SelectedPath) }"
+      ...dialog,
+      "if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write((& $pick)) }"
     ].join("; ");
     return run("powershell.exe", ["-NoProfile", "-STA", "-Command", ps]);
   }
-  if (process.platform === "darwin") return run("osascript", ["-e", 'POSIX path of (choose folder with prompt "Project folder for the new floor")']);
-  return run("zenity", ["--file-selection", "--directory", "--title=Project folder for the new floor"]);
+  if (process.platform === "darwin") return run("osascript", ["-e", `POSIX path of (choose ${kind} with prompt "${safeTitle2}")`]);
+  return run("zenity", ["--file-selection", ...kind === "folder" ? ["--directory"] : [], `--title=${safeTitle2}`]);
+}
+
+// packages/server/src/catalog.ts
+var CatalogError = class extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+  status;
+};
+function projectDir(project) {
+  if (typeof project !== "string" || !project.trim() || !path4.isAbsolute(project)) return void 0;
+  const p = path4.resolve(project);
+  return fs3.existsSync(p) && fs3.statSync(p).isDirectory() ? p : void 0;
+}
+function skillsRoot(scope, project) {
+  if (scope === "user") return path4.join(claudeDir, "skills");
+  if (!project) throw new CatalogError(400, "open a floor first: project skills live in that floor's project folder");
+  return path4.join(project, ".claude", "skills");
+}
+function skillFolder(scope, name, project) {
+  if (!SKILL_NAME_RE.test(name)) throw new CatalogError(400, `"${name}" is not a valid skill name`);
+  return path4.join(skillsRoot(scope, project), name);
+}
+var SKIP = /* @__PURE__ */ new Set(["node_modules", ".git", "__pycache__"]);
+function listFiles(dir, prefix = "", depth = 0, out = []) {
+  if (depth > 3 || out.length >= 60) return out;
+  for (const e of fs3.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (SKIP.has(e.name) || e.name.startsWith(".")) continue;
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    if (e.isDirectory()) listFiles(path4.join(dir, e.name), rel, depth + 1, out);
+    else if (rel !== "SKILL.md") out.push(rel);
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+function readSkill(dir, scope, plugin) {
+  const file = path4.join(dir, "SKILL.md");
+  if (!fs3.existsSync(file)) return null;
+  try {
+    const doc = parseSkill(fs3.readFileSync(file, "utf8"), path4.basename(dir));
+    return { ...doc, name: path4.basename(dir), scope, plugin, path: file, files: listFiles(dir) };
+  } catch {
+    return null;
+  }
+}
+function scan(root, scope, plugin) {
+  if (!fs3.existsSync(root)) return [];
+  const out = [];
+  for (const e of fs3.readdirSync(root, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const s = readSkill(path4.join(root, e.name), scope, plugin);
+    if (s) out.push(s);
+  }
+  return out;
+}
+async function listSkills(project, plugins = listPlugins) {
+  const out = [...scan(skillsRoot("user"), "user")];
+  if (project) out.push(...scan(skillsRoot("project", project), "project"));
+  const pluginDirs = /* @__PURE__ */ new Map([[path4.join(pluginRoot, "skills"), "claude-office"]]);
+  for (const p of await plugins()) if (p.installPath && p.enabled !== false) pluginDirs.set(path4.join(p.installPath, "skills"), p.id.split("@")[0]);
+  const seen = /* @__PURE__ */ new Set();
+  for (const [dir, id] of pluginDirs) {
+    const key = path4.resolve(dir).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(...scan(dir, "plugin", id));
+  }
+  return out;
+}
+function saveSkill(scope, doc, project, from) {
+  const errors = validateSkill(doc);
+  if (errors.length) throw new CatalogError(400, errors.join("; "));
+  const dir = skillFolder(scope, doc.name, project);
+  if (from && (from.scope !== scope || from.name !== doc.name)) {
+    const old = skillFolder(from.scope, from.name, project);
+    if (!fs3.existsSync(path4.join(old, "SKILL.md"))) throw new CatalogError(404, `skill "${from.name}" not found`);
+    if (fs3.existsSync(dir)) throw new CatalogError(409, `a skill named "${doc.name}" already exists there`);
+    fs3.mkdirSync(path4.dirname(dir), { recursive: true });
+    fs3.renameSync(old, dir);
+  } else if (!from && fs3.existsSync(path4.join(dir, "SKILL.md"))) {
+    throw new CatalogError(409, `a skill named "${doc.name}" already exists`);
+  }
+  fs3.mkdirSync(dir, { recursive: true });
+  writeFileAtomic(path4.join(dir, "SKILL.md"), renderSkill(doc));
+  return readSkill(dir, scope);
+}
+function deleteSkill(scope, name, project) {
+  const dir = skillFolder(scope, name, project);
+  if (!fs3.existsSync(path4.join(dir, "SKILL.md"))) throw new CatalogError(404, `skill "${name}" not found`);
+  fs3.rmSync(dir, { recursive: true, force: true });
+}
+function attachSkillFile(scope, name, source, project) {
+  const dir = skillFolder(scope, name, project);
+  if (!fs3.existsSync(path4.join(dir, "SKILL.md"))) throw new CatalogError(404, `skill "${name}" not found`);
+  if (!path4.isAbsolute(source) || !fs3.existsSync(source) || !fs3.statSync(source).isFile()) throw new CatalogError(400, `file not found: ${source}`);
+  const target = path4.join(dir, path4.basename(source));
+  if (fs3.existsSync(target)) throw new CatalogError(409, `${path4.basename(source)} is already in the skill`);
+  fs3.copyFileSync(source, target);
+  return readSkill(dir, scope);
+}
+var toolFile = (name) => {
+  if (!SCRIPT_NAME_RE.test(name)) throw new CatalogError(400, `"${name}" is not a valid tool name`);
+  return path4.join(paths.tools, `${name}.json`);
+};
+function loadScriptTools() {
+  if (!fs3.existsSync(paths.tools)) return [];
+  const out = [];
+  for (const f2 of fs3.readdirSync(paths.tools)) {
+    if (!f2.endsWith(".json")) continue;
+    try {
+      const t = JSON.parse(fs3.readFileSync(path4.join(paths.tools, f2), "utf8"));
+      if (t && typeof t.name === "string") out.push(t);
+    } catch {
+    }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function saveScriptTool(t, previousName) {
+  const clean = {
+    name: String(t.name ?? "").trim(),
+    description: String(t.description ?? "").trim(),
+    command: String(t.command ?? "").trim(),
+    cwd: t.cwd?.trim() || void 0,
+    argsHint: t.argsHint?.trim() || void 0,
+    risk: t.risk
+  };
+  const errors = validateScriptTool(clean);
+  if (errors.length) throw new CatalogError(400, errors.join("; "));
+  if (previousName && !fs3.existsSync(toolFile(previousName))) throw new CatalogError(404, `tool "${previousName}" not found`);
+  if (clean.name !== previousName && fs3.existsSync(toolFile(clean.name))) throw new CatalogError(409, `a tool named "${clean.name}" already exists`);
+  fs3.mkdirSync(paths.tools, { recursive: true });
+  writeFileAtomic(toolFile(clean.name), JSON.stringify(clean, null, 2));
+  if (previousName && previousName !== clean.name && fs3.existsSync(toolFile(previousName))) fs3.rmSync(toolFile(previousName));
+  return clean;
+}
+function deleteScriptTool(name) {
+  const f2 = toolFile(name);
+  if (!fs3.existsSync(f2)) throw new CatalogError(404, `tool "${name}" not found`);
+  fs3.rmSync(f2);
+}
+function scriptCwd(t, project) {
+  const own = t.cwd && t.cwd !== "<project>" ? t.cwd : void 0;
+  if (own) {
+    const p = path4.isAbsolute(own) ? own : project ? path4.resolve(project, own) : void 0;
+    if (!p) throw new CatalogError(400, "this tool's working folder is relative to the project: open a floor first");
+    return p;
+  }
+  if (!project) throw new CatalogError(400, "this tool runs in the project folder: open a floor first");
+  return project;
+}
+var READ_ONLY = /* @__PURE__ */ new Set(["Read", "Grep", "Glob", "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "TodoWrite"]);
+var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write", "NotebookEdit", "MultiEdit"]);
+function readPermissions(file) {
+  try {
+    const p = JSON.parse(fs3.readFileSync(file, "utf8"))?.permissions ?? {};
+    const list2 = (v) => Array.isArray(v) ? v.map(String) : [];
+    return { allow: list2(p.allow), ask: list2(p.ask), deny: list2(p.deny), defaultMode: typeof p.defaultMode === "string" ? p.defaultMode : void 0 };
+  } catch {
+    return { allow: [], ask: [], deny: [] };
+  }
+}
+function permissionLevels(project) {
+  const files = [path4.join(claudeDir, "settings.json"), ...project ? [path4.join(project, ".claude", "settings.json"), path4.join(project, ".claude", "settings.local.json")] : []];
+  const sources = files.filter((f2) => fs3.existsSync(f2));
+  const all = sources.map(readPermissions);
+  const has = (key, tool) => all.some((p) => p[key].includes(tool));
+  const mode = all.map((p) => p.defaultMode).filter(Boolean).pop();
+  return {
+    sources,
+    level: (tool) => {
+      if (has("deny", tool)) return "blocked";
+      if (has("ask", tool)) return "asks";
+      if (has("allow", tool) || READ_ONLY.has(tool)) return "allowed";
+      if (mode === "bypassPermissions" || mode === "acceptEdits" && EDIT_TOOLS.has(tool)) return "allowed";
+      return "asks";
+    }
+  };
 }
 
 // packages/server/src/sync.ts
-import fs3 from "node:fs";
-import path4 from "node:path";
-function agentsDirFor(target, projectDir) {
-  if (target === "user") return path4.join(claudeDir, "agents");
-  if (!projectDir) throw new Error("projectDir is required for project sync");
-  const abs = path4.resolve(projectDir);
-  if (!fs3.existsSync(abs) || !fs3.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
-  return path4.join(abs, ".claude", "agents");
+import fs4 from "node:fs";
+import path5 from "node:path";
+function agentsDirFor(target, projectDir2) {
+  if (target === "user") return path5.join(claudeDir, "agents");
+  if (!projectDir2) throw new Error("projectDir is required for project sync");
+  const abs = path5.resolve(projectDir2);
+  if (!fs4.existsSync(abs) || !fs4.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
+  return path5.join(abs, ".claude", "agents");
 }
 var isGenerated = (file) => {
   try {
-    return fs3.readFileSync(file, "utf8").includes(GENERATED_MARKER);
+    return fs4.readFileSync(file, "utf8").includes(GENERATED_MARKER);
   } catch {
     return false;
   }
 };
 function syncAgents(agents, dir, opts = {}) {
-  fs3.mkdirSync(dir, { recursive: true });
+  fs4.mkdirSync(dir, { recursive: true });
   const result = { dir, written: [], unchanged: [], skipped: [], removed: [] };
   const wanted = /* @__PURE__ */ new Set();
   for (const a of agents) {
     if (a.abstract) continue;
-    const file = path4.join(dir, `${a.id}.md`);
-    wanted.add(path4.basename(file));
+    const file = path5.join(dir, `${a.id}.md`);
+    wanted.add(path5.basename(file));
     const md = compileAgent(a);
-    if (fs3.existsSync(file)) {
+    if (fs4.existsSync(file)) {
       if (!isGenerated(file)) {
         result.skipped.push(file);
         continue;
       }
-      if (fs3.readFileSync(file, "utf8") === md) {
+      if (fs4.readFileSync(file, "utf8") === md) {
         result.unchanged.push(file);
         continue;
       }
@@ -12468,10 +12850,10 @@ function syncAgents(agents, dir, opts = {}) {
     result.written.push(file);
   }
   if (opts.prune) {
-    for (const name of fs3.readdirSync(dir)) {
-      const file = path4.join(dir, name);
+    for (const name of fs4.readdirSync(dir)) {
+      const file = path5.join(dir, name);
       if (name.endsWith(".md") && !wanted.has(name) && isGenerated(file)) {
-        fs3.unlinkSync(file);
+        fs4.unlinkSync(file);
         result.removed.push(file);
       }
     }
@@ -12480,9 +12862,9 @@ function syncAgents(agents, dir, opts = {}) {
 }
 function exportRosterPlugin(opts) {
   if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(opts.name)) throw new Error("plugin name must be lowercase letters, digits and dashes");
-  const root = path4.resolve(opts.outDir, opts.name);
-  if (fs3.existsSync(root) && fs3.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
-  const pluginDir = path4.join(root, "plugins", opts.name);
+  const root = path5.resolve(opts.outDir, opts.name);
+  if (fs4.existsSync(root) && fs4.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
+  const pluginDir = path5.join(root, "plugins", opts.name);
   const files = [];
   const write = (file, content) => {
     writeFileAtomic(file, content);
@@ -12491,7 +12873,7 @@ function exportRosterPlugin(opts) {
   const exported = opts.agents.filter((a) => !a.abstract);
   const description = `Agent roster exported from Claude Office: ${exported.map((a) => a.displayName).join(", ")}.`;
   write(
-    path4.join(root, ".claude-plugin", "marketplace.json"),
+    path5.join(root, ".claude-plugin", "marketplace.json"),
     JSON.stringify(
       {
         name: opts.name,
@@ -12502,11 +12884,11 @@ function exportRosterPlugin(opts) {
       2
     ) + "\n"
   );
-  write(path4.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
-  for (const a of exported) write(path4.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
-  for (const t of opts.templates) write(path4.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
+  write(path5.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
+  for (const a of exported) write(path5.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
+  for (const t of opts.templates) write(path5.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
   write(
-    path4.join(root, "README.md"),
+    path5.join(root, "README.md"),
     [
       `# ${opts.name}`,
       "",
@@ -12529,6 +12911,7 @@ function exportRosterPlugin(opts) {
 }
 
 // packages/server/src/server.ts
+var BUILT_IN_TOOLS = ["Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "WebFetch", "WebSearch", "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"];
 var LOOPBACK_HOSTS = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 var MAX_BODY = 4 * 1024 * 1024;
 var MIME = {
@@ -12590,7 +12973,7 @@ function createOfficeServer(opts) {
     reviewers = reviewerRoles();
     broadcast(rosterMessage());
   };
-  const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway });
+  const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway, scriptTool: (name) => loadScriptTools().find((t) => t.name === name) });
   const readBody = (req) => new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
@@ -12731,12 +13114,30 @@ function createOfficeServer(opts) {
         pickingFolder = false;
       }
     }
+    if (head === "pick-file" && method === "POST") {
+      if (pickingFolder) throw new HttpError(409, "a file picker is already open");
+      pickingFolder = true;
+      try {
+        const body = await readJson2(req);
+        return json(res, 200, { path: await pickFile(body.title ?? "Choose a file") });
+      } finally {
+        pickingFolder = false;
+      }
+    }
+    if (head === "skills" || head === "tools") {
+      try {
+        return await catalogRoute(head, id, sub, method, url, req, res);
+      } catch (e) {
+        if (e instanceof CatalogError) throw new HttpError(e.status, e.message);
+        throw e;
+      }
+    }
     if (head === "floors" && id === "launch" && method === "POST") {
       const body = await readJson2(req);
       const err = validateLaunch(body);
       if (err) throw new HttpError(400, err);
-      const cwd = path5.resolve(body.cwd);
-      const name = (body.name?.trim() || path5.basename(cwd) || "floor").slice(0, 60);
+      const cwd = path6.resolve(body.cwd);
+      const name = (body.name?.trim() || path6.basename(cwd) || "floor").slice(0, 60);
       let agentFlag;
       try {
         agentFlag = agentFlagFor(body.agent === void 0 ? "tech-lead" : body.agent, {
@@ -12771,9 +13172,9 @@ function createOfficeServer(opts) {
       if (!isSessionId(id)) throw new HttpError(400, "this floor has no Claude Code session to resume");
       if (!floor.endedAt && (floor.launch?.state === "running" || floor.launch?.state === "starting")) throw new HttpError(409, "this floor is already open in a terminal");
       const cwd = floor.sessionCwd ?? floor.cwd;
-      if (!cwd || !fs4.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
+      if (!cwd || !fs5.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
       const agentFlag = floor.launch?.agent ?? null;
-      const resume = !!floor.transcriptPath && fs4.existsSync(floor.transcriptPath);
+      const resume = !!floor.transcriptPath && fs5.existsSync(floor.transcriptPath);
       const result = await launchFloor({ cwd, agentFlag, title: floor.name, name: floor.name }, { sessionId: id, resume }, opts.launchDeps).catch((e) => {
         throw new HttpError(500, `could not open a terminal: ${e.message}`);
       });
@@ -12867,27 +13268,71 @@ function createOfficeServer(opts) {
     }
     throw new HttpError(404, "not found");
   }
+  async function catalogRoute(head, id, sub, method, url, req, res) {
+    const project = projectDir(url.searchParams.get("project"));
+    if (head === "skills") {
+      if (!id && method === "GET") return json(res, 200, { skills: await listSkills(project, opts.launchDeps?.plugins) });
+      const scope = id;
+      const name = sub ?? "";
+      if (scope !== "user" && scope !== "project") throw new HttpError(400, "skills can be changed in user or project scope only");
+      if (method === "POST" && url.pathname.endsWith("/files")) {
+        const body = await readJson2(req);
+        return json(res, 200, { skill: attachSkillFile(scope, name, String(body.source ?? ""), project) });
+      }
+      if (method === "PUT") {
+        const body = await readJson2(req);
+        if (!body.doc || body.doc.name !== name) throw new HttpError(400, "the skill name in the URL and the body must match");
+        return json(res, 200, { skill: saveSkill(scope, { ...body.doc, extra: body.doc.extra ?? {}, allowedTools: body.doc.allowedTools ?? [] }, project, body.from) });
+      }
+      if (method === "DELETE") {
+        deleteSkill(scope, name, project);
+        return json(res, 200, { ok: true });
+      }
+      throw new HttpError(404, "not found");
+    }
+    if (!id && method === "GET") {
+      const perms = permissionLevels(project);
+      const builtIn = BUILT_IN_TOOLS.map((name) => ({ name, level: perms.level(name) }));
+      return json(res, 200, { builtIn, scripts: loadScriptTools(), sources: perms.sources, project: project ?? null });
+    }
+    if (id === "test" && method === "POST") {
+      const body = await readJson2(req);
+      const errors = validateScriptTool({ ...body.tool, name: body.tool?.name || "test", description: body.tool?.description || "test run" });
+      if (errors.length) throw new HttpError(400, errors.join("; "));
+      const run = await runScriptTool(body.tool, body.values ?? {}, scriptCwd(body.tool, project), { timeoutMs: 3e4, env: cleanEnv(process.env) });
+      return json(res, 200, run);
+    }
+    if (id && method === "PUT") {
+      const body = await readJson2(req);
+      return json(res, 200, { tool: saveScriptTool(body.tool, body.create ? void 0 : id) });
+    }
+    if (id && method === "DELETE") {
+      deleteScriptTool(id);
+      return json(res, 200, { ok: true });
+    }
+    throw new HttpError(404, "not found");
+  }
   function serveStatic(res, url) {
     const root = paths.web;
     let rel = decodeURIComponent(url.pathname);
-    if (rel === "/" || !path5.extname(rel)) rel = "/index.html";
-    const file = path5.resolve(root, "." + rel);
-    if (!file.startsWith(path5.resolve(root) + path5.sep)) throw new HttpError(403, "forbidden");
-    if (!fs4.existsSync(file)) {
+    if (rel === "/" || !path6.extname(rel)) rel = "/index.html";
+    const file = path6.resolve(root, "." + rel);
+    if (!file.startsWith(path6.resolve(root) + path6.sep)) throw new HttpError(403, "forbidden");
+    if (!fs5.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
-    const headers = { "content-type": MIME[path5.extname(file)] ?? "application/octet-stream" };
+    const headers = { "content-type": MIME[path6.extname(file)] ?? "application/octet-stream" };
     headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : rel.startsWith("/fonts/") ? "public, max-age=86400" : "no-store";
     if (rel === "/index.html") {
       headers["content-security-policy"] = "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
       headers["x-frame-options"] = "DENY";
     }
     res.writeHead(200, headers);
-    fs4.createReadStream(file).pipe(res);
+    fs5.createReadStream(file).pipe(res);
   }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -12971,7 +13416,7 @@ var argPort = process.argv.indexOf("--port");
 var port = Number(process.env.CLAUDE_OFFICE_PORT ?? (argPort > 0 ? process.argv[argPort + 1] : OFFICE_PORT));
 var office = createOfficeServer({ port, onShutdown: () => void shutdown() });
 office.listen().then(() => {
-  fs5.writeFileSync(paths.pid, String(process.pid));
+  fs6.writeFileSync(paths.pid, String(process.pid));
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} listening on http://127.0.0.1:${port} (pid ${process.pid})`);
 }).catch((e) => {
   if (e.code === "EADDRINUSE") console.error(`[office] port ${port} is already in use; is the office already running? Try: claude-office status`);
@@ -12985,7 +13430,7 @@ async function shutdown() {
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} shutting down`);
   await office.close();
   try {
-    if (fs5.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs5.unlinkSync(paths.pid);
+    if (fs6.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs6.unlinkSync(paths.pid);
   } catch {
   }
   process.exit(0);

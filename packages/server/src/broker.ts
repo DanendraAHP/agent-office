@@ -2,7 +2,7 @@
 // office, then answers the hook. If nobody decides in time, it answers with no decision, so Claude Code
 // shows its normal terminal prompt instead.
 import crypto from "node:crypto";
-import { agentKey, clip, officeToolName, previewTool, type InboxItem, type InboxOutcome, type OfficeEvent } from "@claude-office/shared";
+import { agentKey, clip, officeToolName, previewScript, previewTool, scriptToolName, type InboxItem, type InboxOutcome, type InboxPreview, type OfficeEvent, type ScriptTool } from "@claude-office/shared";
 
 export type Decision =
   | { action: "allow" }
@@ -24,6 +24,8 @@ export interface BrokerOptions {
   emit: (ev: OfficeEvent) => void;
   timeoutSec: () => number;
   emAway: () => boolean;
+  /** The EM's script tool of that name, to apply its risk level. */
+  scriptTool?: (name: string) => ScriptTool | undefined;
   now?: () => number;
 }
 
@@ -43,7 +45,13 @@ export class Broker {
   permission(raw: Record<string, any>): { id: string | null; reply: Promise<HookReply> } {
     const tool = String(raw.tool_name ?? "unknown");
     // The office's own MCP tools are harmless: approve them so an ask_em question doesn't need two clicks.
-    if (officeToolName(tool)) return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    const office = officeToolName(tool);
+    if (office === "status" || office === "ask_em") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    // Script tools carry the EM's decision: Allowed runs, Never is refused, Ask me lands in the inbox.
+    const scriptName = scriptToolName(tool);
+    const script = scriptName ? this.opts.scriptTool?.(scriptName) : undefined;
+    if (script?.risk === "allow") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
+    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Claude Workspace.` }, raw)) };
     if (this.opts.emAway()) return { id: null, reply: Promise.resolve(null) };
 
     const sessionId = String(raw.session_id ?? "unknown");
@@ -56,7 +64,7 @@ export class Broker {
       agentKey: agentKey(sessionId, agentId),
       toolName: tool,
       toolInput: raw.tool_input,
-      preview: previewTool(tool, raw.tool_input),
+      preview: script ? scriptPreview(script, raw.tool_input) : previewTool(tool, raw.tool_input),
       suggestions: Array.isArray(raw.permission_suggestions) ? raw.permission_suggestions : undefined,
       createdAt: created,
       expiresAt: created + this.opts.timeoutSec() * 1000,
@@ -146,4 +154,8 @@ export function permissionReply(d: Decision, raw: Record<string, any>): HookRepl
     return out({ behavior: "allow", updatedPermissions });
   }
   return out({ behavior: "allow" });
+}
+
+function scriptPreview(t: ScriptTool, input: unknown): InboxPreview {
+  return { title: `Run ${t.name}: ${clip(t.description, 60)}`, body: previewScript(t, (input ?? {}) as Record<string, unknown>), format: "shell" };
 }

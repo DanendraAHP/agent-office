@@ -66,6 +66,14 @@ prompt: |
   Every migration ships with a rollback.
 ```
 
+### Skills and script tools
+
+The Directory also lists your **Skills**: the ones in `~/.claude/skills` (Mine), in the current floor's project (`.claude/skills`, to commit for the team), and those of installed plugins (read-only). Edit a skill's "when to use", instructions and allowed tools, attach files to it, and attach it to agents.
+
+**Tools** shows each built-in tool with the permission level your Claude Code settings give it, and your **script tools**: commands such as `node scripts/lint-sql.js {files}` that agents may run. Each `{name}` becomes an argument the agent fills in. Pick a risk level: **Allowed** runs without asking, **Ask me** lands in the inbox with the exact command, and **Never** is refused. **Run** tries the command in the floor's project first.
+
+Script tools are tools of the office MCP server, so every session with the plugin sees them. They run without a shell, and an argument containing a shell character (`&`, `|`, `<`, `>`, `^`, `"`, a backtick, `;`, `$` or `%`) is refused. In an agent's Tools picker, **+ Add new tool in Directory…** creates a tool and attaches it in one go.
+
 ### Office editor
 
 ![The editor in top view](docs/editor.png)

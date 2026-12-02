@@ -1,4 +1,5 @@
 // Turns tool calls into short speech-bubble text and into inbox previews.
+import { scriptToolName } from "./scriptTools.ts";
 import type { InboxPreview } from "./types.ts";
 
 type Input = Record<string, any> | undefined;
@@ -56,6 +57,8 @@ export function summarizeTool(tool: string, input: unknown): string {
     case "TaskUpdate":
       return "updating the task list";
     default: {
+      const script = scriptToolName(tool);
+      if (script) return clip(`running ${script}`, 40);
       const mcp = tool.match(/^mcp__(.+?)__(.+)$/);
       if (mcp) return clip(`${mcp[2]} (${mcp[1].replace(/^plugin_/, "")})`, 40);
       return clip(tool, 40);

@@ -1,16 +1,31 @@
 // Capability chips (inherited / removed / own) and the picker that adds tools, skills and MCP servers.
-import { useEffect, useRef, useState } from "react";
+import { scriptToolName } from "@claude-office/shared";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Chip } from "../capabilities.ts";
+import { LEVEL_LABEL } from "../catalogView.ts";
+import type { PermissionLevel } from "../store.ts";
 
 export interface PickerGroup {
   name: string;
-  items: Array<{ value: string; label: string }>;
+  items: Array<{ value: string; label: string; level?: PermissionLevel }>;
 }
 
-/** "mcp__postgres__query" reads as "postgres.query". */
+/** "mcp__postgres__query" reads as "postgres.query"; the office's script tools by their own name. */
 export function toolLabel(tool: string): string {
+  const script = scriptToolName(tool);
+  if (script) return script;
   const m = /^mcp__(.+?)__(.+)$/.exec(tool);
   return m ? `${m[1]}.${m[2]}` : tool;
+}
+
+/** allowed ● · asks you ○ · blocked ⬣ */
+export function Level({ level }: { level: PermissionLevel }) {
+  return (
+    <span className={`level lv-${level}`}>
+      <i />
+      {LEVEL_LABEL[level]}
+    </span>
+  );
 }
 
 export function CapabilityRow(props: {
@@ -22,15 +37,26 @@ export function CapabilityRow(props: {
   onToggleInherited: (name: string, crossOut: boolean) => void;
   onRemoveOwn: (name: string) => void;
   addLabel: string;
-  picker: { groups: PickerGroup[]; isOn: (v: string) => boolean; onToggle: (v: string, on: boolean) => void; custom?: (v: string) => string | null; empty: string };
+  picker: {
+    groups: PickerGroup[];
+    isOn: (v: string) => boolean;
+    onToggle: (v: string, on: boolean) => void;
+    custom?: (v: string) => string | null;
+    empty: string;
+    footer?: { label: string; onClick: () => void };
+  };
   format?: (name: string) => string;
+  /** A level shape before an own chip (script tools). */
+  levelOf?: (name: string) => PermissionLevel | undefined;
   extra?: React.ReactNode;
+  /** Label above the chips instead of beside them. */
+  stacked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const fmt = props.format ?? ((x: string) => x);
   let lastFrom: string | undefined;
   return (
-    <div className="cap-row">
+    <div className={`cap-row${props.stacked ? " stacked" : ""}`}>
       <span className="cap-label">{props.label}</span>
       <div className="cap-chips">
         {props.chips.map((c) => {
@@ -68,6 +94,7 @@ export function CapabilityRow(props: {
           }
           return (
             <span key={c.name} className="cap-chip own">
+              {props.levelOf?.(c.name) && <i className={`chip-level lv-${props.levelOf(c.name)}`} title={LEVEL_LABEL[props.levelOf(c.name)!]} />}
               {fmt(c.name)}
               <button type="button" className="x" aria-label={`Remove ${c.name}`} onClick={() => props.onRemoveOwn(c.name)}>
                 ×
@@ -94,11 +121,19 @@ function Picker(props: {
   /** Returns an error message for a value typed by hand, or null if it can be added. Absent: no free entry. */
   custom?: (v: string) => string | null;
   empty: string;
+  footer?: { label: string; onClick: () => void };
   format: (v: string) => string;
   onClose: () => void;
 }) {
   const [q, setQ] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  // Stay inside the scrolling editor: shift left when the + Add link sits near its right edge.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const limit = el?.closest(".ae-body, .editor")?.getBoundingClientRect().right ?? window.innerWidth;
+    const over = el ? el.getBoundingClientRect().right - (limit - 8) : 0;
+    if (el && over > 0) el.style.left = `${-over}px`;
+  }, []);
   useEffect(() => {
     const onDown = (e: MouseEvent) => !box.current?.parentElement?.contains(e.target as Node) && props.onClose();
     const onKey = (e: KeyboardEvent) => {
@@ -141,6 +176,7 @@ function Picker(props: {
               <label key={i.value} className="picker-item" title={i.value}>
                 <input type="checkbox" checked={props.isOn(i.value)} onChange={(e) => props.onToggle(i.value, e.target.checked)} />
                 <span className="mono">{i.label}</span>
+                {i.level && <Level level={i.level} />}
               </label>
             ))}
           </div>
@@ -152,6 +188,11 @@ function Picker(props: {
           </button>
         )}
       </div>
+      {props.footer && (
+        <button type="button" className="picker-foot" onClick={props.footer.onClick}>
+          {props.footer.label}
+        </button>
+      )}
     </div>
   );
 }
