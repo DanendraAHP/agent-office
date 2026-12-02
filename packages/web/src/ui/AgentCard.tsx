@@ -1,5 +1,6 @@
 import { useStore } from "../store.ts";
-import { agentNames, STATUS_COLOR, STATUS_LABEL, timeAgo, visibleAgents } from "../view.ts";
+import { agentNames, STATUS_LABEL, timeAgo, visibleAgents } from "../view.ts";
+import { Glyph } from "./Glyph.tsx";
 
 export function AgentCard() {
   const key = useStore((s) => s.selectedAgent);
@@ -15,11 +16,11 @@ export function AgentCard() {
   const parent = a.parentKey ? office.agents[a.parentKey] : undefined;
   const children = Object.values(office.agents).filter((c) => c.parentKey === a.key);
   return (
-    <div className="agent-card">
-      <button className="close" onClick={() => set({ selectedAgent: null })}>×</button>
+    <div className="agent-card" role="dialog" aria-label={names[a.key] ?? a.role}>
+      <button className="close" aria-label="Close" onClick={() => set({ selectedAgent: null })}>×</button>
       <h3>{names[a.key] ?? a.role}</h3>
       <div className="status-line">
-        <i style={{ background: STATUS_COLOR[a.status] }} />
+        <Glyph kind={a.status} />
         {STATUS_LABEL[a.status]} · started {timeAgo(a.startedAt, now)}
       </div>
       {a.task && <p><span className="muted">Task:</span> {a.task}</p>}

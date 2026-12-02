@@ -1,37 +1,102 @@
 import { useState } from "react";
 import type { InboxItem } from "@claude-office/shared";
 import { api } from "../api.ts";
-import { useStore } from "../store.ts";
+import { useCopy, useStore } from "../store.ts";
 import { agentNames, visibleAgents } from "../view.ts";
 
-export function Inbox() {
+/** The inbox column: a 360 px panel, or a 52 px rail when folded. */
+export function InboxColumn() {
+  const open = useStore((s) => s.rail.open);
+  return open ? <InboxPanel /> : <InboxRail />;
+}
+
+function InboxPanel() {
   const office = useStore((s) => s.office);
   const floorId = useStore((s) => s.floorId);
+  const offline = useStore((s) => s.connection === "closed");
+  const collapse = useStore((s) => s.collapseInbox);
+  const t = useCopy();
   const [onlyFloor, setOnlyFloor] = useState(false);
-  const items = (office?.inbox ?? []).filter((i) => !onlyFloor || i.sessionId === floorId).sort((a, b) => a.createdAt - b.createdAt);
+  const all = office?.inbox ?? [];
+  const items = all.filter((i) => !onlyFloor || i.sessionId === floorId).sort((a, b) => a.createdAt - b.createdAt);
   return (
-    <aside className="inbox">
+    <aside className="inbox" aria-label={t("inbox")}>
       <div className="inbox-head">
-        <h2>Inbox</h2>
-        <label className="muted small">
-          <input type="checkbox" checked={onlyFloor} onChange={(e) => setOnlyFloor(e.target.checked)} /> this floor only
-        </label>
+        <h2>{t("inbox")}</h2>
+        <span className={`count${offline || !all.length ? " grey" : ""}`}>{all.length}</span>
+        {offline ? (
+          <span className="muted small push">paused</span>
+        ) : (
+          <>
+            <label className="toggle push">
+              <input type="checkbox" role="switch" checked={onlyFloor} onChange={(e) => setOnlyFloor(e.target.checked)} />
+              <span className="track" aria-hidden />
+              this floor only
+            </label>
+            <button className="icon-btn small" title="Fold into the rail" aria-label="Fold the inbox into the rail" onClick={collapse}>
+              ⇥
+            </button>
+          </>
+        )}
       </div>
-      {items.length === 0 && (
-        <p className="muted empty">
-          Nothing waits for you. Tool calls that need permission, and questions from agents, land here.
-          <br />
-          <span className="small">Shortcuts: A approves and D denies the oldest request.</span>
-        </p>
-      )}
-      {items.map((item) => (
-        <Card key={item.id} item={item} />
-      ))}
+      {offline && <div className="inbox-note">You can't answer until the office reconnects. Requests that are still waiting go back to their terminal when their timer runs out.</div>}
+      <div className="inbox-list">
+        {items.length === 0 && (
+          <p className="muted empty">
+            Nothing waits for you. Tool calls that need permission, and questions from agents, land here.
+          </p>
+        )}
+        {items.map((item) => (
+          <Card key={item.id} item={item} offline={offline} />
+        ))}
+      </div>
+      {!offline && <div className="inbox-keys">A approve oldest · D deny · Esc close</div>}
     </aside>
   );
 }
 
-function Card({ item }: { item: InboxItem }) {
+function InboxRail() {
+  const count = useStore((s) => s.office?.inbox.length ?? 0);
+  const pulseAt = useStore((s) => s.rail.pulseAt);
+  const open = useStore((s) => s.openInbox);
+  const t = useCopy();
+  return (
+    // Re-mounting on a new arrival replays the pulse animation; folding the panel later doesn't pulse.
+    <aside key={pulseAt} className={`rail${count ? " has-items" : ""}${Date.now() - pulseAt < 1500 ? " pulse" : ""}`} aria-label={t("inbox")}>
+      <button className="icon-btn rail-open" title="Open the inbox" aria-label={`Open the inbox, ${count} waiting`} onClick={open}>
+        ⇤
+      </button>
+      <button className="rail-label" onClick={open} tabIndex={-1}>
+        {t("inbox")}
+      </button>
+      <span className={`rail-badge${count ? " on" : ""}`}>{count}</span>
+      <Peek />
+    </aside>
+  );
+}
+
+/** A new card that arrived while the EM was typing in the Directory. */
+function Peek() {
+  const office = useStore((s) => s.office);
+  const id = useStore((s) => s.rail.peek);
+  const openPeek = useStore((s) => s.openPeek);
+  const dismiss = useStore((s) => s.dismissPeek);
+  const item = office?.inbox.find((i) => i.id === id);
+  if (!item || !office) return null;
+  return (
+    <div className="peek" role="status">
+      <button className="peek-body" onClick={openPeek}>
+        <span className="chip">{office.floors[item.sessionId]?.name ?? "floor"}</span>
+        <span className="peek-title">{item.kind === "question" ? item.question : item.preview.title}</span>
+      </button>
+      <button className="close" aria-label="Dismiss" onClick={dismiss}>
+        ×
+      </button>
+    </div>
+  );
+}
+
+function Card({ item, offline }: { item: InboxItem; offline: boolean }) {
   const office = useStore((s) => s.office)!;
   const roster = useStore((s) => s.roster);
   const now = useStore((s) => s.now);
@@ -39,7 +104,8 @@ function Card({ item }: { item: InboxItem }) {
   const set = useStore((s) => s.set);
   const [note, setNote] = useState("");
   const [denying, setDenying] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  const busy = working || offline;
 
   const floor = office.floors[item.sessionId];
   const agents = visibleAgents(office, item.sessionId, now);
@@ -58,13 +124,13 @@ function Card({ item }: { item: InboxItem }) {
   };
 
   return (
-    <div className={`card ${item.kind}`}>
+    <div className={`card ${item.kind}${offline ? " stale" : ""}`}>
       <div className="card-meta">
         <button className="chip" onClick={() => set({ floorId: item.sessionId, selectedAgent: item.agentKey })}>
           {floor?.name ?? "floor"}
         </button>
         <span className="who">{who}</span>
-        <span className="left" title="After this the request goes back to the terminal">{left}s</span>
+        <span className="left" title="After this the request goes back to the terminal">{offline ? "—" : `${left}s`}</span>
       </div>
       <div className="timer"><div style={{ width: `${pct}%` }} /></div>
       <h3>{item.kind === "question" ? item.question : item.preview.title}</h3>

@@ -21,9 +21,12 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
   const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
   const size = useThree((s) => s.size);
   const controls = useRef<any>(null);
+  // Once the EM pans, zooms or rotates, a resize (the inbox opening or folding) no longer re-fits the camera.
+  const moved = useRef(false);
 
   const fit = () => {
     if (!size.width || !controls.current) return;
+    moved.current = false;
     const cx = layout.width / 2;
     const cz = layout.depth / 2;
     const dist = 90;
@@ -42,8 +45,11 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
     controls.current.update();
   };
 
-  // Re-fit when the layout, the view or the canvas size changes (the inbox opening resizes it).
-  useEffect(fit, [layout.id, view, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Fit when the layout or the view changes, and on resize unless the EM moved the camera.
+  useEffect(fit, [layout.id, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!moved.current) fit();
+  }, [size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onCmd = (e: Event) => {
@@ -51,6 +57,7 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
       if (cmd === "fit") return fit();
       const c = controls.current;
       if (!c || view === "top") return;
+      moved.current = true;
       const offset = camera.position.clone().sub(c.target);
       offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), (cmd === "left" ? 1 : -1) * (Math.PI / 2));
       camera.position.copy(c.target).add(offset);
@@ -64,6 +71,7 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
     <OrbitControls
       ref={controls}
       makeDefault
+      onStart={() => (moved.current = true)}
       enableDamping
       dampingFactor={0.12}
       enableRotate={!editing && view === "iso"}
@@ -157,7 +165,7 @@ function Scene() {
               status={floorInbox.length ? "waiting" : emAway ? "idle" : "working"}
               badge={floorInbox.length}
               bubble={floorInbox.length ? `${floorInbox.length} item${floorInbox.length > 1 ? "s" : ""} from this floor` : emAway ? "away" : undefined}
-              onClick={() => set({ inboxOpen: true })}
+              onClick={() => useStore.getState().openInbox()}
             />
           )}
           {seating.idle.map(({ role, spot }) => (
@@ -191,8 +199,11 @@ function Scene() {
 
 export function OfficeCanvas() {
   const set = useStore((s) => s.set);
+  // Offline the scene freezes on the last known state (the CSS greys it out).
+  const offline = useStore((s) => s.connection === "closed");
   return (
     <Canvas
+      frameloop={offline ? "demand" : "always"}
       shadows
       orthographic
       camera={{ position: [40, 40, 40], zoom: 30, near: 0.1, far: 1000 }}

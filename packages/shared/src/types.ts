@@ -117,6 +117,12 @@ export interface OfficeState {
   seq: number;
 }
 
+// ---------------------------------------------------------------- themes
+
+/** Visual themes. They change colors, fonts, furniture and wording, never what a status means. */
+export const THEMES = ["modern", "vikings", "fantasy", "renaissance", "futuristic"] as const;
+export type ThemeId = (typeof THEMES)[number];
+
 // ---------------------------------------------------------------- roster
 
 export const CLAUDE_COLORS = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"] as const;

@@ -11114,6 +11114,7 @@ var require_websocket_server = __commonJS({
 import fs5 from "node:fs";
 
 // packages/shared/src/types.ts
+var THEMES = ["modern", "vikings", "fantasy", "renaissance", "futuristic"];
 var CLAUDE_COLORS = ["red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"];
 var ACCESSORIES = ["none", "glasses", "headset", "cap", "beanie", "tie", "crown"];
 
@@ -11911,6 +11912,7 @@ var paths = {
 import { timingSafeEqual } from "node:crypto";
 import fs4 from "node:fs";
 import http from "node:http";
+import os2 from "node:os";
 import path5 from "node:path";
 
 // node_modules/ws/wrapper.mjs
@@ -12044,7 +12046,7 @@ import path3 from "node:path";
 import crypto2 from "node:crypto";
 import fs from "node:fs";
 import path2 from "node:path";
-var DEFAULT_SETTINGS = { activeLayoutId: "default", emAway: false, approvalTimeoutSec: 240, recentFolders: [] };
+var DEFAULT_SETTINGS = { activeLayoutId: "default", emAway: false, approvalTimeoutSec: 240, recentFolders: [], theme: "modern", themedNames: true, ambient: false };
 var MAX_APPROVAL_TIMEOUT_SEC = 290;
 var SAFE_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 function ensureDir(dir) {
@@ -12082,6 +12084,9 @@ function getOrCreateToken() {
 function loadSettings() {
   const s = { ...DEFAULT_SETTINGS, ...readJson(paths.settings, {}) };
   if (!Array.isArray(s.recentFolders)) s.recentFolders = [];
+  if (!THEMES.includes(s.theme)) s.theme = DEFAULT_SETTINGS.theme;
+  if (typeof s.themedNames !== "boolean") s.themedNames = DEFAULT_SETTINGS.themedNames;
+  if (typeof s.ambient !== "boolean") s.ambient = DEFAULT_SETTINGS.ambient;
   s.approvalTimeoutSec = Math.min(MAX_APPROVAL_TIMEOUT_SEC, Math.max(10, Number(s.approvalTimeoutSec) || DEFAULT_SETTINGS.approvalTimeoutSec));
   return s;
 }
@@ -12678,6 +12683,12 @@ function createOfficeServer(opts) {
       }
       if (body.approvalTimeoutSec != null) settings.approvalTimeoutSec = Math.min(MAX_APPROVAL_TIMEOUT_SEC, Math.max(10, Number(body.approvalTimeoutSec) || 60));
       if (typeof body.activeLayoutId === "string" && layouts.some((l) => l.id === body.activeLayoutId)) settings.activeLayoutId = body.activeLayoutId;
+      if (body.theme !== void 0) {
+        if (!THEMES.includes(body.theme)) throw new HttpError(400, `unknown theme; use one of ${THEMES.join(", ")}`);
+        settings.theme = body.theme;
+      }
+      if (typeof body.themedNames === "boolean") settings.themedNames = body.themedNames;
+      if (typeof body.ambient === "boolean") settings.ambient = body.ambient;
       saveSettings(settings);
       broadcast(settingsMessage());
       broadcast(layoutsMessage());
@@ -12841,12 +12852,12 @@ function createOfficeServer(opts) {
     if (!fs4.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        return res.end("<h1>Claude Office</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
+        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
     const headers = { "content-type": MIME[path5.extname(file)] ?? "application/octet-stream" };
-    headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-store";
+    headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : rel.startsWith("/fonts/") ? "public, max-age=86400" : "no-store";
     if (rel === "/index.html") {
       headers["content-security-policy"] = "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
       headers["x-frame-options"] = "DENY";
@@ -12885,7 +12896,7 @@ function createOfficeServer(opts) {
     wss.handleUpgrade(req, socket, head, (ws) => {
       clients.add(ws);
       ws.on("close", () => clients.delete(ws));
-      send(ws, { type: "hello", version: OFFICE_VERSION });
+      send(ws, { type: "hello", version: OFFICE_VERSION, home: os2.homedir() });
       send(ws, { type: "state", state });
       send(ws, rosterMessage());
       send(ws, layoutsMessage());

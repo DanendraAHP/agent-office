@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent } from "@claude-office/shared";
 import type { ServerMessage, Settings } from "./api.ts";
+import { copyFor, type CopyKey } from "./copy.ts";
+import { initialRail, railCollapse, railDismissPeek, railOpenPeek, railPin, type RailState } from "./rail.ts";
 
 export interface RosterData {
   templates: AgentTemplate[];
@@ -11,10 +13,27 @@ export interface RosterData {
 
 export type EditTool = { kind: "select" } | { kind: "draw-room" } | { kind: "place"; type: FurnitureType };
 export type Selection = { kind: "room"; id: string } | { kind: "furniture"; id: string } | null;
-export type Panel = "none" | "roster" | "settings";
+export type Panel = "none" | "directory" | "settings";
+
+/** Values to fill the New floor form with (from "Edit and retry"). `replaces` is the failed floor to remove after a good launch. */
+export interface NewFloorPrefill {
+  cwd: string;
+  name?: string;
+  agent?: string | null;
+  prompt?: string;
+  replaces?: string;
+}
 
 interface Store {
   connection: "connecting" | "open" | "closed" | "unauthorized";
+  /** Failed reconnects in a row. */
+  connAttempt: number;
+  /** When the server last sent anything (for "as of 14:52"). */
+  lastSeen: number | null;
+  /** The EM's home folder, to show project paths as ~/… */
+  home: string;
+  /** Reconnect now instead of waiting for the backoff. */
+  retry: () => void;
   office: OfficeState | null;
   roster: RosterData | null;
   layouts: Layout[];
@@ -24,8 +43,11 @@ interface Store {
 
   floorId: string | null;
   panel: Panel;
-  inboxOpen: boolean;
+  rail: RailState;
   newFloorOpen: boolean;
+  newFloorPrefill: NewFloorPrefill | null;
+  /** Floors whose "type your first task in the terminal" hint was hidden. */
+  hiddenHints: string[];
   selectedAgent: string | null;
   toast: { text: string; kind: "info" | "error" } | null;
 
@@ -35,6 +57,8 @@ interface Store {
   past: Layout[];
   future: Layout[];
   dirty: boolean;
+  /** Undo depth at the last save, to count unsaved changes. */
+  savedDepth: number;
   tool: EditTool;
   selection: Selection;
   view: "iso" | "top";
@@ -42,6 +66,11 @@ interface Store {
   receive: (m: ServerMessage) => void;
   set: (p: Partial<Store>) => void;
   notify: (text: string, kind?: "info" | "error") => void;
+  setRail: (fn: (r: RailState) => RailState) => void;
+  openInbox: () => void;
+  collapseInbox: () => void;
+  openPeek: () => void;
+  dismissPeek: () => void;
   startEditing: () => void;
   stopEditing: () => void;
   /** Change the draft layout; `record` pushes the previous draft onto the undo stack. */
@@ -56,6 +85,10 @@ const clone = <T,>(x: T): T => structuredClone(x);
 
 export const useStore = create<Store>((set, get) => ({
   connection: "connecting",
+  connAttempt: 0,
+  lastSeen: null,
+  home: "",
+  retry: () => {},
   office: null,
   roster: null,
   layouts: [],
@@ -64,8 +97,10 @@ export const useStore = create<Store>((set, get) => ({
   now: Date.now(),
   floorId: null,
   panel: "none",
-  inboxOpen: true,
+  rail: initialRail,
   newFloorOpen: false,
+  newFloorPrefill: null,
+  hiddenHints: [],
   selectedAgent: null,
   toast: null,
   editing: false,
@@ -73,12 +108,17 @@ export const useStore = create<Store>((set, get) => ({
   past: [],
   future: [],
   dirty: false,
+  savedDepth: 0,
   tool: { kind: "select" },
   selection: null,
   view: "iso",
 
   receive: (m) => {
+    set({ lastSeen: Date.now() });
     switch (m.type) {
+      case "hello":
+        set({ home: m.home ?? "" });
+        break;
       case "state": {
         const s = get();
         let floorId = s.floorId;
@@ -104,6 +144,14 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
   set: (p) => set(p),
+  setRail: (fn) => {
+    const next = fn(get().rail);
+    if (next !== get().rail) set({ rail: next });
+  },
+  openInbox: () => set({ rail: railPin(get().rail) }),
+  collapseInbox: () => set({ rail: railCollapse(get().rail) }),
+  openPeek: () => set({ rail: railOpenPeek(get().rail) }),
+  dismissPeek: () => set({ rail: railDismissPeek(get().rail) }),
   notify: (text, kind = "info") => {
     set({ toast: { text, kind } });
     const current = get().toast;
@@ -113,7 +161,7 @@ export const useStore = create<Store>((set, get) => ({
     const s = get();
     const layout = s.layouts.find((l) => l.id === s.activeLayoutId) ?? s.layouts[0];
     if (!layout) return;
-    set({ editing: true, draft: clone(layout), past: [], future: [], dirty: false, tool: { kind: "select" }, selection: null, view: "top", selectedAgent: null });
+    set({ editing: true, draft: clone(layout), past: [], future: [], dirty: false, savedDepth: 0, tool: { kind: "select" }, selection: null, view: "top", selectedAgent: null });
   },
   stopEditing: () => set({ editing: false, draft: null, past: [], future: [], dirty: false, selection: null, tool: { kind: "select" }, view: "iso" }),
   editDraft: (fn, record = true) => {
@@ -141,4 +189,19 @@ export const useStore = create<Store>((set, get) => ({
 /** The layout to draw: the draft while editing, otherwise the active layout. */
 export function useLayout(): Layout | null {
   return useStore((s) => s.draft ?? s.layouts.find((l) => l.id === s.activeLayoutId) ?? s.layouts[0] ?? null);
+}
+
+/** Wording for the current theme (or the plain wording when themed names are off). */
+export function useCopy(): (key: CopyKey) => string {
+  const theme = useStore((s) => s.settings?.theme ?? "modern");
+  const themed = useStore((s) => s.settings?.themedNames ?? true);
+  return (key) => copyFor(key, theme, themed);
+}
+
+/** Enter the office editor, or leave it (asking first when there are unsaved changes). */
+export function toggleEditing() {
+  const s = useStore.getState();
+  if (!s.editing) return s.startEditing();
+  if (s.dirty && !confirm("Discard unsaved office changes?")) return;
+  s.stopEditing();
 }

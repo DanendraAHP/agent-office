@@ -1,15 +1,18 @@
 import { useEffect } from "react";
 import { api, connect, token } from "./api.ts";
+import { railUpdate } from "./rail.ts";
 import { OfficeCanvas } from "./scene/Office.tsx";
 import { useStore } from "./store.ts";
 import { AgentCard } from "./ui/AgentCard.tsx";
 import { EditPanel } from "./ui/EditPanel.tsx";
-import { FloorHeader } from "./ui/FloorHeader.tsx";
-import { Inbox } from "./ui/Inbox.tsx";
+import { FloorStrip } from "./ui/FloorStrip.tsx";
+import { InboxColumn } from "./ui/Inbox.tsx";
 import { NewFloorDialog } from "./ui/NewFloorDialog.tsx";
 import { Roster } from "./ui/Roster.tsx";
 import { SettingsPanel } from "./ui/Settings.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
+
+export const THEME_KEY = "claude-office-theme";
 
 export function App() {
   const connection = useStore((s) => s.connection);
@@ -17,18 +20,20 @@ export function App() {
   const set = useStore((s) => s.set);
   const editing = useStore((s) => s.editing);
   const panel = useStore((s) => s.panel);
-  const inboxOpen = useStore((s) => s.inboxOpen);
   const toast = useStore((s) => s.toast);
-  const hasFloors = useStore((s) => !!s.office && Object.keys(s.office.floors).length > 0);
-  const loaded = useStore((s) => !!s.office);
   const newFloorOpen = useStore((s) => s.newFloorOpen);
+  const theme = useStore((s) => s.settings?.theme);
+  const inbox = useStore((s) => s.office?.inbox);
+  const now = useStore((s) => s.now);
 
   useEffect(() => {
     if (!token) {
       set({ connection: "unauthorized" });
       return;
     }
-    return connect(receive, (status) => set({ connection: status }));
+    const conn = connect(receive, (status, attempt) => set({ connection: status, connAttempt: attempt }));
+    set({ retry: conn.retry });
+    return conn.stop;
   }, [receive, set]);
 
   // A local clock for "time ago" labels and fading finished agents.
@@ -36,6 +41,21 @@ export function App() {
     const t = setInterval(() => set({ now: Date.now() }), 1000);
     return () => clearInterval(t);
   }, [set]);
+
+  // The theme lives on <html data-theme>; remember it so the next load doesn't flash the default.
+  useEffect(() => {
+    if (!theme) return;
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
+
+  // Open the inbox when a card arrives, fold it into the rail when it has been empty for a while.
+  useEffect(() => {
+    if (!inbox) return;
+    const active = document.activeElement;
+    const busy = !!active?.closest(".roster, .settings") && !!active.closest("input, textarea, select, [contenteditable]");
+    useStore.getState().setRail((r) => railUpdate(r, { ids: inbox.map((i) => i.id), now: Date.now(), busy }));
+  }, [inbox, now]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,13 +87,18 @@ export function App() {
         }
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Inbox shortcuts: A approves, D denies the oldest card on this floor (or anywhere).
-      if ((e.key === "a" || e.key === "d") && s.office?.inbox.length) {
+      if ((e.key === "a" || e.key === "d") && s.office?.inbox.length && s.connection === "open") {
         const item = s.office.inbox.find((i) => i.sessionId === s.floorId && i.kind === "permission") ?? s.office.inbox.find((i) => i.kind === "permission");
         if (!item) return;
         api(`inbox/${item.id}`, { body: { action: e.key === "a" ? "allow" : "deny" } }).catch((err) => s.notify(err.message, "error"));
       }
-      if (e.key === "Escape") s.set({ selectedAgent: null, panel: "none" });
+      // Esc closes the top-most layer: a panel, then the agent card.
+      if (e.key === "Escape") {
+        if (s.panel !== "none") s.set({ panel: "none" });
+        else s.set({ selectedAgent: null });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -82,7 +107,7 @@ export function App() {
   if (connection === "unauthorized") {
     return (
       <div className="splash">
-        <h1>Claude Office</h1>
+        <h1>Claude Workspace</h1>
         <p>This page needs your private office link.</p>
         <p>
           In Claude Code run <code>/claude-office:office</code>, or in a terminal run <code>claude-office open</code>.
@@ -92,33 +117,26 @@ export function App() {
   }
 
   return (
-    <div className={`app${editing ? " editing" : ""}`}>
+    <div className={`app${editing ? " editing" : ""}${connection === "closed" ? " offline" : ""}`}>
       <TopBar />
-      <main className="stage">
-        <FloorHeader />
-        <div className="canvas-wrap">
-          <OfficeCanvas />
-          {loaded && !hasFloors && !editing && (
-            <div className="empty-hint">
-              <strong>No floors yet.</strong>
-              <p>
-                <button className="btn primary" onClick={() => set({ newFloorOpen: true })}>+ New floor</button> opens Claude Code in a terminal for one of your projects.
-              </p>
-              <span className="muted small">
-                Sessions you start yourself show up too, for example <code>claude --agent claude-office:tech-lead</code>.
-              </span>
-            </div>
-          )}
-          <AgentCard />
-          {connection !== "open" && <div className="conn-banner">{connection === "connecting" ? "Connecting to the office…" : "Office server is offline. Reconnecting…"}</div>}
-        </div>
-        {editing && <EditPanel />}
-        {inboxOpen && !editing && <Inbox />}
-      </main>
-      {panel === "roster" && <Roster />}
+      <div className="stage">
+        <main className="main-col">
+          <FloorStrip />
+          <div className="canvas-wrap">
+            <OfficeCanvas />
+            <AgentCard />
+          </div>
+        </main>
+        {editing ? <EditPanel /> : <InboxColumn />}
+      </div>
+      {panel === "directory" && <Roster />}
       {panel === "settings" && <SettingsPanel />}
       {newFloorOpen && <NewFloorDialog />}
-      {toast && <div className={`toast ${toast.kind}`}>{toast.text}</div>}
+      {toast && (
+        <div className={`toast ${toast.kind}`} role={toast.kind === "error" ? "alert" : "status"}>
+          {toast.text}
+        </div>
+      )}
     </div>
   );
 }

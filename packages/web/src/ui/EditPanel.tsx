@@ -23,7 +23,7 @@ export function EditPanel() {
   const save = async (layout: Layout = draft) => {
     try {
       await api(`layouts/${layout.id}`, { method: "PUT", body: layout });
-      set({ dirty: false, draft: layout });
+      set({ dirty: false, draft: layout, savedDepth: useStore.getState().past.length });
       if (layout.id !== activeLayoutId && confirm(`Use "${layout.name}" as the office for every floor?`)) await api("settings", { method: "PUT", body: { activeLayoutId: layout.id } });
       notify(`Saved "${layout.name}".`);
     } catch (e) {
@@ -33,7 +33,7 @@ export function EditPanel() {
   const switchTo = (id: string) => {
     if (dirty && !confirm("Discard unsaved changes?")) return;
     const l = layouts.find((x) => x.id === id);
-    if (l) set({ draft: structuredClone(l), past: [], future: [], dirty: false, selection: null });
+    if (l) set({ draft: structuredClone(l), past: [], future: [], dirty: false, savedDepth: 0, selection: null });
   };
   const saveAsNew = () => {
     const name = prompt("Name for the new office layout", `${draft.name} copy`);
@@ -56,7 +56,7 @@ export function EditPanel() {
       if (!Array.isArray(l.rooms) || !Array.isArray(l.furniture)) throw new Error("not a Claude Office layout file");
       let id = slug(l.id || l.name || file.name);
       while (layouts.some((x) => x.id === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
-      set({ draft: { ...l, id, version: 1, name: l.name || id }, past: [draft], future: [], dirty: true, selection: null });
+      set({ draft: { ...l, id, version: 1, name: l.name || id }, past: [draft], future: [], dirty: true, savedDepth: 0, selection: null });
       notify(`Imported "${l.name}". Save it to keep it.`);
     } catch (e) {
       notify(`Import failed: ${(e as Error).message}`, "error");

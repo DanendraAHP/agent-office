@@ -8,9 +8,11 @@ import {
   parseTemplate,
   resolveRoster,
   serializeTemplate,
+  THEMES,
   type AgentTemplate,
   type Layout,
   type OfficeState,
+  type ThemeId,
 } from "@claude-office/shared";
 import { dataDir, paths } from "./paths.ts";
 
@@ -22,9 +24,15 @@ export interface Settings {
   approvalTimeoutSec: number;
   /** Project folders recently used for new floors, newest first. */
   recentFolders: string[];
+  /** Visual theme of the office. */
+  theme: ThemeId;
+  /** Use the theme's names for rooms, buttons and the inbox title. */
+  themedNames: boolean;
+  /** Snow, flicker, holograms. Off by default; the browser also turns them off under reduced motion. */
+  ambient: boolean;
 }
 
-const DEFAULT_SETTINGS: Settings = { activeLayoutId: "default", emAway: false, approvalTimeoutSec: 240, recentFolders: [] };
+const DEFAULT_SETTINGS: Settings = { activeLayoutId: "default", emAway: false, approvalTimeoutSec: 240, recentFolders: [], theme: "modern", themedNames: true, ambient: false };
 export const MAX_APPROVAL_TIMEOUT_SEC = 290; // the hook itself times out at 300 s
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -75,6 +83,9 @@ export function getOrCreateToken(): string {
 export function loadSettings(): Settings {
   const s = { ...DEFAULT_SETTINGS, ...readJson<Partial<Settings>>(paths.settings, {}) };
   if (!Array.isArray(s.recentFolders)) s.recentFolders = [];
+  if (!THEMES.includes(s.theme)) s.theme = DEFAULT_SETTINGS.theme;
+  if (typeof s.themedNames !== "boolean") s.themedNames = DEFAULT_SETTINGS.themedNames;
+  if (typeof s.ambient !== "boolean") s.ambient = DEFAULT_SETTINGS.ambient;
   s.approvalTimeoutSec = Math.min(MAX_APPROVAL_TIMEOUT_SEC, Math.max(10, Number(s.approvalTimeoutSec) || DEFAULT_SETTINGS.approvalTimeoutSec));
   return s;
 }

@@ -26,6 +26,8 @@ export function NewFloorDialog() {
   const office = useStore((s) => s.office);
   const set = useStore((s) => s.set);
   const notify = useStore((s) => s.notify);
+  // Set by "Edit and retry" on a floor that failed to start.
+  const prefill = useStore((s) => s.newFloorPrefill);
 
   const folders = useMemo(() => {
     const fromFloors = Object.values(office?.floors ?? {})
@@ -54,10 +56,10 @@ export function NewFloorDialog() {
   }, [roster]);
 
   const [info, setInfo] = useState<LauncherInfo | null>(null);
-  const [cwd, setCwd] = useState(folders[0] ?? "");
-  const [name, setName] = useState("");
-  const [agent, setAgent] = useState("tech-lead");
-  const [prompt, setPrompt] = useState("");
+  const [cwd, setCwd] = useState(prefill?.cwd ?? folders[0] ?? "");
+  const [name, setName] = useState(prefill?.name ?? "");
+  const [agent, setAgent] = useState(prefill && prefill.agent !== undefined ? (prefill.agent ?? "") : "tech-lead");
+  const [prompt, setPrompt] = useState(prefill?.prompt ?? "");
   const [advanced, setAdvanced] = useState(false);
   const [model, setModel] = useState("");
   const [mode, setMode] = useState("");
@@ -68,7 +70,7 @@ export function NewFloorDialog() {
     api<LauncherInfo>("launcher").then(setInfo).catch(() => setInfo(null));
   }, []);
 
-  const close = () => set({ newFloorOpen: false });
+  const close = () => set({ newFloorOpen: false, newFloorPrefill: null });
   const floorName = name.trim() || baseName(cwd.trim()) || "";
 
   const browse = async () => {
@@ -98,7 +100,9 @@ export function NewFloorDialog() {
           worktree: worktree ? slug(floorName) || true : undefined,
         },
       });
-      set({ floorId: r.sessionId, newFloorOpen: false, selectedAgent: null });
+      // The retried floor replaces the one that failed to start.
+      if (prefill?.replaces) api(`floors/${prefill.replaces}`, { method: "DELETE" }).catch(() => {});
+      set({ floorId: r.sessionId, newFloorOpen: false, newFloorPrefill: null, selectedAgent: null });
       notify(`Opened "${floorName}" in ${r.terminal}.`);
     } catch (e) {
       notify((e as Error).message, "error");

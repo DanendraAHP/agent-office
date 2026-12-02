@@ -37,8 +37,8 @@ Then restart Claude Code.
    ```
    claude --agent claude-office:tech-lead
    ```
-3. **Name the floor:** set it in **+ New floor**, click the floor name in the office, or run `/claude-office:floor REV-123 date filter`.
-4. **Approve:** permission requests appear in the inbox. **A** approves and **D** denies the oldest request.
+3. **Name the floor:** set it in **+ New floor**, click the floor name in the strip under the tabs, or run `/claude-office:floor REV-123 date filter`.
+4. **Approve:** permission requests appear in the inbox on the right. It opens by itself when a request arrives and folds into a thin rail once everything is answered (click the rail to keep it open). **A** approves and **D** denies the oldest request.
 
 No session at hand? `claude-office demo` fills the office with example floors and two inbox items you can answer. It doesn't use Claude or spend tokens.
 
@@ -46,7 +46,7 @@ No session at hand? `claude-office demo` fills the office with example floors an
 
 ![The roster with inherited tools](docs/roster.png)
 
-Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
+Open it with **Directory** in the top bar. Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
 
 Templates live in `~/.claude-office/roster/*.yaml`, so you can also edit them by hand:
 

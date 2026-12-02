@@ -90,6 +90,17 @@ describe("office server", () => {
     await fetch(`${base}/api/settings`, { method: "PUT", headers: auth, body: JSON.stringify({ emAway: false }) });
   });
 
+  it("saves the theme settings and refuses unknown themes", async () => {
+    const put = (body: unknown) => fetch(`${base}/api/settings`, { method: "PUT", headers: auth, body: JSON.stringify(body) });
+    const defaults = await (await put({})).json();
+    expect(defaults).toMatchObject({ theme: "modern", themedNames: true, ambient: false });
+    expect(await (await put({ theme: "vikings", themedNames: false, ambient: true })).json()).toMatchObject({ theme: "vikings", themedNames: false, ambient: true });
+    expect((await put({ theme: "steampunk" })).status).toBe(400);
+    const saved = JSON.parse(fs.readFileSync(path.join(home, "settings.json"), "utf8"));
+    expect(saved).toMatchObject({ theme: "vikings", themedNames: false, ambient: true });
+    await put({ theme: "modern", themedNames: true, ambient: false });
+  });
+
   it("saves a custom agent, previews it and syncs it to Claude Code", async () => {
     const template = { id: "data-engineer-plus", displayName: "Data Engineer+", extends: "data-engineer", description: "Data work with extra care.", tools: { add: ["WebFetch"] } };
     const preview = await (await fetch(`${base}/api/roster/preview`, { method: "POST", headers: auth, body: JSON.stringify({ template }) })).json();

@@ -1,84 +1,139 @@
+import { THEMES, type ThemeId } from "@claude-office/shared";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api.ts";
+import { THEME_NAME, THEME_TITLE } from "../copy.ts";
 import { cameraCommand } from "../scene/Office.tsx";
-import { useStore } from "../store.ts";
-import { clockLabel, floorActivity, timeAgo } from "../view.ts";
-
-const ACTIVITY_COLOR = { waiting: "#fb923c", working: "#4ade80", idle: "#9ca3af", ended: "#4b5563" };
+import { toggleEditing, useCopy, useStore } from "../store.ts";
+import { floorTab } from "../strip.ts";
+import { Glyph } from "./Glyph.tsx";
 
 export function TopBar() {
   const office = useStore((s) => s.office);
   const floorId = useStore((s) => s.floorId);
   const now = useStore((s) => s.now);
   const editing = useStore((s) => s.editing);
-  const inboxOpen = useStore((s) => s.inboxOpen);
   const panel = useStore((s) => s.panel);
+  const offline = useStore((s) => s.connection === "closed");
+  const lastSeen = useStore((s) => s.lastSeen);
   const emAway = useStore((s) => s.settings?.emAway ?? false);
   const set = useStore((s) => s.set);
-  const startEditing = useStore((s) => s.startEditing);
+  const t = useCopy();
+  const nav = useRef<HTMLElement>(null);
 
   const floors = office ? Object.values(office.floors).sort((a, b) => (a.endedAt ? 1 : 0) - (b.endedAt ? 1 : 0) || b.updatedAt - a.updatedAt) : [];
-  const inboxCount = office?.inbox.length ?? 0;
-  const toggleEditing = () => {
-    const s = useStore.getState();
-    if (!s.editing) return startEditing();
-    if (s.dirty && !confirm("Discard unsaved office changes?")) return;
-    s.stopEditing();
-  };
+  const noFloors = !!office && floors.length === 0;
+
+  // Keep the selected tab in view; the row clips instead of wrapping.
+  useEffect(() => {
+    nav.current?.querySelector(".floor-tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [floorId]);
 
   return (
     <header className="topbar">
-      <div className="brand">
-        <h1>Claude Office</h1>
-        <p>Every Claude Code session is a floor with its own Tech Lead. You are the Engineering Manager across all floors.</p>
-      </div>
-      <nav className="floors">
-        <button className="floor-tab new" onClick={() => set({ newFloorOpen: true })} disabled={editing} title="Open Claude Code in a terminal for a project">
+      <div className="wordmark">Claude Workspace</div>
+      <nav
+        className={`floors${offline ? " stale" : ""}`}
+        ref={nav}
+        aria-label="Floors"
+        onWheel={(e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+        }}
+      >
+        <button className={`floor-tab new${noFloors ? " highlight" : ""}`} onClick={() => set({ newFloorOpen: true, newFloorPrefill: null })} disabled={editing} title="Open Claude Code in a terminal for a project">
           <span className="plus">+</span>
-          <span className="floor-name">New floor</span>
-          <span className="floor-sub">opens a terminal</span>
+          {t("newFloor")}
         </button>
         {floors.map((f) => {
-          const act = floorActivity(office!, f.sessionId);
+          const tab = floorTab(office!, f, now, t("waitingTab"), offline ? lastSeen : null);
           const count = office!.inbox.filter((i) => i.sessionId === f.sessionId).length;
-          const launching = f.launch?.state === "starting";
-          const failed = f.launch?.state === "failed";
-          const sub = failed
-            ? "failed to start"
-            : launching
-              ? `starting in ${f.launch!.terminal}…`
-              : act === "ended"
-                ? `closed ${clockLabel(f.endedAt!, now)}`
-                : act === "idle"
-                  ? `quiet since ${timeAgo(f.updatedAt, now)}`
-                  : act === "waiting"
-                    ? "waiting for you"
-                    : "working";
           return (
-            <button key={f.sessionId} className={`floor-tab${f.sessionId === floorId ? " active" : ""}`} onClick={() => set({ floorId: f.sessionId, selectedAgent: null })} title={f.cwd}>
-              <span className="dot" style={{ background: ACTIVITY_COLOR[act] }} />
+            <button
+              key={f.sessionId}
+              className={`floor-tab tone-${tab.tone}${f.sessionId === floorId ? " active" : ""}`}
+              onClick={() => set({ floorId: f.sessionId, selectedAgent: null })}
+              title={f.cwd}
+              aria-current={f.sessionId === floorId ? "page" : undefined}
+            >
+              <Glyph kind={tab.glyph} />
               <span className="floor-name">{f.name}</span>
-              {count > 0 && <span className="count">{count}</span>}
-              <span className="floor-sub">{sub}</span>
+              {count > 0 ? <span className="count">{count}</span> : <span />}
+              <span className="floor-sub">{tab.sub}</span>
             </button>
           );
         })}
       </nav>
       <div className="actions">
-        <button className="icon-btn" title="Rotate left" onClick={() => cameraCommand("left")} disabled={editing}>⟲</button>
-        <button className="icon-btn" title="Rotate right" onClick={() => cameraCommand("right")} disabled={editing}>⟳</button>
-        <button className="icon-btn" title="Fit the office on screen" onClick={() => cameraCommand("fit")}>⤢</button>
-        <button className={`btn${panel === "roster" ? " on" : ""}`} onClick={() => set({ panel: panel === "roster" ? "none" : "roster" })}>
-          Roster
+        {!editing && (
+          <div className="seg" role="group" aria-label="Camera">
+            <button title="Rotate left" aria-label="Rotate left" onClick={() => cameraCommand("left")}>⟲</button>
+            <button title="Rotate right" aria-label="Rotate right" onClick={() => cameraCommand("right")}>⟳</button>
+            <button title="Fit the office on screen" aria-label="Fit the office on screen" onClick={() => cameraCommand("fit")}>⤢</button>
+          </div>
+        )}
+        <button className={`btn${panel === "directory" ? " on" : ""}`} onClick={() => set({ panel: panel === "directory" ? "none" : "directory" })}>
+          Directory
         </button>
-        <button className={`btn${editing ? " on" : ""}`} onClick={toggleEditing}>
-          {editing ? "Exit editor" : "Edit office"}
+        <button className={`btn${editing ? " exit-editor" : ""}`} onClick={toggleEditing}>
+          {editing ? "Exit editor" : t("editOffice")}
         </button>
+        {!editing && <ThemeMenu />}
         <button className={`btn${panel === "settings" ? " on" : ""}${emAway ? " away" : ""}`} onClick={() => set({ panel: panel === "settings" ? "none" : "settings" })}>
           {emAway ? "EM away" : "Settings"}
         </button>
-        <button className={`btn inbox-btn${inboxOpen ? " on" : ""}`} onClick={() => set({ inboxOpen: !inboxOpen })} disabled={editing}>
-          Inbox {inboxCount > 0 && <span className="count">{inboxCount}</span>}
-        </button>
       </div>
     </header>
+  );
+}
+
+function ThemeMenu() {
+  const settings = useStore((s) => s.settings);
+  const set = useStore((s) => s.set);
+  const notify = useStore((s) => s.notify);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const theme = settings?.theme ?? "modern";
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
+  const choose = (id: ThemeId) => {
+    setOpen(false);
+    if (!settings || id === theme) return;
+    set({ settings: { ...settings, theme: id } });
+    api("settings", { method: "PUT", body: { theme: id } }).catch((e) => notify(e.message, "error"));
+  };
+
+  return (
+    <div className="menu-wrap" ref={box}>
+      <button className="btn theme-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} disabled={!settings}>
+        <span className="muted">Theme</span>
+        {THEME_NAME[theme]}
+        <span className="caret">▾</span>
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          {THEMES.map((id) => (
+            <button key={id} role="menuitemradio" aria-checked={id === theme} className={id === theme ? "on" : ""} onClick={() => choose(id)}>
+              {THEME_TITLE[id]}
+              {id === theme && <span className="check">✓</span>}
+            </button>
+          ))}
+          <p className="menu-note">For now a theme changes colors and wording; the 3D office keeps its modern furniture.</p>
+        </div>
+      )}
+    </div>
   );
 }

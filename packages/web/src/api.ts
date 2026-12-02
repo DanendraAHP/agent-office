@@ -1,5 +1,6 @@
 // Talks to the office server: REST for actions, a WebSocket for live updates.
 // The private token arrives once in the URL (?t=...), then lives in sessionStorage and leaves the address bar.
+import type { ThemeId } from "@claude-office/shared";
 
 const KEY = "claude-office-token";
 
@@ -36,7 +37,7 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
 }
 
 export type ServerMessage =
-  | { type: "hello"; version: string }
+  | { type: "hello"; version: string; home?: string }
   | { type: "state"; state: import("@claude-office/shared").OfficeState }
   | { type: "roster"; templates: import("@claude-office/shared").AgentTemplate[]; builtInIds: string[]; resolved: Record<string, import("@claude-office/shared").ResolvedAgent>; errors: Record<string, string[]> }
   | { type: "layouts"; layouts: import("@claude-office/shared").Layout[]; activeLayoutId: string }
@@ -48,39 +49,63 @@ export interface Settings {
   emAway: boolean;
   approvalTimeoutSec: number;
   recentFolders: string[];
+  theme: ThemeId;
+  themedNames: boolean;
+  ambient: boolean;
 }
 
-/** Keep a WebSocket open, reconnecting with backoff. Returns a function that closes it for good. */
-export function connect(onMessage: (m: ServerMessage) => void, onStatus: (s: "open" | "closed" | "unauthorized") => void): () => void {
+/**
+ * Keep a WebSocket open, reconnecting with backoff. `onStatus` gets the number of failed reconnects in a row.
+ * Returns `stop` (close for good) and `retry` (reconnect now instead of waiting).
+ */
+export function connect(
+  onMessage: (m: ServerMessage) => void,
+  onStatus: (s: "open" | "closed" | "unauthorized", attempt: number) => void,
+): { stop: () => void; retry: () => void } {
   let ws: WebSocket | null = null;
   let stopped = false;
   let delay = 500;
+  let attempt = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const open = () => {
+    clearTimeout(timer);
+    timer = undefined;
     if (stopped) return;
     const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${proto}://${location.host}/ws?t=${encodeURIComponent(token)}`);
+    const socket = new WebSocket(`${proto}://${location.host}/ws?t=${encodeURIComponent(token)}`);
+    ws = socket;
     let opened = false;
-    ws.onopen = () => {
+    socket.onopen = () => {
       opened = true;
       delay = 500;
-      onStatus("open");
+      attempt = 0;
+      onStatus("open", 0);
     };
-    ws.onmessage = (e) => onMessage(JSON.parse(String(e.data)));
-    ws.onclose = async () => {
-      if (stopped) return;
+    socket.onmessage = (e) => onMessage(JSON.parse(String(e.data)));
+    socket.onclose = async () => {
+      if (stopped || ws !== socket) return;
       if (!opened) {
         // Find out whether the server is down or the token is wrong.
         const ok = await fetch("/api/bootstrap", { headers: { "x-office-token": token } }).then((r) => r.status).catch(() => 0);
-        if (ok === 401) return onStatus("unauthorized");
+        if (ok === 401) return onStatus("unauthorized", attempt);
       }
-      onStatus("closed");
-      setTimeout(open, delay);
+      attempt += 1;
+      onStatus("closed", attempt);
+      timer = setTimeout(open, delay);
       delay = Math.min(delay * 2, 8000);
     };
   };
   open();
-  return () => {
-    stopped = true;
-    ws?.close();
+  return {
+    stop: () => {
+      stopped = true;
+      clearTimeout(timer);
+      ws?.close();
+    },
+    retry: () => {
+      if (stopped || (ws && ws.readyState <= WebSocket.OPEN)) return;
+      delay = 500;
+      open();
+    },
   };
 }

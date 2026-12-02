@@ -3,6 +3,7 @@
 import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { WebSocketServer, type WebSocket } from "ws";
 import {
@@ -13,6 +14,7 @@ import {
   OFFICE_VERSION,
   parseTemplate,
   resolveRoster,
+  THEMES,
   type AgentTemplate,
   type Layout,
   type OfficeEvent,
@@ -248,6 +250,12 @@ export function createOfficeServer(opts: OfficeServerOptions) {
       }
       if (body.approvalTimeoutSec != null) settings.approvalTimeoutSec = Math.min(MAX_APPROVAL_TIMEOUT_SEC, Math.max(10, Number(body.approvalTimeoutSec) || 60));
       if (typeof body.activeLayoutId === "string" && layouts.some((l) => l.id === body.activeLayoutId)) settings.activeLayoutId = body.activeLayoutId;
+      if (body.theme !== undefined) {
+        if (!THEMES.includes(body.theme)) throw new HttpError(400, `unknown theme; use one of ${THEMES.join(", ")}`);
+        settings.theme = body.theme;
+      }
+      if (typeof body.themedNames === "boolean") settings.themedNames = body.themedNames;
+      if (typeof body.ambient === "boolean") settings.ambient = body.ambient;
       saveSettings(settings);
       broadcast(settingsMessage());
       broadcast(layoutsMessage());
@@ -416,12 +424,12 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     if (!fs.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        return res.end("<h1>Claude Office</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
+        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
     const headers: Record<string, string> = { "content-type": MIME[path.extname(file)] ?? "application/octet-stream" };
-    headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-store";
+    headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : rel.startsWith("/fonts/") ? "public, max-age=86400" : "no-store";
     if (rel === "/index.html") {
       headers["content-security-policy"] = "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
       headers["x-frame-options"] = "DENY";
@@ -463,7 +471,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     wss.handleUpgrade(req, socket, head, (ws) => {
       clients.add(ws);
       ws.on("close", () => clients.delete(ws));
-      send(ws, { type: "hello", version: OFFICE_VERSION });
+      send(ws, { type: "hello", version: OFFICE_VERSION, home: os.homedir() });
       send(ws, { type: "state", state });
       send(ws, rosterMessage());
       send(ws, layoutsMessage());
