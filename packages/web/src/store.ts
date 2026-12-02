@@ -14,6 +14,7 @@ export interface RosterData {
 export type EditTool = { kind: "select" } | { kind: "draw-room" } | { kind: "place"; type: FurnitureType };
 export type Selection = { kind: "room"; id: string } | { kind: "furniture"; id: string } | null;
 export type Panel = "none" | "directory" | "settings";
+export type DirectorySection = "roster" | "skills" | "tools" | "mcp";
 
 /** Values to fill the New floor form with (from "Edit and retry"). `replaces` is the failed floor to remove after a good launch. */
 export interface NewFloorPrefill {
@@ -43,6 +44,13 @@ interface Store {
 
   floorId: string | null;
   panel: Panel;
+  directorySection: DirectorySection;
+  /** The agent open in the Directory's roster editor. */
+  rosterSelected: string | null;
+  /** The roster editor has unsaved changes (asked before leaving). */
+  rosterDirty: boolean;
+  /** Whose room the Directory's live office shows. */
+  rosterFocus: string | null;
   rail: RailState;
   newFloorOpen: boolean;
   newFloorPrefill: NewFloorPrefill | null;
@@ -99,6 +107,10 @@ export const useStore = create<Store>((set, get) => ({
   now: Date.now(),
   floorId: null,
   panel: "none",
+  directorySection: "roster",
+  rosterSelected: null,
+  rosterDirty: false,
+  rosterFocus: null,
   rail: initialRail,
   newFloorOpen: false,
   newFloorPrefill: null,
@@ -204,7 +216,24 @@ export function useCopy(): (key: CopyKey) => string {
 /** Enter the office editor, or leave it (asking first when there are unsaved changes). */
 export function toggleEditing() {
   const s = useStore.getState();
-  if (!s.editing) return s.startEditing();
+  if (!s.editing) {
+    if (!closeDirectory()) return;
+    return s.startEditing();
+  }
   if (s.dirty && !confirm("Discard unsaved office changes?")) return;
   s.stopEditing();
+}
+
+/** Leave the Directory, asking first when an agent has unsaved changes. Returns false if the EM stayed. */
+export function closeDirectory(): boolean {
+  const s = useStore.getState();
+  if (s.panel !== "directory") return true;
+  if (s.rosterDirty && !confirm("Discard unsaved changes to this agent?")) return false;
+  s.set({ panel: "none", rosterDirty: false });
+  return true;
+}
+
+/** Open the Directory on an agent (from the agent card). */
+export function openInRoster(id: string) {
+  useStore.getState().set({ panel: "directory", directorySection: "roster", rosterSelected: id });
 }

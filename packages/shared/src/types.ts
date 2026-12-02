@@ -151,7 +151,11 @@ export interface AgentTemplate {
   /** `add` starts an explicit allow-list; without any `add` in the chain the agent inherits every tool. */
   tools?: { add?: string[]; remove?: string[] };
   skills?: string[];
+  /** Inherited skills this template drops. */
+  removeSkills?: string[];
   mcpServers?: string[];
+  /** Inherited MCP servers this template drops. */
+  removeMcpServers?: string[];
   model?: string;
   effort?: string;
   permissionMode?: string;
@@ -181,6 +185,9 @@ export interface ResolvedAgent {
   toolSources: Record<string, string>;
   skills: string[];
   mcpServers: string[];
+  /** Which template in the chain added each skill / MCP server, for the builder UI. */
+  skillSources: Record<string, string>;
+  mcpSources: Record<string, string>;
   model?: string;
   effort?: string;
   permissionMode?: string;

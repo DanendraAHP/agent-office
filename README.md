@@ -46,7 +46,7 @@ No session at hand? `claude-office demo` fills the office with example floors an
 
 ![The roster with inherited tools](docs/roster.png)
 
-Open it with **Directory** in the top bar. Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
+Open it with **Directory** in the top bar: the roster tree sits next to the editor and a live view of the agent's room (Esc goes back to the office). Each agent picks a model (Sonnet, Opus, Haiku, Fable, or inherit) and an effort level; the tree shows each agent's model, with ↑ when it is inherited. Tools, skills and MCP servers are chips: blue ones are inherited (click to cross one out for this agent), and **+ Add** searches what your agents already use or takes a new name. Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
 
 Templates live in `~/.claude-office/roster/*.yaml`, so you can also edit them by hand:
 
@@ -57,7 +57,11 @@ extends: engineer          # inherits engineer's tools and instructions
 description: Owns schemas, migrations and queries.
 room: data-room
 color: purple
+model: opus                # sonnet | opus | haiku | fable, or leave it out to inherit
+effort: high
 tools: { add: [mcp__postgres__query], remove: [Write] }
+skills: [sql-style]
+removeSkills: [tdd]        # drop a skill a parent added (also removeMcpServers)
 prompt: |
   Every migration ships with a rollback.
 ```

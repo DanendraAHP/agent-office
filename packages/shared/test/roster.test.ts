@@ -105,3 +105,23 @@ describe("parse / serialize", () => {
     expect(again).toEqual(t);
   });
 });
+
+describe("skills and MCP servers", () => {
+  it("can drop inherited ones, and record where each came from", () => {
+    const child: AgentTemplate = { id: "etl", displayName: "ETL", extends: "data-engineer", removeSkills: ["tdd"], mcpServers: ["github"], removeMcpServers: ["nope"] };
+    const base = { ...programmer, mcpServers: ["postgres"] };
+    const { resolved, errors } = resolveRoster([base, dataEngineer, child]);
+    expect(errors).toEqual({});
+    expect(resolved.etl.skills).toEqual(["sql-style"]);
+    expect(resolved.etl.skillSources).toMatchObject({ "sql-style": "data-engineer" });
+    expect(resolved.etl.mcpServers).toEqual(["postgres", "github"]);
+    expect(resolved.etl.mcpSources).toEqual({ postgres: "programmer", github: "etl" });
+  });
+
+  it("reads the { add, remove } form too and writes it back as two plain lists", () => {
+    const t = parseTemplate("id: x\ndisplayName: X\nskills:\n  add: [a]\n  remove: [b]\nmcpServers: [pg]\n");
+    expect(t).toMatchObject({ skills: ["a"], removeSkills: ["b"], mcpServers: ["pg"] });
+    expect(t.removeMcpServers).toBeUndefined();
+    expect(parseTemplate(serializeTemplate(t))).toEqual(t);
+  });
+});

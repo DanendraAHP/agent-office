@@ -8,7 +8,8 @@ import { answer, answeredHere, handBack, shortcutTarget, undoHandBack, type Inbo
 
 /** The inbox column: a 360 px panel, or a 52 px rail when folded. */
 export function InboxColumn() {
-  const open = useStore((s) => s.rail.open);
+  // In the Directory the inbox stays a rail (new cards peek) unless the EM pinned it open.
+  const open = useStore((s) => s.rail.open && (s.panel !== "directory" || s.rail.mode === "pinned"));
   return open ? <InboxPanel /> : <InboxRail />;
 }
 
@@ -173,7 +174,7 @@ function Card({ item, offline, isTarget }: { item: InboxItem; offline: boolean; 
   };
 
   return (
-    <div className={`card ${item.kind}${urgent ? " urgent" : ""}${offline ? " stale" : ""}`} role="group" aria-label={`${who}: ${titleOf(item)}`}>
+    <div className={`card ${item.kind}${urgent ? " urgent" : ""}${offline ? " stale" : ""}`} data-item={item.id} role="group" aria-label={`${who}: ${titleOf(item)}`}>
       <div className="card-meta">
         <button className="chip" title="Show this agent" onClick={() => set({ floorId: item.sessionId, selectedAgent: item.agentKey })}>
           {floor?.name ?? "floor"}

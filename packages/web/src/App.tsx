@@ -2,14 +2,14 @@ import { useEffect } from "react";
 import { connect, token } from "./api.ts";
 import { railUpdate } from "./rail.ts";
 import { OfficeCanvas } from "./scene/Office.tsx";
-import { useStore } from "./store.ts";
+import { closeDirectory, useStore } from "./store.ts";
 import { AgentCard } from "./ui/AgentCard.tsx";
 import { EditPanel } from "./ui/EditPanel.tsx";
 import { FloorStrip } from "./ui/FloorStrip.tsx";
 import { InboxColumn } from "./ui/Inbox.tsx";
 import { answer, pruneHandBacks, shortcutTarget } from "./ui/inboxActions.ts";
 import { NewFloorDialog } from "./ui/NewFloorDialog.tsx";
-import { Roster } from "./ui/Roster.tsx";
+import { Directory } from "./ui/Directory.tsx";
 import { SettingsPanel } from "./ui/Settings.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 
@@ -54,7 +54,8 @@ export function App() {
   useEffect(() => {
     if (!inbox) return;
     const active = document.activeElement;
-    const busy = !!active?.closest(".roster, .settings") && !!active.closest("input, textarea, select, [contenteditable]");
+    // In the Directory a new card only peeks, so the editor never jumps; elsewhere it peeks while the EM types in Settings.
+    const busy = useStore.getState().panel === "directory" || (!!active?.closest(".settings") && !!active.closest("input, textarea, select, [contenteditable]"));
     useStore.getState().setRail((r) => railUpdate(r, { ids: inbox.map((i) => i.id), now: Date.now(), busy }));
     pruneHandBacks(new Set(inbox.map((i) => i.id)));
   }, [inbox, now]);
@@ -97,7 +98,8 @@ export function App() {
       }
       // Esc closes the top-most layer: a panel, then the agent card.
       if (e.key === "Escape") {
-        if (s.panel !== "none") s.set({ panel: "none" });
+        if (s.panel === "directory") closeDirectory();
+        else if (s.panel !== "none") s.set({ panel: "none" });
         else s.set({ selectedAgent: null });
       }
     };
@@ -121,16 +123,19 @@ export function App() {
     <div className={`app${editing ? " editing" : ""}${connection === "closed" ? " offline" : ""}`}>
       <TopBar />
       <div className="stage">
-        <main className="main-col">
-          <FloorStrip />
-          <div className="canvas-wrap">
-            <OfficeCanvas />
-            <AgentCard />
-          </div>
-        </main>
+        {panel === "directory" && !editing ? (
+          <Directory />
+        ) : (
+          <main className="main-col">
+            <FloorStrip />
+            <div className="canvas-wrap">
+              <OfficeCanvas />
+              <AgentCard />
+            </div>
+          </main>
+        )}
         {editing ? <EditPanel /> : <InboxColumn />}
       </div>
-      {panel === "directory" && <Roster />}
       {panel === "settings" && <SettingsPanel />}
       {newFloorOpen && <NewFloorDialog />}
       {toast && (

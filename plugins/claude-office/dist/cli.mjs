@@ -7401,6 +7401,9 @@ function parseTemplate(input, fallbackId) {
   const o = typeof input === "string" ? import_yaml.default.parse(input) : input;
   if (!o || typeof o !== "object") throw new Error("Template is empty or not a YAML mapping");
   const id = String(o.id ?? fallbackId ?? "").trim();
+  const patch = (v) => v && typeof v === "object" && !Array.isArray(v) ? { add: list(v.add), remove: list(v.remove) } : { add: list(v), remove: void 0 };
+  const skills = patch(o.skills);
+  const mcp = patch(o.mcpServers);
   const rawTools = o.tools;
   let tools;
   if (Array.isArray(rawTools) || typeof rawTools === "string") tools = { add: list(rawTools) };
@@ -7416,8 +7419,10 @@ function parseTemplate(input, fallbackId) {
     color: o.color,
     avatar: o.avatar && typeof o.avatar === "object" ? { ...o.avatar } : void 0,
     tools,
-    skills: list(o.skills),
-    mcpServers: list(o.mcpServers),
+    skills: skills.add,
+    removeSkills: list(o.removeSkills) ?? skills.remove,
+    mcpServers: mcp.add,
+    removeMcpServers: list(o.removeMcpServers) ?? mcp.remove,
     model: o.model != null ? String(o.model) : void 0,
     effort: o.effort != null ? String(o.effort) : void 0,
     permissionMode: o.permissionMode != null ? String(o.permissionMode) : void 0,
@@ -7505,8 +7510,10 @@ function resolveChain(chain) {
   let tools = [];
   const disallowed = /* @__PURE__ */ new Set();
   const toolSources = {};
-  const skills = [];
-  const mcp = [];
+  let skills = [];
+  let mcp = [];
+  const skillSources = {};
+  const mcpSources = {};
   const nearest = (k) => {
     for (let i = chain.length - 1; i >= 0; i--) if (chain[i][k] !== void 0) return chain[i][k];
     return void 0;
@@ -7524,8 +7531,10 @@ function resolveChain(chain) {
     for (const x of add) toolSources[x] ??= t.id;
     if (mode === "list") tools = tools.filter((x) => !remove.includes(x));
     else for (const x of remove) disallowed.add(x);
-    for (const s of t.skills ?? []) if (!skills.includes(s)) skills.push(s);
-    for (const s of t.mcpServers ?? []) if (!mcp.includes(s)) mcp.push(s);
+    for (const s of t.skills ?? []) if (!skills.includes(s)) skills.push(s), skillSources[s] ??= t.id;
+    for (const s of t.mcpServers ?? []) if (!mcp.includes(s)) mcp.push(s), mcpSources[s] ??= t.id;
+    if (t.removeSkills?.length) skills = skills.filter((s) => !t.removeSkills.includes(s));
+    if (t.removeMcpServers?.length) mcp = mcp.filter((s) => !t.removeMcpServers.includes(s));
   }
   const color = nearest("color");
   const avatarParts = chain.map((t) => t.avatar ?? {});
@@ -7556,6 +7565,8 @@ ${t.prompt.trim()}`);
     toolSources,
     skills,
     mcpServers: mcp,
+    skillSources,
+    mcpSources,
     model: nearest("model"),
     effort: nearest("effort"),
     permissionMode: nearest("permissionMode"),

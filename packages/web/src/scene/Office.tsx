@@ -15,7 +15,14 @@ import { RoomModel } from "./Room.tsx";
 /** Ask the camera to re-fit or rotate (used by toolbar buttons). */
 export const cameraCommand = (cmd: "fit" | "left" | "right") => window.dispatchEvent(new CustomEvent("office:camera", { detail: cmd }));
 
-function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "top"; editing: boolean }) {
+/** Centre and extra zoom for a close-up of one room (the Directory's live view). */
+export interface CameraFocus {
+  x: number;
+  z: number;
+  zoom: number;
+}
+
+function CameraRig({ layout, view, editing, focus }: { layout: Layout; view: "iso" | "top"; editing: boolean; focus?: CameraFocus }) {
   const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
   const size = useThree((s) => s.size);
   const controls = useRef<any>(null);
@@ -25,18 +32,19 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
   const fit = () => {
     if (!size.width || !controls.current) return;
     moved.current = false;
-    const cx = layout.width / 2;
-    const cz = layout.depth / 2;
+    const cx = focus?.x ?? layout.width / 2;
+    const cz = focus?.z ?? layout.depth / 2;
+    const k = focus?.zoom ?? 1;
     const dist = 90;
     if (view === "top") {
       camera.position.set(cx, dist, cz + 0.01);
-      camera.zoom = Math.min(size.width / (layout.width + 3), size.height / (layout.depth + 3));
+      camera.zoom = Math.min(size.width / (layout.width + 3), size.height / (layout.depth + 3)) * k;
     } else {
       const el = (35.264 * Math.PI) / 180;
       const az = Math.PI / 4;
       camera.position.set(cx + dist * Math.cos(el) * Math.sin(az), dist * Math.sin(el), cz + dist * Math.cos(el) * Math.cos(az));
       const span = layout.width + layout.depth;
-      camera.zoom = Math.min(size.width / (span * 0.72 + 2), size.height / (span * 0.42 + 3));
+      camera.zoom = Math.min(size.width / (span * 0.72 + 2), size.height / (span * 0.42 + 3)) * k;
     }
     camera.updateProjectionMatrix();
     controls.current.target.set(cx, 0, cz);
@@ -44,7 +52,7 @@ function CameraRig({ layout, view, editing }: { layout: Layout; view: "iso" | "t
   };
 
   // Fit when the layout or the view changes, and on resize unless the EM moved the camera.
-  useEffect(fit, [layout.id, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(fit, [layout.id, view, focus?.x, focus?.z, focus?.zoom]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!moved.current) fit();
   }, [size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -108,7 +116,7 @@ function Lights({ layout }: { layout: Layout }) {
   );
 }
 
-function Scene({ data }: { data: SceneData }) {
+function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
   const { layout, people, links } = data;
   const editing = useStore((s) => s.editing);
   const view = useStore((s) => s.view);
@@ -118,7 +126,7 @@ function Scene({ data }: { data: SceneData }) {
   return (
     <>
       <color attach="background" args={["#141920"]} />
-      <CameraRig layout={layout} view={view} editing={editing} />
+      <CameraRig layout={layout} view={view} editing={editing} focus={focus} />
       <Lights layout={layout} />
       <Box size={[layout.width + 6, 0.04, layout.depth + 6]} position={[layout.width / 2, -0.03, layout.depth / 2]} color="#10151b" shadow={false} />
       {layout.rooms.map((r) => (
@@ -148,7 +156,7 @@ function Scene({ data }: { data: SceneData }) {
   );
 }
 
-export function OfficeCanvas() {
+export function OfficeCanvas({ focus }: { focus?: CameraFocus } = {}) {
   const set = useStore((s) => s.set);
   // Offline the scene freezes on the last known state (the CSS greys it out).
   const offline = useStore((s) => s.connection === "closed");
@@ -165,10 +173,10 @@ export function OfficeCanvas() {
         dpr={[1, 1.5]}
         onPointerMissed={() => set({ selectedAgent: null })}
       >
-        <Scene data={data} />
+        <Scene data={data} focus={focus} />
       </Canvas>
       <SceneOverlay people={data.people} links={data.links} />
-      {noFloors && roster > 0 && (
+      {noFloors && roster > 0 && !focus && (
         <div className="scene-hint">
           {roster} agent{roster === 1 ? "" : "s"} on the roster · hover a desk to see who sits there
         </div>

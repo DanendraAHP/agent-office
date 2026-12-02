@@ -1,89 +1,95 @@
-// The agent builder: an inheritance tree of agent templates, a form to edit one, a live preview of the
-// compiled Claude Code agent file, and actions to sync agents into Claude Code or export them as a plugin.
-import { useEffect, useMemo, useState } from "react";
+// Directory › Roster: the inheritance tree of agent templates and the agent editor (model, effort,
+// capability chips, look and behaviour), plus the sync and export dialogs.
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ACCESSORIES, CLAUDE_COLORS, COLOR_HEX, type AgentTemplate, type ResolvedAgent } from "@claude-office/shared";
 import { api } from "../api.ts";
+import { EFFORT_LEVELS, fieldSource, inheritedList, listChips, MODEL_CHOICES, modelChoice, modelName, toolChips } from "../capabilities.ts";
 import { useLayout, useStore, type RosterData } from "../store.ts";
+import { CapabilityRow, toolLabel, type PickerGroup } from "./Capabilities.tsx";
 
-const KNOWN_TOOLS = [
+export const KNOWN_TOOLS = [
   "Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "WebFetch", "WebSearch",
   "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet",
 ];
-const MODELS = ["", "inherit", "sonnet", "opus", "haiku", "fable"];
-const EFFORTS = ["", "low", "medium", "high", "xhigh", "max"];
-const PERMISSION_MODES = ["", "default", "acceptEdits", "auto", "dontAsk", "plan"];
+const PERMISSION_MODES = ["default", "acceptEdits", "auto", "dontAsk", "plan"];
+const TOOL_NAME = /^[A-Za-z_][\w.\-:*]*(\(.*\))?$/;
+const SKILL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
-const csv = (v: string[] | undefined) => (v ?? []).join(", ");
-const fromCsv = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
+const without = (arr: string[] | undefined, x: string) => (arr ?? []).filter((y) => y !== x);
+const withItem = (arr: string[] | undefined, x: string) => [...without(arr, x), x];
 
-export function Roster() {
+/** Tree + editor. The selected agent lives in the store so the agent card can open one. */
+export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") => void }) {
   const roster = useStore((s) => s.roster);
+  const selected = useStore((s) => s.rosterSelected);
   const set = useStore((s) => s.set);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [draft, setDraft] = useState<AgentTemplate | null>(null);
-  const [isNew, setIsNew] = useState(false);
-  const [dialog, setDialog] = useState<"sync" | "export" | null>(null);
+  const [creating, setCreating] = useState<{ parent?: string; nonce: number } | null>(null);
+  const [query, setQuery] = useState("");
+  // A template just saved, until the roster broadcast brings it back.
+  const saved = useRef(new Map<string, AgentTemplate>());
+
+  // The live office shows the edited agent's room, or the parent's while creating a child.
+  const focusRole = creating ? (creating.parent ?? null) : selected;
+  useEffect(() => {
+    if (useStore.getState().rosterFocus !== focusRole) set({ rosterFocus: focusRole });
+  }, [focusRole, set]);
 
   if (!roster) return null;
+  const leave = () => !useStore.getState().rosterDirty || confirm("Discard unsaved changes to this agent?");
   const open = (id: string) => {
-    const t = roster.templates.find((x) => x.id === id);
-    if (!t) return;
-    setSelected(id);
-    setIsNew(false);
-    setDraft(structuredClone(t));
+    if (id === selected && !creating) return;
+    if (!leave()) return;
+    setCreating(null);
+    set({ rosterSelected: id, rosterDirty: false });
   };
   const create = (parent?: string) => {
-    const base = parent ? roster.resolved[parent] : undefined;
-    setSelected(null);
-    setIsNew(true);
-    setDraft({ id: "", displayName: "", extends: parent, description: "", ...(base ? {} : { kind: "worker", tools: { add: ["Read", "Grep", "Glob"] } }) });
+    if (!leave()) return;
+    setCreating({ parent, nonce: Date.now() });
+    set({ rosterSelected: null, rosterDirty: false });
   };
 
+  const current = selected ? (roster.templates.find((t) => t.id === selected) ?? saved.current.get(selected)) : undefined;
+  const initial: AgentTemplate | undefined = creating
+    ? { id: "", displayName: "", extends: creating.parent, description: "", ...(creating.parent ? {} : { kind: "worker", tools: { add: ["Read", "Grep", "Glob"] } }) }
+    : current;
+
   return (
-    <aside className="roster">
-      <div className="roster-head">
-        <h2>Roster</h2>
-        <span className="muted small">Agents add up along "extends": tools, skills, MCP servers and instructions.</span>
-        <button className="close" onClick={() => set({ panel: "none" })}>×</button>
-      </div>
-      <div className="roster-body">
-        <div className="tree">
-          <div className="tree-actions">
-            <button className="btn primary" onClick={() => create()}>New agent</button>
-            <button className="btn" onClick={() => setDialog("sync")}>Sync to Claude Code</button>
-            <button className="btn" onClick={() => setDialog("export")}>Export plugin</button>
-          </div>
-          <Tree roster={roster} selected={selected} onSelect={open} />
+    <div className="roster-split">
+      <div className="tree">
+        <div className="tree-actions">
+          <input className="tree-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search agents" aria-label="Search agents" />
+          <button className="btn primary" onClick={() => create()}>
+            New agent
+          </button>
         </div>
-        <div className="editor">
-          {draft ? (
-            <TemplateEditor
-              key={`${selected ?? "new"}-${isNew}-${draft.extends ?? ""}`}
-              initial={draft}
-              isNew={isNew}
-              roster={roster}
-              onSaved={(id) => open(id)}
-              onCreateChild={(id) => create(id)}
-              onDeleted={() => {
-                setDraft(null);
-                setSelected(null);
-              }}
-            />
-          ) : (
-            <div className="muted empty">
-              Pick an agent on the left, or create a new one. Built-in agents are read-only; customize them or create a child that extends them.
-            </div>
-          )}
-        </div>
+        <Tree roster={roster} selected={creating ? null : selected} query={query} onSelect={open} />
       </div>
-      {dialog === "sync" && <SyncDialog onClose={() => setDialog(null)} />}
-      {dialog === "export" && <ExportDialog onClose={() => setDialog(null)} roster={roster} />}
-    </aside>
+      <div className="editor">
+        {initial ? (
+          <AgentEditor
+            key={creating ? `new:${creating.parent ?? ""}:${creating.nonce}` : `edit:${initial.id}`}
+            initial={initial}
+            isNew={!!creating}
+            roster={roster}
+            onSaved={(t) => {
+              saved.current.set(t.id, t);
+              setCreating(null);
+              set({ rosterSelected: t.id, rosterDirty: false });
+            }}
+            onCreateChild={(id) => create(id)}
+            onDeleted={() => set({ rosterSelected: null, rosterDirty: false })}
+            onSync={() => onDialog("sync")}
+          />
+        ) : (
+          <div className="muted empty">Pick an agent on the left, or create a new one. Built-in agents are read-only; customize them or create a child that extends them.</div>
+        )}
+      </div>
+    </div>
   );
 }
 
-function Tree({ roster, selected, onSelect }: { roster: RosterData; selected: string | null; onSelect: (id: string) => void }) {
+function Tree({ roster, selected, query, onSelect }: { roster: RosterData; selected: string | null; query: string; onSelect: (id: string) => void }) {
   const ids = new Set(roster.templates.map((t) => t.id));
   const children = new Map<string, AgentTemplate[]>();
   const roots: AgentTemplate[] = [];
@@ -93,48 +99,90 @@ function Tree({ roster, selected, onSelect }: { roster: RosterData; selected: st
   }
   const sortT = (a: AgentTemplate, b: AgentTemplate) => Number(!!b.abstract) - Number(!!a.abstract) || a.displayName.localeCompare(b.displayName);
   const builtIn = new Set(roster.builtInIds);
-  const render = (t: AgentTemplate, depth: number): React.ReactNode => {
+  const q = query.trim().toLowerCase();
+  const row = (t: AgentTemplate, depth: number) => {
     const r = roster.resolved[t.id];
     const errs = roster.errors[t.id];
+    const missingParent = !!t.extends && !ids.has(t.extends);
     const color = r?.avatar.shirt ?? (t.color ? COLOR_HEX[t.color] : "#64748b");
     return (
-      <div key={t.id}>
-        <button className={`tree-row${selected === t.id ? " active" : ""}`} style={{ paddingLeft: 10 + depth * 16 }} onClick={() => onSelect(t.id)}>
-          <i className="swatch" style={{ background: color }} />
-          <span className="tname">{t.displayName}</span>
-          {t.abstract && <span className="tag">base</span>}
-          {t.builtIn && <span className="tag">built-in</span>}
-          {!t.builtIn && builtIn.has(t.id) && <span className="tag custom">customized</span>}
-          {errs && <span className="tag err" title={errs.join("\n")}>!</span>}
-        </button>
-        {(children.get(t.id) ?? []).sort(sortT).map((c) => render(c, depth + 1))}
-      </div>
+      <button key={t.id} className={`tree-row${selected === t.id ? " active" : ""}${errs ? " has-error" : ""}`} style={{ paddingLeft: 10 + depth * 16 }} onClick={() => onSelect(t.id)}>
+        <i className="swatch" style={{ background: color }} />
+        <span className="tname">{t.displayName}</span>
+        {t.abstract && <span className="tag">base</span>}
+        {t.builtIn && <span className="tag">built-in</span>}
+        {!t.builtIn && builtIn.has(t.id) && <span className="tag custom">customized</span>}
+        {missingParent ? (
+          <span className="tag err">! extends missing</span>
+        ) : (
+          errs && (
+            <span className="tag err" title={errs.join("\n")}>
+              !
+            </span>
+          )
+        )}
+        <ModelTag templates={roster.templates} id={t.id} />
+      </button>
     );
   };
+  if (q) {
+    const hits = roster.templates.filter((t) => t.displayName.toLowerCase().includes(q) || t.id.includes(q)).sort(sortT);
+    return <div className="tree-list">{hits.length ? hits.map((t) => row(t, 0)) : <p className="muted small tree-none">No agent matches.</p>}</div>;
+  }
+  const render = (t: AgentTemplate, depth: number): React.ReactNode => (
+    <div key={t.id}>
+      {row(t, depth)}
+      {(children.get(t.id) ?? []).sort(sortT).map((c) => render(c, depth + 1))}
+    </div>
+  );
   return <div className="tree-list">{roots.sort(sortT).map((t) => render(t, 0))}</div>;
 }
 
-function TemplateEditor(props: {
+/** "opus" in the model's color when the agent sets it; "↑ sonnet", muted, when inherited. */
+function ModelTag({ templates, id }: { templates: AgentTemplate[]; id: string }) {
+  const src = fieldSource(templates, id, "model");
+  if (!src || src.value === "inherit") return null;
+  const own = src.from.id === id;
+  const choice = modelChoice(src.value);
+  return (
+    <span className={`model-tag${own ? "" : " inherited"}`} style={own ? { color: choice?.tag } : undefined} title={own ? "Model set here" : `Model inherited from ${src.from.displayName}`}>
+      {own ? "" : "↑ "}
+      {src.value}
+    </span>
+  );
+}
+
+function AgentEditor(props: {
   initial: AgentTemplate;
   isNew: boolean;
   roster: RosterData;
-  onSaved: (id: string) => void;
+  onSaved: (t: AgentTemplate) => void;
   onCreateChild: (id: string) => void;
   onDeleted: () => void;
+  onSync: () => void;
 }) {
   const { roster, isNew } = props;
   const notify = useStore((s) => s.notify);
+  const set = useStore((s) => s.set);
   const layout = useLayout();
   const [t, setT] = useState<AgentTemplate>(props.initial);
+  const [baseline, setBaseline] = useState(() => JSON.stringify(clean(props.initial)));
   const [tab, setTab] = useState<"form" | "md">("form");
   const [preview, setPreview] = useState<{ errors: string[]; markdown: string | null; resolved: ResolvedAgent | null } | null>(null);
-  const [customTool, setCustomTool] = useState("");
+  const [openRow, setOpenRow] = useState<"look" | "behaviour" | null>(null);
+  const [showInherited, setShowInherited] = useState(false);
   const readOnly = !!t.builtIn;
   const overridesBuiltIn = !t.builtIn && roster.builtInIds.includes(t.id);
 
   const update = (patch: Partial<AgentTemplate>) => setT((x) => ({ ...x, ...patch }));
   const id = isNew ? slug(t.id || t.displayName) : t.id;
   const candidate = useMemo(() => clean({ ...t, id }), [t, id]);
+  const dirty = !readOnly && JSON.stringify(candidate) !== baseline;
+
+  useEffect(() => {
+    set({ rosterDirty: dirty });
+  }, [dirty, set]);
+  useEffect(() => () => set({ rosterDirty: false }), [set]);
 
   useEffect(() => {
     if (!id) return setPreview(null);
@@ -146,31 +194,88 @@ function TemplateEditor(props: {
     return () => clearTimeout(h);
   }, [candidate, id]);
 
-  // ---------------------------------------------------------------- tools
   const parent = t.extends ? roster.resolved[t.extends] : undefined;
+  const nameOf = (tid: string) => roster.templates.find((x) => x.id === tid)?.displayName ?? tid;
+  const resolved = preview?.resolved ?? undefined;
+
+  // ---------------------------------------------------------------- model and effort
+  const inheritedModel = fieldSource(roster.templates, t.extends, "model");
+  const inheritedEffort = fieldSource(roster.templates, t.extends, "effort");
+  const model = !t.model || t.model === "inherit" ? "" : t.model;
+  const customModel = model && !modelChoice(model) ? model : null;
+
+  // ---------------------------------------------------------------- capabilities
+  const tools = toolChips(t, parent);
   const parentList = parent && parent.tools !== "all" ? parent.tools : [];
   const add = t.tools?.add ?? [];
   const remove = t.tools?.remove ?? [];
-  const listMode = (parent && parent.tools !== "all") || add.length > 0;
-  const allTools = [...new Set([...KNOWN_TOOLS, ...parentList, ...add, ...remove, ...(parent?.disallowedTools ?? [])])].filter((x) => !x.startsWith("mcp__plugin_claude-office"));
-  const checked = (tool: string) =>
-    listMode ? (parentList.includes(tool) || add.includes(tool)) && !remove.includes(tool) : !remove.includes(tool) && !parent?.disallowedTools.includes(tool);
-  const toggle = (tool: string, on: boolean) => {
-    const without = (arr: string[]) => arr.filter((x) => x !== tool);
-    let nextAdd = add;
-    let nextRemove = remove;
-    if (listMode && !parentList.includes(tool)) nextAdd = on ? [...without(add), tool] : without(add);
-    else nextRemove = on ? without(remove) : [...without(remove), tool];
-    update({ tools: { add: nextAdd, remove: nextRemove } });
+  const setTools = (a: string[], r: string[]) => update({ tools: { add: a, remove: r } });
+  const toolOn = (v: string) =>
+    tools.mode === "list" ? (parentList.includes(v) || add.includes(v)) && !remove.includes(v) : !remove.includes(v) && !(parent?.disallowedTools ?? []).includes(v);
+  const toggleTool = (v: string, on: boolean) => {
+    if (tools.mode === "all") return setTools(add, on ? without(remove, v) : withItem(remove, v));
+    if (parentList.includes(v)) return setTools(add, on ? without(remove, v) : withItem(remove, v));
+    setTools(on ? withItem(add, v) : without(add, v), without(remove, v));
   };
-  const setMode = (mode: "all" | "list") => update({ tools: mode === "all" ? { add: [], remove } : { add: ["Read", "Grep", "Glob"], remove: [] } });
+  const knownTools = useMemo(() => {
+    const all = new Set<string>();
+    for (const x of roster.templates) for (const tool of [...(x.tools?.add ?? []), ...(x.tools?.remove ?? [])]) all.add(tool);
+    for (const r of Object.values(roster.resolved)) if (r.tools !== "all") r.tools.forEach((tool) => all.add(tool));
+    return [...all].filter((x) => !x.startsWith("mcp__plugin_claude-office_office__"));
+  }, [roster]);
+  const toolGroups: PickerGroup[] = useMemo(() => {
+    const byServer = new Map<string, string[]>();
+    for (const tool of knownTools) {
+      const m = /^mcp__(.+?)__/.exec(tool);
+      if (m) byServer.set(m[1], [...(byServer.get(m[1]) ?? []), tool]);
+    }
+    const others = knownTools.filter((x) => !x.startsWith("mcp__") && !KNOWN_TOOLS.includes(x));
+    return [
+      { name: "Built-in", items: KNOWN_TOOLS.map((v) => ({ value: v, label: v })) },
+      ...[...byServer].sort().map(([server, list]) => ({ name: `MCP · ${server}`, items: list.sort().map((v) => ({ value: v, label: toolLabel(v) })) })),
+      ...(others.length ? [{ name: "Other", items: others.map((v) => ({ value: v, label: v })) }] : []),
+    ];
+  }, [knownTools]);
+
+  const listRow = (kind: "skills" | "mcp") => {
+    const ownKey = kind === "skills" ? "skills" : "mcpServers";
+    const removeKey = kind === "skills" ? "removeSkills" : "removeMcpServers";
+    const inherited = inheritedList(parent, kind);
+    const own = t[ownKey];
+    const removed = t[removeKey];
+    const sources = kind === "skills" ? (parent?.skillSources ?? {}) : (parent?.mcpSources ?? {});
+    const toggle = (v: string, on: boolean) => {
+      if (inherited.includes(v)) update({ [removeKey]: on ? without(removed, v) : withItem(removed, v) });
+      else update({ [ownKey]: on ? withItem(own, v) : without(own, v) });
+    };
+    const known = new Set<string>();
+    for (const x of roster.templates) for (const v of [...(x[ownKey] ?? []), ...(x[removeKey] ?? [])]) known.add(v);
+    return (
+      <CapabilityRow
+        label={kind === "skills" ? "Skills" : "MCP"}
+        chips={listChips(own, removed, inherited, sources)}
+        nameOf={nameOf}
+        onToggleInherited={(v, crossOut) => toggle(v, !crossOut)}
+        onRemoveOwn={(v) => toggle(v, false)}
+        addLabel={kind === "skills" ? "+ Add skill" : "+ Add MCP server"}
+        picker={{
+          groups: known.size ? [{ name: "Used by your agents", items: [...known].sort().map((v) => ({ value: v, label: v })) }] : [],
+          isOn: (v) => (inherited.includes(v) ? !removed?.includes(v) : !!own?.includes(v)),
+          onToggle: toggle,
+          custom: (v) => (SKILL_NAME.test(v) ? null : "Use lowercase letters, digits and dashes"),
+          empty: kind === "skills" ? "Type a skill's name to add it." : "Type an MCP server's name (as in .mcp.json) to add it.",
+        }}
+      />
+    );
+  };
 
   // ---------------------------------------------------------------- actions
   const save = async () => {
     try {
       const res = await api<{ errors: string[] }>(`roster/${id}`, { method: "PUT", body: { template: candidate } });
       notify(res.errors.length ? `Saved with problems: ${res.errors[0]}` : `Saved ${candidate.displayName}. Sync to use it in Claude Code.`, res.errors.length ? "error" : "info");
-      props.onSaved(id);
+      setBaseline(JSON.stringify(candidate));
+      props.onSaved(candidate);
     } catch (e) {
       notify((e as Error).message, "error");
     }
@@ -185,7 +290,6 @@ function TemplateEditor(props: {
     setT(copy);
   };
 
-  const inheritedPrompt = parent?.prompt;
   const descendants = useMemo(() => {
     const out = new Set<string>([t.id]);
     let grew = true;
@@ -196,140 +300,341 @@ function TemplateEditor(props: {
     return out;
   }, [roster.templates, t.id]);
 
+  // ---------------------------------------------------------------- summaries
+  const accessory = t.avatar?.accessory ?? resolved?.avatar.accessory ?? parent?.avatar.accessory ?? "none";
+  const roomId = t.room ?? resolved?.room ?? parent?.room;
+  const roomName = layout?.rooms.find((r) => r.id === roomId)?.name.replace(/\s+·\s+.*$/, "") ?? "Hot desks";
+  const shirt = t.avatar?.shirt ?? resolved?.avatar.shirt ?? (t.color ? COLOR_HEX[t.color] : (parent?.avatar.shirt ?? "#64748b"));
+  const perm = t.permissionMode ?? resolved?.permissionMode ?? parent?.permissionMode ?? "default";
+  const turns = t.maxTurns ?? resolved?.maxTurns ?? parent?.maxTurns;
+  const worktree = (t.isolation ?? resolved?.isolation ?? parent?.isolation) === "worktree";
+  const background = t.background ?? resolved?.background ?? parent?.background;
+  const memory = t.memory ?? resolved?.memory ?? parent?.memory;
+  const behaviour = [perm, turns ? `${turns} turns` : "no turn limit", worktree ? "worktree" : "same checkout", background ? "background" : null, memory ? `${memory} memory` : null, t.abstract ? "base template" : null]
+    .filter(Boolean)
+    .join(" · ");
+  const inheritedPrompt = parent?.prompt ?? "";
+  const status = readOnly ? "Built-in · read-only" : dirty ? "Unsaved changes" : isNew ? "" : "Saved";
+
   return (
-    <div className="template-editor">
-      <div className="te-head">
-        <h3>{isNew ? "New agent" : t.displayName}</h3>
-        <div className="chain muted small">{preview?.resolved?.chain.join(" › ") ?? (t.extends ? `${t.extends} › ${id || "…"}` : id)}</div>
-        <div className="tabs">
-          <button className={tab === "form" ? "on" : ""} onClick={() => setTab("form")}>Settings</button>
-          <button className={tab === "md" ? "on" : ""} onClick={() => setTab("md")}>Compiled .md</button>
+    <div className="agent-editor">
+      <div className="ae-head">
+        <div className="ae-title">
+          <h3>{isNew ? t.displayName || "New agent" : t.displayName}</h3>
+          <div className="chain">{(preview?.resolved?.chain ?? [...(t.extends ? [t.extends] : []), id || "…"]).join(" › ")}</div>
+        </div>
+        <div className="ae-tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "form"} className={tab === "form" ? "on" : ""} onClick={() => setTab("form")}>
+            Settings
+          </button>
+          <button role="tab" aria-selected={tab === "md"} className={tab === "md" ? "on" : ""} onClick={() => setTab("md")}>
+            Compiled .md
+          </button>
         </div>
       </div>
 
-      {readOnly && (
-        <div className="notice">
-          Built-in agent from the plugin (<code>claude-office:{t.id}</code>).
-          <button className="btn" onClick={customize}>Customize</button>
-          <button className="btn" onClick={() => props.onCreateChild(t.id)}>Create child</button>
-        </div>
-      )}
-
-      {preview?.errors.length ? (
-        <ul className="errors">
-          {preview.errors.map((e) => (
-            <li key={e}>{e}</li>
-          ))}
-        </ul>
-      ) : null}
-
-      {tab === "md" ? (
-        <pre className="preview md">{preview?.markdown ?? (preview?.resolved?.abstract ? "Base templates are not exported; their children are." : "Fix the problems above to see the file.")}</pre>
-      ) : (
-        <fieldset disabled={readOnly} className="form">
-          <div className="row2">
-            <label>Display name<input value={t.displayName} onChange={(e) => update({ displayName: e.target.value })} placeholder="Data Engineer" /></label>
-            <label>Agent id<input value={isNew ? t.id : t.id} disabled={!isNew} onChange={(e) => update({ id: e.target.value })} placeholder={slug(t.displayName) || "data-engineer"} /></label>
+      <div className="ae-body">
+        {readOnly && (
+          <div className="notice">
+            Built-in agent from the plugin (<code>claude-office:{t.id}</code>).
+            <button className="btn" onClick={customize}>
+              Customize
+            </button>
+            <button className="btn" onClick={() => props.onCreateChild(t.id)}>
+              Create child
+            </button>
           </div>
-          <div className="row2">
+        )}
+        {preview?.errors.length ? (
+          <ul className="errors">
+            {preview.errors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        ) : null}
+
+        {tab === "md" ? (
+          <pre className="preview md">{preview?.markdown ?? (preview?.resolved?.abstract ? "Base templates are not exported; their children are." : "Fix the problems above to see the file.")}</pre>
+        ) : (
+          <fieldset disabled={readOnly} className="form">
+            {/* Identity */}
+            <div className="row2">
+              <label>
+                Display name
+                <input value={t.displayName} onChange={(e) => update({ displayName: e.target.value })} placeholder="Data Engineer" />
+              </label>
+              <label>
+                Extends
+                <select value={t.extends ?? ""} onChange={(e) => update({ extends: e.target.value || undefined })}>
+                  <option value="">(nothing)</option>
+                  {roster.templates
+                    .filter((x) => !descendants.has(x.id) || isNew)
+                    .filter((x) => x.id !== id)
+                    .map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.displayName} ({x.id})
+                      </option>
+                    ))}
+                </select>
+              </label>
+            </div>
             <label>
-              Extends
-              <select value={t.extends ?? ""} onChange={(e) => update({ extends: e.target.value || undefined })}>
-                <option value="">(nothing)</option>
-                {roster.templates.filter((x) => !descendants.has(x.id) || isNew).filter((x) => x.id !== id).map((x) => (
-                  <option key={x.id} value={x.id}>{x.displayName} ({x.id})</option>
-                ))}
-              </select>
+              <span>
+                Description <span className="muted">Claude reads this to decide when to delegate.</span>
+              </span>
+              <textarea className="plain" rows={2} value={t.description ?? ""} onChange={(e) => update({ description: e.target.value })} placeholder={parent?.description ?? "Use for …"} />
             </label>
-            <label className="check"><input type="checkbox" checked={!!t.abstract} onChange={(e) => update({ abstract: e.target.checked || undefined })} /> Base template (not exported)</label>
-          </div>
-          <label>
-            Description <span className="muted small">Claude reads this to decide when to delegate to the agent.</span>
-            <textarea rows={2} value={t.description ?? ""} onChange={(e) => update({ description: e.target.value })} placeholder={parent?.description ?? "Use for …"} />
-          </label>
 
-          <div className="row3">
-            <label>Kind<select value={t.kind ?? ""} onChange={(e) => update({ kind: (e.target.value || undefined) as AgentTemplate["kind"] })}><option value="">{parent ? `(inherit: ${parent.kind})` : "worker"}</option><option value="worker">worker</option><option value="reviewer">reviewer</option><option value="lead">lead</option></select></label>
-            <label>Room<select value={t.room ?? ""} onChange={(e) => update({ room: e.target.value || undefined })}><option value="">{parent?.room ? `(inherit: ${parent.room})` : "(hot desks)"}</option>{layout?.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-            <label>Model<select value={t.model ?? ""} onChange={(e) => update({ model: e.target.value || undefined })}>{MODELS.map((m) => <option key={m} value={m}>{m || (parent?.model ? `(inherit: ${parent.model})` : "(session default)")}</option>)}</select></label>
-          </div>
-
-          <div className="look">
-            <span className="lbl">Look</span>
-            <div className="swatches">
-              {CLAUDE_COLORS.map((c) => (
-                <button key={c} type="button" title={c} className={`sw${t.color === c ? " on" : ""}`} style={{ background: COLOR_HEX[c] }} onClick={() => update({ color: t.color === c ? undefined : c })} />
-              ))}
-            </div>
-            <label className="inline">Shirt <input type="color" value={t.avatar?.shirt ?? preview?.resolved?.avatar.shirt ?? "#64748b"} onChange={(e) => update({ avatar: { ...t.avatar, shirt: e.target.value } })} /></label>
-            <label className="inline">Accessory <select value={t.avatar?.accessory ?? ""} onChange={(e) => update({ avatar: { ...t.avatar, accessory: (e.target.value || undefined) as never } })}><option value="">(inherit)</option>{ACCESSORIES.map((a) => <option key={a}>{a}</option>)}</select></label>
-          </div>
-
-          <div className="tools">
-            <div className="tools-head">
-              <span className="lbl">Tools</span>
-              {!(parent && parent.tools !== "all") && (
-                <span className="mode">
-                  <label><input type="radio" checked={!listMode} onChange={() => setMode("all")} /> Everything (minus unchecked)</label>
-                  <label><input type="radio" checked={listMode} onChange={() => setMode("list")} /> Only checked tools</label>
-                </span>
-              )}
-            </div>
-            <div className="tool-grid">
-              {allTools.map((tool) => {
-                const inherited = parentList.includes(tool);
-                const removed = inherited && remove.includes(tool);
-                return (
-                  <label key={tool} className={`tool${inherited ? " inherited" : ""}${removed ? " removed" : ""}`} title={inherited ? `inherited from ${parent?.toolSources[tool] ?? t.extends}` : ""}>
-                    <input type="checkbox" checked={checked(tool)} onChange={(e) => toggle(tool, e.target.checked)} />
-                    {tool}
-                    {inherited && <span className="from">from {parent?.toolSources[tool] ?? t.extends}</span>}
-                  </label>
-                );
-              })}
-            </div>
-            {listMode && (
-              <div className="custom-tool">
-                <input value={customTool} onChange={(e) => setCustomTool(e.target.value)} placeholder="Add an MCP tool, e.g. mcp__postgres__query" />
-                <button type="button" className="btn" onClick={() => customTool.trim() && (toggle(customTool.trim(), true), setCustomTool(""))}>Add</button>
+            {/* Model */}
+            <div className="ae-section">
+              <div className="ae-section-head">
+                <span className="ae-h">Model</span>
+                <span className="muted">{inheritedModel ? `Inherit uses ${inheritedModel.from.displayName}'s choice, or the floor's default.` : "Inherit uses the floor's model."}</span>
               </div>
-            )}
-            <p className="muted small">The office's own status and ask_em tools are added automatically.</p>
-          </div>
+              <div className="model-cards" role="radiogroup" aria-label="Model">
+                <ModelCard
+                  on={!model}
+                  name="Inherit"
+                  hint={inheritedModel ? `${modelName(inheritedModel.value)} from ${inheritedModel.from.displayName}` : "The floor's model"}
+                  mono
+                  onPick={() => update({ model: undefined })}
+                />
+                {MODEL_CHOICES.map((m) => (
+                  <ModelCard key={m.id} on={model === m.id} name={m.name} hint={m.hint} dot={m.dot} onPick={() => update({ model: m.id })} />
+                ))}
+                {customModel && <ModelCard on name={customModel} hint="Set by hand in the template" mono onPick={() => {}} />}
+              </div>
+              <div className="effort">
+                <span className="lbl">Effort</span>
+                <div className="seg-control" role="radiogroup" aria-label="Effort">
+                  {["", ...EFFORT_LEVELS].map((e) => (
+                    <button
+                      key={e || "inherit"}
+                      type="button"
+                      role="radio"
+                      aria-checked={(t.effort ?? "") === e}
+                      className={(t.effort ?? "") === e ? "on" : ""}
+                      title={!e && inheritedEffort ? `${inheritedEffort.value}, from ${inheritedEffort.from.displayName}` : undefined}
+                      onClick={() => update({ effort: e || undefined })}
+                    >
+                      {e || "inherit"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
-          <div className="row2">
-            <label>Skills <span className="muted small">comma separated</span><input value={csv(t.skills)} onChange={(e) => update({ skills: fromCsv(e.target.value) })} placeholder={csv(parent?.skills)} /></label>
-            <label>MCP servers <span className="muted small">comma separated</span><input value={csv(t.mcpServers)} onChange={(e) => update({ mcpServers: fromCsv(e.target.value) })} placeholder={csv(parent?.mcpServers)} /></label>
-          </div>
-          <div className="row3">
-            <label>Effort<select value={t.effort ?? ""} onChange={(e) => update({ effort: e.target.value || undefined })}>{EFFORTS.map((x) => <option key={x} value={x}>{x || "(inherit)"}</option>)}</select></label>
-            <label>Permission mode<select value={t.permissionMode ?? ""} onChange={(e) => update({ permissionMode: e.target.value || undefined })}>{PERMISSION_MODES.map((x) => <option key={x} value={x}>{x || "(inherit)"}</option>)}</select></label>
-            <label>Max turns<input type="number" min={1} value={t.maxTurns ?? ""} onChange={(e) => update({ maxTurns: e.target.value ? Number(e.target.value) : undefined })} /></label>
-          </div>
-          <div className="row3">
-            <label className="check"><input type="checkbox" checked={t.isolation === "worktree"} onChange={(e) => update({ isolation: e.target.checked ? "worktree" : undefined })} /> Own git worktree</label>
-            <label>Background<select value={t.background === undefined ? "" : String(t.background)} onChange={(e) => update({ background: e.target.value === "" ? undefined : e.target.value === "true" })}><option value="">(default)</option><option value="true">yes</option><option value="false">no</option></select></label>
-            <label>Memory<select value={t.memory ?? ""} onChange={(e) => update({ memory: (e.target.value || undefined) as AgentTemplate["memory"] })}><option value="">(none)</option><option value="user">user</option><option value="project">project</option><option value="local">local</option></select></label>
-          </div>
+            {/* Capabilities */}
+            <div className="ae-section">
+              <div className="ae-section-head">
+                <span className="ae-h">Capabilities</span>
+                <span className="muted">Blue chips are inherited. Click one to cross it out for this agent.</span>
+              </div>
+              {listRow("skills")}
+              <CapabilityRow
+                label="Tools"
+                chips={tools.chips}
+                nameOf={nameOf}
+                format={toolLabel}
+                onToggleInherited={(v, crossOut) => toggleTool(v, !crossOut)}
+                onRemoveOwn={(v) => toggleTool(v, false)}
+                addLabel={tools.mode === "all" ? "+ Block a tool" : "+ Add tool"}
+                picker={{
+                  groups: toolGroups,
+                  isOn: toolOn,
+                  onToggle: toggleTool,
+                  custom: (v) => (TOOL_NAME.test(v) ? null : "Not a valid tool name"),
+                  empty: "No tools to show.",
+                }}
+                extra={
+                  !parentList.length && (
+                    <button
+                      type="button"
+                      className="link-btn cap-mode"
+                      title={tools.mode === "all" ? "Give this agent only the tools you list" : "Let this agent use every tool except blocked ones"}
+                      onClick={() => setTools(tools.mode === "all" ? ["Read", "Grep", "Glob"] : [], tools.mode === "all" ? [] : remove)}
+                    >
+                      {tools.mode === "all" ? "Only listed tools…" : "Allow all tools"}
+                    </button>
+                  )
+                }
+              />
+              {listRow("mcp")}
+              <p className="muted small">The office's own status and ask_em tools are added automatically.</p>
+            </div>
 
-          {inheritedPrompt && (
-            <details className="inherited-prompt">
-              <summary>Inherited instructions ({parent?.chain.join(" › ")})</summary>
-              <pre>{inheritedPrompt}</pre>
-            </details>
-          )}
-          <label>
-            Instructions for this agent
-            <textarea rows={8} value={t.prompt ?? ""} onChange={(e) => update({ prompt: e.target.value })} placeholder="What this agent owns, how it works, what it must never do." />
-          </label>
-        </fieldset>
-      )}
+            {/* Look and seat */}
+            <FoldRow
+              title="Look and seat"
+              open={openRow === "look"}
+              onToggle={() => setOpenRow(openRow === "look" ? null : "look")}
+              summary={
+                <>
+                  <i className="look-swatch" style={{ background: shirt }} />
+                  <span>
+                    {accessory === "none" ? "no accessory" : accessory} · {roomName}
+                  </span>
+                </>
+              }
+            >
+              <div className="look">
+                <span className="lbl">Color</span>
+                <div className="swatches">
+                  {CLAUDE_COLORS.map((c) => (
+                    <button key={c} type="button" title={c} aria-label={c} className={`sw${t.color === c ? " on" : ""}`} style={{ background: COLOR_HEX[c] }} onClick={() => update({ color: t.color === c ? undefined : c })} />
+                  ))}
+                </div>
+                <label className="inline">
+                  Shirt <input type="color" value={shirt} onChange={(e) => update({ avatar: { ...t.avatar, shirt: e.target.value } })} />
+                </label>
+                <label className="inline">
+                  Accessory
+                  <select value={t.avatar?.accessory ?? ""} onChange={(e) => update({ avatar: { ...t.avatar, accessory: (e.target.value || undefined) as never } })}>
+                    <option value="">(inherit)</option>
+                    {ACCESSORIES.map((a) => (
+                      <option key={a}>{a}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="row2">
+                <label>
+                  Room
+                  <select value={t.room ?? ""} onChange={(e) => update({ room: e.target.value || undefined })}>
+                    <option value="">{parent?.room ? `(inherit: ${parent.room})` : "(hot desks)"}</option>
+                    {layout?.rooms.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Kind
+                  <select value={t.kind ?? ""} onChange={(e) => update({ kind: (e.target.value || undefined) as AgentTemplate["kind"] })}>
+                    <option value="">{parent ? `(inherit: ${parent.kind})` : "worker"}</option>
+                    <option value="worker">worker</option>
+                    <option value="reviewer">reviewer</option>
+                    <option value="lead">lead</option>
+                  </select>
+                </label>
+              </div>
+            </FoldRow>
 
-      <div className="te-actions">
-        {!readOnly && <button className="btn primary" onClick={save} disabled={!id || !t.displayName}>Save</button>}
-        {!isNew && <button className="btn" onClick={() => props.onCreateChild(t.id)}>Create child</button>}
-        {!isNew && !t.builtIn && <button className="btn danger" onClick={remove_}>{overridesBuiltIn ? "Reset to built-in" : "Delete"}</button>}
+            {/* Behaviour */}
+            <FoldRow title="Behaviour" open={openRow === "behaviour"} onToggle={() => setOpenRow(openRow === "behaviour" ? null : "behaviour")} summary={<span className="mono">{behaviour}</span>}>
+              <div className="row3">
+                <label>
+                  Permission mode
+                  <select value={t.permissionMode ?? ""} onChange={(e) => update({ permissionMode: e.target.value || undefined })}>
+                    <option value="">(inherit)</option>
+                    {PERMISSION_MODES.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Max turns
+                  <input type="number" min={1} value={t.maxTurns ?? ""} placeholder={parent?.maxTurns ? String(parent.maxTurns) : "no limit"} onChange={(e) => update({ maxTurns: e.target.value ? Number(e.target.value) : undefined })} />
+                </label>
+                <label>
+                  Memory
+                  <select value={t.memory ?? ""} onChange={(e) => update({ memory: (e.target.value || undefined) as AgentTemplate["memory"] })}>
+                    <option value="">(none)</option>
+                    <option value="user">user</option>
+                    <option value="project">project</option>
+                    <option value="local">local</option>
+                  </select>
+                </label>
+              </div>
+              <div className="row3">
+                <label className="check">
+                  <input type="checkbox" checked={t.isolation === "worktree"} onChange={(e) => update({ isolation: e.target.checked ? "worktree" : undefined })} /> Own git worktree
+                </label>
+                <label>
+                  Background
+                  <select value={t.background === undefined ? "" : String(t.background)} onChange={(e) => update({ background: e.target.value === "" ? undefined : e.target.value === "true" })}>
+                    <option value="">(default)</option>
+                    <option value="true">yes</option>
+                    <option value="false">no</option>
+                  </select>
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={!!t.abstract} onChange={(e) => update({ abstract: e.target.checked || undefined })} /> Base template (not exported)
+                </label>
+              </div>
+              <label>
+                Agent id
+                <input value={isNew ? t.id : t.id} disabled={!isNew} onChange={(e) => update({ id: e.target.value })} placeholder={slug(t.displayName) || "data-engineer"} />
+              </label>
+            </FoldRow>
+
+            {/* Instructions */}
+            <div className="ae-section">
+              <div className="ae-section-head">
+                <span className="ae-h">Instructions</span>
+                {inheritedPrompt && (
+                  <button type="button" className="link-btn" onClick={() => setShowInherited(!showInherited)} aria-expanded={showInherited}>
+                    {showInherited ? "▾" : "▸"} Inherited from {t.extends} ({inheritedPrompt.split("\n").length} lines)
+                  </button>
+                )}
+              </div>
+              {showInherited && <pre className="inherited-prompt">{inheritedPrompt}</pre>}
+              <textarea className="prompt" rows={7} value={t.prompt ?? ""} onChange={(e) => update({ prompt: e.target.value })} placeholder="What this agent owns, how it works, what it must never do." aria-label="Instructions for this agent" />
+            </div>
+          </fieldset>
+        )}
       </div>
+
+      <div className="ae-foot">
+        {!readOnly && (
+          <button className="btn primary" onClick={save} disabled={!id || !t.displayName}>
+            Save
+          </button>
+        )}
+        {!isNew && (
+          <button className="btn" onClick={() => props.onCreateChild(t.id)}>
+            Create child
+          </button>
+        )}
+        {!isNew && !t.builtIn && (
+          <button className="btn danger" onClick={remove_}>
+            {overridesBuiltIn ? "Reset to built-in" : "Delete"}
+          </button>
+        )}
+        {status && <span className={`ae-status${dirty ? " dirty" : ""}`}>{status}</span>}
+        {!readOnly && !dirty && !isNew && (
+          <button className="link-btn" onClick={props.onSync}>
+            Sync to Claude Code
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ModelCard({ on, name, hint, dot, mono, onPick }: { on: boolean; name: string; hint: string; dot?: string; mono?: boolean; onPick: () => void }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className={`model-card${on ? " on" : ""}`} onClick={onPick}>
+      <span className="mc-name">
+        {dot && <i style={{ background: dot }} />}
+        {name}
+        {on && <span className="mc-check">✓</span>}
+      </span>
+      <span className={`mc-hint${mono ? " mono" : ""}`}>{hint}</span>
+    </button>
+  );
+}
+
+function FoldRow({ title, open, onToggle, summary, children }: { title: string; open: boolean; onToggle: () => void; summary: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className={`fold${open ? " open" : ""}`}>
+      <button type="button" className="fold-head" onClick={onToggle} aria-expanded={open}>
+        <span className="ae-h">{title}</span>
+        <span className="fold-summary">{summary}</span>
+        <span className="fold-edit">{open ? "Done" : "Edit"}</span>
+      </button>
+      {open && <div className="fold-body">{children}</div>}
     </div>
   );
 }
@@ -356,7 +661,7 @@ function clean(t: AgentTemplate): AgentTemplate {
   return out as unknown as AgentTemplate;
 }
 
-function SyncDialog({ onClose }: { onClose: () => void }) {
+export function SyncDialog({ onClose }: { onClose: () => void }) {
   const notify = useStore((s) => s.notify);
   const [target, setTarget] = useState<"user" | "project">("user");
   const [projectDir, setProjectDir] = useState("");
@@ -372,27 +677,42 @@ function SyncDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="dialog">
       <h3>Sync agents to Claude Code</h3>
-      <p className="muted small">Writes one agent file per custom agent. Built-in agents already come with the plugin as <code>claude-office:*</code>. Files you wrote yourself are never overwritten.</p>
-      <label><input type="radio" checked={target === "user"} onChange={() => setTarget("user")} /> For me, in every project (<code>~/.claude/agents</code>)</label>
-      <label><input type="radio" checked={target === "project"} onChange={() => setTarget("project")} /> For one project, to commit for the team (<code>&lt;project&gt;/.claude/agents</code>)</label>
+      <p className="muted small">
+        Writes one agent file per custom agent. Built-in agents already come with the plugin as <code>claude-office:*</code>. Files you wrote yourself are never overwritten.
+      </p>
+      <label>
+        <input type="radio" checked={target === "user"} onChange={() => setTarget("user")} /> For me, in every project (<code>~/.claude/agents</code>)
+      </label>
+      <label>
+        <input type="radio" checked={target === "project"} onChange={() => setTarget("project")} /> For one project, to commit for the team (<code>&lt;project&gt;/.claude/agents</code>)
+      </label>
       {target === "project" && <input value={projectDir} onChange={(e) => setProjectDir(e.target.value)} placeholder="C:\\path\\to\\project" />}
-      <label><input type="checkbox" checked={includeBuiltIn} onChange={(e) => setIncludeBuiltIn(e.target.checked)} /> Also copy the built-in agents</label>
+      <label>
+        <input type="checkbox" checked={includeBuiltIn} onChange={(e) => setIncludeBuiltIn(e.target.checked)} /> Also copy the built-in agents
+      </label>
       {result && (
         <div className="result">
           <div>{result.dir}</div>
-          <div>{result.written.length} written · {result.unchanged.length} unchanged · {result.removed.length} removed{result.skipped.length ? ` · ${result.skipped.length} skipped (not made by Claude Office)` : ""}</div>
+          <div>
+            {result.written.length} written · {result.unchanged.length} unchanged · {result.removed.length} removed
+            {result.skipped.length ? ` · ${result.skipped.length} skipped (not made by Claude Office)` : ""}
+          </div>
           <div className="muted small">New agents are picked up by new Claude Code sessions. Check with /agents.</div>
         </div>
       )}
       <div className="te-actions">
-        <button className="btn primary" onClick={run} disabled={target === "project" && !projectDir}>Sync</button>
-        <button className="btn" onClick={onClose}>Close</button>
+        <button className="btn primary" onClick={run} disabled={target === "project" && !projectDir}>
+          Sync
+        </button>
+        <button className="btn" onClick={onClose}>
+          Close
+        </button>
       </div>
     </div>
   );
 }
 
-function ExportDialog({ onClose, roster }: { onClose: () => void; roster: RosterData }) {
+export function ExportDialog({ onClose, roster }: { onClose: () => void; roster: RosterData }) {
   const notify = useStore((s) => s.notify);
   const [outDir, setOutDir] = useState("");
   const [name, setName] = useState("my-office-roster");
@@ -409,18 +729,38 @@ function ExportDialog({ onClose, roster }: { onClose: () => void; roster: Roster
   return (
     <div className="dialog">
       <h3>Export agents as a plugin</h3>
-      <p className="muted small">Creates a plugin and marketplace folder. Push it to GitHub and friends install it with <code>/plugin marketplace add owner/repo</code>.</p>
-      <label>Plugin name<input value={name} onChange={(e) => setName(slug(e.target.value))} /></label>
-      <label>Folder to create it in<input value={outDir} onChange={(e) => setOutDir(e.target.value)} placeholder="C:\\Users\\you\\projects" /></label>
+      <p className="muted small">
+        Creates a plugin and marketplace folder. Push it to GitHub and friends install it with <code>/plugin marketplace add owner/repo</code>.
+      </p>
+      <label>
+        Plugin name
+        <input value={name} onChange={(e) => setName(slug(e.target.value))} />
+      </label>
+      <label>
+        Folder to create it in
+        <input value={outDir} onChange={(e) => setOutDir(e.target.value)} placeholder="C:\\Users\\you\\projects" />
+      </label>
       <div className="pick">
-        {Object.values(roster.resolved).filter((r) => !r.abstract).map((r) => (
-          <label key={r.id}><input type="checkbox" checked={ids.includes(r.id)} onChange={(e) => setIds(e.target.checked ? [...ids, r.id] : ids.filter((x) => x !== r.id))} /> {r.displayName}</label>
-        ))}
+        {Object.values(roster.resolved)
+          .filter((r) => !r.abstract)
+          .map((r) => (
+            <label key={r.id}>
+              <input type="checkbox" checked={ids.includes(r.id)} onChange={(e) => setIds(e.target.checked ? [...ids, r.id] : ids.filter((x) => x !== r.id))} /> {r.displayName}
+            </label>
+          ))}
       </div>
-      {result && <div className="result">Created {result.root} ({result.files.length} files)</div>}
+      {result && (
+        <div className="result">
+          Created {result.root} ({result.files.length} files)
+        </div>
+      )}
       <div className="te-actions">
-        <button className="btn primary" onClick={run} disabled={!outDir || !name || !ids.length}>Export</button>
-        <button className="btn" onClick={onClose}>Close</button>
+        <button className="btn primary" onClick={run} disabled={!outDir || !name || !ids.length}>
+          Export
+        </button>
+        <button className="btn" onClick={onClose}>
+          Close
+        </button>
       </div>
     </div>
   );

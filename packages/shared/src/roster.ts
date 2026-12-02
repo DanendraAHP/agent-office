@@ -36,6 +36,10 @@ export function parseTemplate(input: string | Record<string, unknown>, fallbackI
   const o = (typeof input === "string" ? YAML.parse(input) : input) as Record<string, any>;
   if (!o || typeof o !== "object") throw new Error("Template is empty or not a YAML mapping");
   const id = String(o.id ?? fallbackId ?? "").trim();
+  // skills / mcpServers: a list, or { add, remove } like tools.
+  const patch = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? { add: list((v as any).add), remove: list((v as any).remove) } : { add: list(v), remove: undefined });
+  const skills = patch(o.skills);
+  const mcp = patch(o.mcpServers);
   const rawTools = o.tools;
   let tools: AgentTemplate["tools"];
   if (Array.isArray(rawTools) || typeof rawTools === "string") tools = { add: list(rawTools) };
@@ -51,8 +55,10 @@ export function parseTemplate(input: string | Record<string, unknown>, fallbackI
     color: o.color,
     avatar: o.avatar && typeof o.avatar === "object" ? { ...o.avatar } : undefined,
     tools,
-    skills: list(o.skills),
-    mcpServers: list(o.mcpServers),
+    skills: skills.add,
+    removeSkills: list(o.removeSkills) ?? skills.remove,
+    mcpServers: mcp.add,
+    removeMcpServers: list(o.removeMcpServers) ?? mcp.remove,
     model: o.model != null ? String(o.model) : undefined,
     effort: o.effort != null ? String(o.effort) : undefined,
     permissionMode: o.permissionMode != null ? String(o.permissionMode) : undefined,
@@ -161,8 +167,10 @@ function resolveChain(chain: AgentTemplate[]): ResolvedAgent {
   let tools: string[] = [];
   const disallowed = new Set<string>();
   const toolSources: Record<string, string> = {};
-  const skills: string[] = [];
-  const mcp: string[] = [];
+  let skills: string[] = [];
+  let mcp: string[] = [];
+  const skillSources: Record<string, string> = {};
+  const mcpSources: Record<string, string> = {};
   const nearest = <K extends keyof AgentTemplate>(k: K): AgentTemplate[K] | undefined => {
     for (let i = chain.length - 1; i >= 0; i--) if (chain[i][k] !== undefined) return chain[i][k];
     return undefined;
@@ -181,8 +189,10 @@ function resolveChain(chain: AgentTemplate[]): ResolvedAgent {
     for (const x of add) toolSources[x] ??= t.id;
     if (mode === "list") tools = tools.filter((x) => !remove.includes(x));
     else for (const x of remove) disallowed.add(x);
-    for (const s of t.skills ?? []) if (!skills.includes(s)) skills.push(s);
-    for (const s of t.mcpServers ?? []) if (!mcp.includes(s)) mcp.push(s);
+    for (const s of t.skills ?? []) if (!skills.includes(s)) (skills.push(s), (skillSources[s] ??= t.id));
+    for (const s of t.mcpServers ?? []) if (!mcp.includes(s)) (mcp.push(s), (mcpSources[s] ??= t.id));
+    if (t.removeSkills?.length) skills = skills.filter((s) => !t.removeSkills!.includes(s));
+    if (t.removeMcpServers?.length) mcp = mcp.filter((s) => !t.removeMcpServers!.includes(s));
   }
 
   const color = nearest("color");
@@ -216,6 +226,8 @@ function resolveChain(chain: AgentTemplate[]): ResolvedAgent {
     toolSources,
     skills,
     mcpServers: mcp,
+    skillSources,
+    mcpSources,
     model: nearest("model"),
     effort: nearest("effort"),
     permissionMode: nearest("permissionMode"),

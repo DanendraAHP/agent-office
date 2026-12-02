@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { THEME_NAME, THEME_TITLE } from "../copy.ts";
 import { cameraCommand } from "../scene/Office.tsx";
-import { toggleEditing, useCopy, useStore } from "../store.ts";
+import { closeDirectory, toggleEditing, useCopy, useStore } from "../store.ts";
 import { floorTab } from "../strip.ts";
 import { Glyph } from "./Glyph.tsx";
 
@@ -70,7 +70,7 @@ export function TopBar() {
             <button title="Fit the office on screen" aria-label="Fit the office on screen" onClick={() => cameraCommand("fit")}>⤢</button>
           </div>
         )}
-        <button className={`btn${panel === "directory" ? " on" : ""}`} onClick={() => set({ panel: panel === "directory" ? "none" : "directory" })}>
+        <button className={`btn${panel === "directory" ? " on" : ""}`} onClick={() => (panel === "directory" ? closeDirectory() : set({ panel: "directory" }))}>
           Directory
         </button>
         <button className={`btn${editing ? " exit-editor" : ""}`} onClick={toggleEditing}>
