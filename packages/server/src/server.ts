@@ -26,6 +26,7 @@ import {
 import { Broker, type Decision } from "./broker.ts";
 import { runScriptTool } from "@claude-office/shared/runScript";
 import { attachSkillFile, CatalogError, deleteScriptTool, deleteSkill, listSkills, loadScriptTools, permissionLevels, projectDir, saveScriptTool, saveSkill, scriptCwd, type WritableScope } from "./catalog.ts";
+import { listMcpServers, readMcpConfigs, removeMcpServer, runClaudeCli, saveMcpServer, secretValue, setToolLevels, settingsFileFor, testMcpServer, type ClaudeCli, type McpConfig, type ToolLevel } from "./mcpServers.ts";
 import { agentFlagFor, cleanEnv, detectTerminal, isPluginInstalled, isSessionId, launchFloor, pickFile, pickFolder, validateLaunch, type LaunchDeps, type LaunchRequest } from "./launcher.ts";
 import { paths } from "./paths.ts";
 import {
@@ -47,6 +48,13 @@ import {
   type Settings,
 } from "./store.ts";
 import { agentsDirFor, exportRosterPlugin, syncAgents } from "./sync.ts";
+
+/** Replace masked values ("••••3f2a") that the EM didn't retype with the real ones from the saved config. */
+function keepSecrets(config: McpConfig, saved?: McpConfig): McpConfig {
+  const fix = (o: Record<string, string> | undefined, old: Record<string, string> | undefined) =>
+    o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" && v.startsWith("••••") && old?.[k] !== undefined ? old[k] : v])) : o;
+  return { ...config, env: fix(config.env, saved?.env), headers: fix(config.headers, saved?.headers) };
+}
 
 /** Claude Code's built-in tools, as the Directory lists them. */
 const BUILT_IN_TOOLS = ["Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "WebFetch", "WebSearch", "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"];
@@ -81,6 +89,8 @@ export interface OfficeServerOptions {
   launchDeps?: LaunchDeps;
   /** How often to check that launched terminals are still open (ms). */
   livenessMs?: number;
+  /** Runs `claude mcp …` (replaced in tests). */
+  claudeCli?: ClaudeCli;
 }
 
 export function createOfficeServer(opts: OfficeServerOptions) {
@@ -292,7 +302,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
         pickingFolder = false;
       }
     }
-    if (head === "skills" || head === "tools") {
+    if (head === "skills" || head === "tools" || head === "mcp") {
       try {
         return await catalogRoute(head, id, sub, method, url, req, res);
       } catch (e) {
@@ -443,6 +453,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
   // ---------------------------------------------------------------- Directory catalog: skills and script tools
   async function catalogRoute(head: string, id: string | undefined, sub: string | undefined, method: string, url: URL, req: http.IncomingMessage, res: http.ServerResponse) {
     const project = projectDir(url.searchParams.get("project"));
+    if (head === "mcp") return mcpRoute(id, sub, method, url, req, res, project);
     if (head === "skills") {
       if (!id && method === "GET") return json(res, 200, { skills: await listSkills(project, opts.launchDeps?.plugins) });
       const scope = id as WritableScope;
@@ -483,6 +494,55 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     }
     if (id && method === "DELETE") {
       deleteScriptTool(id);
+      return json(res, 200, { ok: true });
+    }
+    throw new HttpError(404, "not found");
+  }
+
+  // ---------------------------------------------------------------- MCP servers
+  async function mcpRoute(id: string | undefined, sub: string | undefined, method: string, url: URL, req: http.IncomingMessage, res: http.ServerResponse, project?: string) {
+    const cli: ClaudeCli = opts.claudeCli ?? runClaudeCli;
+    const plugins = opts.launchDeps?.plugins;
+    const action = url.pathname.split("/").filter(Boolean)[4];
+    if (!id && method === "GET") return json(res, 200, { servers: await listMcpServers(project, plugins), project: project ?? null });
+    if (id === "test" && method === "POST") {
+      const body = await readJson<{ config?: McpConfig; scope?: string; name?: string; keepFrom?: { scope: string; name: string } }>(req);
+      let config = body.config;
+      let root: string | undefined;
+      const stored = async (scope: string, name: string) => (await readMcpConfigs(project, plugins)).find((c) => c.scope === scope && c.name === name);
+      if (!config && body.scope && body.name) {
+        const found = await stored(body.scope, body.name);
+        if (!found) throw new HttpError(404, `server ${body.name} not found`);
+        config = found.config;
+        root = found.root;
+      } else if (config && body.keepFrom) config = keepSecrets(config, (await stored(body.keepFrom.scope, body.keepFrom.name))?.config);
+      if (!config) throw new HttpError(400, "nothing to test");
+      return json(res, 200, await testMcpServer(config, { cwd: project ?? os.homedir(), pluginRoot: root }));
+    }
+    const scope = id as "user" | "project" | "local";
+    const name = sub ?? "";
+    if (!["user", "project", "local"].includes(scope)) throw new HttpError(400, "servers can be changed in user, project or local scope only");
+    if (action === "secret" && method === "GET") return json(res, 200, { value: await secretValue(scope, name, url.searchParams.get("key") ?? "", project) });
+    if (action === "levels" && method === "PUT") {
+      const body = await readJson<{ levels: Record<string, ToolLevel> }>(req);
+      setToolLevels(settingsFileFor(scope, project), name, body.levels ?? {});
+      return json(res, 200, { ok: true });
+    }
+    if (!action && method === "PUT") {
+      if (scope === "local") throw new HttpError(400, "local servers are changed in Claude Code (claude mcp)");
+      const body = await readJson<{ config: McpConfig; secretKeys?: string[]; replace?: boolean; levels?: Record<string, ToolLevel>; previous?: { scope: string; name: string } }>(req);
+      // Masked values that weren't retyped keep their real value.
+      const previous = body.previous ? (await readMcpConfigs(project, plugins)).find((c) => c.scope === body.previous!.scope && c.name === body.previous!.name) : undefined;
+      const config = keepSecrets(body.config, previous?.config);
+      if (previous && (previous.name !== name || previous.scope !== scope) && (previous.scope === "user" || previous.scope === "project")) await removeMcpServer(cli, previous.name, previous.scope, project);
+      const result = await saveMcpServer(cli, { name, scope, config, secretKeys: body.secretKeys, replace: body.replace || (previous?.name === name && previous?.scope === scope) }, project);
+      if (body.levels) setToolLevels(settingsFileFor(scope, project), name, body.levels);
+      log(`saved MCP server ${name} (${scope})`);
+      return json(res, 200, result);
+    }
+    if (!action && method === "DELETE") {
+      await removeMcpServer(cli, name, scope, project);
+      log(`removed MCP server ${name} (${scope})`);
       return json(res, 200, { ok: true });
     }
     throw new HttpError(404, "not found");

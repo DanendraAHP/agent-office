@@ -174,6 +174,8 @@ function AgentEditor(props: {
   const notify = useStore((s) => s.notify);
   const set = useStore((s) => s.set);
   const catalog = useStore((s) => s.catalog);
+  const mcp = useStore((s) => s.mcp);
+  const mcpStatus = useStore((s) => s.mcpStatus);
   const pendingAttach = useStore((s) => s.pendingAttach);
   const layout = useLayout();
   const [t, setT] = useState<AgentTemplate>(props.initial);
@@ -236,9 +238,19 @@ function AgentEditor(props: {
   }, [roster]);
   const toolGroups: PickerGroup[] = useMemo(() => {
     const byServer = new Map<string, string[]>();
+    const mcpLevel = new Map<string, "allowed" | "asks" | "blocked">();
+    for (const s of mcp?.servers ?? []) {
+      if (s.scope === "plugin") continue;
+      for (const t of mcpStatus[`${s.scope}:${s.name}`]?.tools ?? []) {
+        const id = `mcp__${s.name}__${t.name}`;
+        byServer.set(s.name, [...new Set([...(byServer.get(s.name) ?? []), id])]);
+        const lv = s.levels[t.name];
+        mcpLevel.set(id, lv === "hidden" ? "blocked" : lv === "allowed" ? "allowed" : "asks");
+      }
+    }
     for (const tool of knownTools) {
       const m = /^mcp__(.+?)__/.exec(tool);
-      if (m && !scriptToolName(tool)) byServer.set(m[1], [...(byServer.get(m[1]) ?? []), tool]);
+      if (m && !scriptToolName(tool)) byServer.set(m[1], [...new Set([...(byServer.get(m[1]) ?? []), tool])]);
     }
     const others = knownTools.filter((x) => !x.startsWith("mcp__") && !KNOWN_TOOLS.includes(x));
     const levels = new Map((catalog?.builtIn ?? []).map((t) => [t.name, t.level]));
@@ -247,10 +259,10 @@ function AgentEditor(props: {
     return [
       { name: "Built-in", items: KNOWN_TOOLS.map((v) => ({ value: v, label: v, level: levels.get(v) })) },
       ...(scripts.size ? [{ name: "Scripts", items: [...scripts].map(([v, t]) => ({ value: v, label: toolLabel(v), level: t ? RISK_LEVEL[t.risk] : undefined })) }] : []),
-      ...[...byServer].sort().map(([server, list]) => ({ name: `MCP · ${server}`, items: list.sort().map((v) => ({ value: v, label: toolLabel(v) })) })),
+      ...[...byServer].sort().map(([server, list]) => ({ name: `MCP · ${server}`, items: list.sort().map((v) => ({ value: v, label: toolLabel(v), level: mcpLevel.get(v) })) })),
       ...(others.length ? [{ name: "Other", items: others.map((v) => ({ value: v, label: v })) }] : []),
     ];
-  }, [knownTools, catalog]);
+  }, [knownTools, catalog, mcp, mcpStatus]);
   const scriptLevel = (tool: string) => {
     const name = scriptToolName(tool);
     const t = name ? catalog?.scripts.find((x) => x.name === name) : undefined;

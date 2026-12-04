@@ -4,7 +4,7 @@ import { placeholders, scriptToolId, validateScriptTool, type ScriptRisk, type S
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.ts";
 import { BUILT_IN_INFO, RISK_LEVEL, toolUsage } from "../catalogView.ts";
-import { loadCatalog, projectQuery, useStore } from "../store.ts";
+import { loadCatalog, mcpKey, projectQuery, useStore } from "../store.ts";
 import { attachToAgent } from "./attach.ts";
 import { Level } from "./Capabilities.tsx";
 
@@ -26,9 +26,13 @@ const RISKS: Array<{ id: ScriptRisk; name: string; hint: string }> = [
   { id: "deny", name: "Never", hint: "Listed, but agents are refused" },
 ];
 
+const agentsLabel = (n: number) => `${n} agent${n === 1 ? "" : "s"}`;
+
 export function ToolsSection() {
   const catalog = useStore((s) => s.catalog);
   const roster = useStore((s) => s.roster);
+  const mcp = useStore((s) => s.mcp);
+  const mcpStatus = useStore((s) => s.mcpStatus);
   const ret = useStore((s) => s.directoryReturn);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Selection>(ret?.kind === "tools" ? { kind: "new" } : null);
@@ -44,15 +48,22 @@ export function ToolsSection() {
   const count = (tool: string) => (roster ? toolUsage(roster.resolved, tool).agents.length : 0);
   const builtIn = (catalog?.builtIn ?? []).filter((t) => match(t.name));
   const scripts = (catalog?.scripts ?? []).filter((t) => match(t.name) || match(t.description));
+  // Configured servers with the tools their last test found, plus MCP tools agents name for servers not configured here.
   const mcpServers = useMemo(() => {
     const by = new Map<string, string[]>();
+    for (const s of mcp?.servers ?? []) {
+      if (s.scope === "plugin") continue;
+      const tested = mcpStatus[mcpKey(s)]?.tools ?? [];
+      by.set(s.name, [...new Set([...(by.get(s.name) ?? []), ...tested.map((t) => `mcp__${s.name}__${t.name}`)])]);
+    }
     for (const t of roster?.templates ?? [])
       for (const tool of [...(t.tools?.add ?? []), ...(t.tools?.remove ?? [])]) {
         const m = /^mcp__(.+?)__(.+)$/.exec(tool);
         if (m && !tool.startsWith("mcp__plugin_claude-office_office__")) by.set(m[1], [...new Set([...(by.get(m[1]) ?? []), tool])]);
       }
     return [...by].sort();
-  }, [roster]);
+  }, [roster, mcp, mcpStatus]);
+  const serverInfo = (name: string) => mcp?.servers.find((s) => s.name === name && s.scope !== "plugin");
   const visibleBuiltIn = allBuiltIn || q ? builtIn : builtIn.slice(0, 6);
   const isSel = (s: Selection) => JSON.stringify(s) === JSON.stringify(selected);
   const current = selected?.kind === "script" ? catalog?.scripts.find((t) => t.name === selected.name) : undefined;
@@ -72,7 +83,7 @@ export function ToolsSection() {
             <button key={t.name} className={`tool-row${isSel({ kind: "builtin", name: t.name }) ? " active" : ""}`} onClick={() => setSelected({ kind: "builtin", name: t.name })}>
               <span className="tool-name">{t.name}</span>
               <Level level={t.level} />
-              <span className="tool-count">{count(t.name)} agents</span>
+              <span className="tool-count">{agentsLabel(count(t.name))}</span>
             </button>
           ))}
           {!allBuiltIn && !q && builtIn.length > 6 && (
@@ -103,19 +114,29 @@ export function ToolsSection() {
                 <button className="tool-row server" aria-expanded={open} onClick={() => setOpenServers(open ? openServers.filter((x) => x !== server) : [...openServers, server])}>
                   <span className="caret">{open ? "▾" : "▸"}</span>
                   <span className="tool-name mono">{server}</span>
-                  <span className="tool-count">{tools.length} tools</span>
+                  {(() => {
+                    const info = serverInfo(server);
+                    const st = info ? mcpStatus[mcpKey(info)]?.status : undefined;
+                    if (st === "needs-auth") return <span className="tool-count warn">needs sign-in</span>;
+                    if (st === "error") return <span className="tool-count err">error</span>;
+                    return <span className="tool-count">{tools.length} tools</span>;
+                  })()}
                 </button>
                 {open &&
                   tools.filter(match).map((tool) => (
                     <button key={tool} className={`tool-row sub${isSel({ kind: "mcp", tool }) ? " active" : ""}`} onClick={() => setSelected({ kind: "mcp", tool })}>
                       <span className="tool-name mono">{tool.replace(/^mcp__.+?__/, "")}</span>
-                      <span className="tool-count">{count(tool)} agents</span>
+                      {(() => {
+                        const lv = serverInfo(server)?.levels[tool.replace(/^mcp__.+?__/, "")];
+                        return <Level level={lv === "hidden" ? "blocked" : lv === "allowed" ? "allowed" : "asks"} />;
+                      })()}
+                      <span className="tool-count">{agentsLabel(count(tool))}</span>
                     </button>
                   ))}
               </div>
             );
           })}
-          {!mcpServers.length && <p className="muted small pad">MCP tools your agents use show up here. Their servers get their own page next.</p>}
+          {!mcpServers.length && <p className="muted small pad">Add MCP servers in MCP servers; their tools show up here.</p>}
         </div>
       </div>
       <div className="editor">
@@ -206,7 +227,7 @@ function McpTool({ tool }: { tool: string }) {
         </div>
       </div>
       <div className="ae-body">
-        <p className="muted">The server's status, its other tools and their permission levels come with the MCP servers page.</p>
+        <p className="muted">Change whether agents may use it, and its permission, on the server's page in MCP servers.</p>
         <UsedBy tool={tool} />
       </div>
     </div>

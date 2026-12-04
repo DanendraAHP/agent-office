@@ -7742,6 +7742,8 @@ var paths = {
   layouts: path.join(dataDir, "layouts"),
   /** Script tools: one JSON file each (also read by the MCP server). */
   tools: path.join(dataDir, "tools"),
+  /** Claude Code permission entries the office added (so it only ever removes its own). */
+  permissions: path.join(dataDir, "permissions.json"),
   log: path.join(dataDir, "server.log"),
   pid: path.join(dataDir, "server.pid"),
   builtInRoster: process.env.CLAUDE_OFFICE_BUILTIN_ROSTER ?? path.join(pluginRoot, "roster"),

@@ -5,7 +5,7 @@ import { useStore } from "../store.ts";
 const without = (arr: string[] | undefined, x: string) => (arr ?? []).filter((y) => y !== x);
 
 /** Adds the skill or tool to the agent's template and saves it. Returns false if the EM backed out. */
-export async function attachToAgent(agentId: string, kind: "skills" | "tools", value: string): Promise<boolean> {
+export async function attachToAgent(agentId: string, kind: "skills" | "tools" | "mcp", value: string): Promise<boolean> {
   const { roster, rosterSelected, rosterDirty, notify } = useStore.getState();
   const t = roster?.templates.find((x) => x.id === agentId);
   if (!t || !roster) return false;
@@ -16,6 +16,10 @@ export async function attachToAgent(agentId: string, kind: "skills" | "tools", v
     copy.skills = [...without(copy.skills, value), value];
     const rs = without(copy.removeSkills, value);
     copy.removeSkills = rs.length ? rs : undefined;
+  } else if (kind === "mcp") {
+    copy.mcpServers = [...without(copy.mcpServers, value), value];
+    const rm = without(copy.removeMcpServers, value);
+    copy.removeMcpServers = rm.length ? rm : undefined;
   } else {
     const resolved = roster.resolved[agentId];
     const add = copy.tools?.add ?? [];

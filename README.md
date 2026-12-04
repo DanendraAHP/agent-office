@@ -66,13 +66,20 @@ prompt: |
   Every migration ships with a rollback.
 ```
 
-### Skills and script tools
+### Skills, script tools and MCP servers
 
 The Directory also lists your **Skills**: the ones in `~/.claude/skills` (Mine), in the current floor's project (`.claude/skills`, to commit for the team), and those of installed plugins (read-only). Edit a skill's "when to use", instructions and allowed tools, attach files to it, and attach it to agents.
 
 **Tools** shows each built-in tool with the permission level your Claude Code settings give it, and your **script tools**: commands such as `node scripts/lint-sql.js {files}` that agents may run. Each `{name}` becomes an argument the agent fills in. Pick a risk level: **Allowed** runs without asking, **Ask me** lands in the inbox with the exact command, and **Never** is refused. **Run** tries the command in the floor's project first.
 
 Script tools are tools of the office MCP server, so every session with the plugin sees them. They run without a shell, and an argument containing a shell character (`&`, `|`, `<`, `>`, `^`, `"`, a backtick, `;`, `$` or `%`) is refused. In an agent's Tools picker, **+ Add new tool in Directory…** creates a tool and attaches it in one go.
+
+**MCP servers** lists the servers Claude Code loads for the current floor's project: yours, the project's `.mcp.json`, local ones and plugins'. Each one shows its status (connected, needs sign-in, or error) and its tools, and you can allow or hide each tool. **Add server** works in three steps:
+1. Pick one from the catalogue, or enter it by hand.
+2. Connect: the office starts the server (or calls its URL) and lists its tools.
+3. Choose which tools agents get, and attach the server to agents.
+
+Saving goes through `claude mcp add-json`, so Claude Code writes its own config. For "This project", secret values never land in `.mcp.json`: it holds `${NAME}` references, and you set those variables in your environment. Tool levels become allow and deny entries in Claude Code's settings. The office keeps a list of the entries it added, in `~/.claude-office/permissions.json`, and only ever changes those.
 
 ### Office editor
 

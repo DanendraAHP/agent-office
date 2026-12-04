@@ -112,17 +112,17 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path7) {
-      const ctrl = callVisitor(key, node, visitor, path7);
+    function visit_(key, node, visitor, path8) {
+      const ctrl = callVisitor(key, node, visitor, path8);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path7, ctrl);
-        return visit_(key, ctrl, visitor, path7);
+        replaceNode(key, path8, ctrl);
+        return visit_(key, ctrl, visitor, path8);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path7 = Object.freeze(path7.concat(node));
+          path8 = Object.freeze(path8.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path7);
+            const ci = visit_(i, node.items[i], visitor, path8);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -133,13 +133,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path7 = Object.freeze(path7.concat(node));
-          const ck = visit_("key", node.key, visitor, path7);
+          path8 = Object.freeze(path8.concat(node));
+          const ck = visit_("key", node.key, visitor, path8);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path7);
+          const cv = visit_("value", node.value, visitor, path8);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -160,17 +160,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP2;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path7) {
-      const ctrl = await callVisitor(key, node, visitor, path7);
+    async function visitAsync_(key, node, visitor, path8) {
+      const ctrl = await callVisitor(key, node, visitor, path8);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path7, ctrl);
-        return visitAsync_(key, ctrl, visitor, path7);
+        replaceNode(key, path8, ctrl);
+        return visitAsync_(key, ctrl, visitor, path8);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path7 = Object.freeze(path7.concat(node));
+          path8 = Object.freeze(path8.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path7);
+            const ci = await visitAsync_(i, node.items[i], visitor, path8);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -181,13 +181,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path7 = Object.freeze(path7.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path7);
+          path8 = Object.freeze(path8.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path8);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path7);
+          const cv = await visitAsync_("value", node.value, visitor, path8);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -214,23 +214,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path7) {
+    function callVisitor(key, node, visitor, path8) {
       if (typeof visitor === "function")
-        return visitor(key, node, path7);
+        return visitor(key, node, path8);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path7);
+        return visitor.Map?.(key, node, path8);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path7);
+        return visitor.Seq?.(key, node, path8);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path7);
+        return visitor.Pair?.(key, node, path8);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path7);
+        return visitor.Scalar?.(key, node, path8);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path7);
+        return visitor.Alias?.(key, node, path8);
       return void 0;
     }
-    function replaceNode(key, path7, node) {
-      const parent = path7[path7.length - 1];
+    function replaceNode(key, path8, node) {
+      const parent = path8[path8.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -842,10 +842,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path7, value) {
+    function collectionFromPath(schema, path8, value) {
       let v = value;
-      for (let i = path7.length - 1; i >= 0; --i) {
-        const k = path7[i];
+      for (let i = path8.length - 1; i >= 0; --i) {
+        const k = path8[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -864,7 +864,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path7) => path7 == null || typeof path7 === "object" && !!path7[Symbol.iterator]().next().done;
+    var isEmptyPath = (path8) => path8 == null || typeof path8 === "object" && !!path8[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -894,11 +894,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path7, value) {
-        if (isEmptyPath(path7))
+      addIn(path8, value) {
+        if (isEmptyPath(path8))
           this.add(value);
         else {
-          const [key, ...rest] = path7;
+          const [key, ...rest] = path8;
           const node = this.get(key, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
@@ -912,8 +912,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path7) {
-        const [key, ...rest] = path7;
+      deleteIn(path8) {
+        const [key, ...rest] = path8;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
@@ -927,8 +927,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path7, keepScalar) {
-        const [key, ...rest] = path7;
+      getIn(path8, keepScalar) {
+        const [key, ...rest] = path8;
         const node = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
@@ -946,8 +946,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path7) {
-        const [key, ...rest] = path7;
+      hasIn(path8) {
+        const [key, ...rest] = path8;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
@@ -957,8 +957,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path7, value) {
-        const [key, ...rest] = path7;
+      setIn(path8, value) {
+        const [key, ...rest] = path8;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -3473,9 +3473,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path7, value) {
+      addIn(path8, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path7, value);
+          this.contents.addIn(path8, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3550,14 +3550,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path7) {
-        if (Collection.isEmptyPath(path7)) {
+      deleteIn(path8) {
+        if (Collection.isEmptyPath(path8)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path7) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path8) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3572,10 +3572,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path7, keepScalar) {
-        if (Collection.isEmptyPath(path7))
+      getIn(path8, keepScalar) {
+        if (Collection.isEmptyPath(path8))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path7, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path8, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3586,10 +3586,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path7) {
-        if (Collection.isEmptyPath(path7))
+      hasIn(path8) {
+        if (Collection.isEmptyPath(path8))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path7) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path8) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3606,13 +3606,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path7, value) {
-        if (Collection.isEmptyPath(path7)) {
+      setIn(path8, value) {
+        if (Collection.isEmptyPath(path8)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path7), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path8), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path7, value);
+          this.contents.setIn(path8, value);
         }
       }
       /**
@@ -5573,9 +5573,9 @@ var require_cst_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path7) => {
+    visit.itemAtPath = (cst, path8) => {
       let item = cst;
-      for (const [field, index] of path7) {
+      for (const [field, index] of path8) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5584,23 +5584,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path7) => {
-      const parent = visit.itemAtPath(cst, path7.slice(0, -1));
-      const field = path7[path7.length - 1][0];
+    visit.parentCollection = (cst, path8) => {
+      const parent = visit.itemAtPath(cst, path8.slice(0, -1));
+      const field = path8[path8.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path7, item, visitor) {
-      let ctrl = visitor(item, path7);
+    function _visit(path8, item, visitor) {
+      let ctrl = visitor(item, path8);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path7.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path8.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5611,10 +5611,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path7);
+            ctrl = ctrl(item, path8);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path7) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path8) : ctrl;
     }
     exports.visit = visit;
   }
@@ -6916,14 +6916,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs7 = this.flowScalar(this.type);
+              const fs8 = this.flowScalar(this.type);
               if (atNextItem || it.value) {
-                map.items.push({ start, key: fs7, sep: [] });
+                map.items.push({ start, key: fs8, sep: [] });
                 this.onKeyLine = true;
               } else if (it.sep) {
-                this.stack.push(fs7);
+                this.stack.push(fs8);
               } else {
-                Object.assign(it, { key: fs7, sep: [] });
+                Object.assign(it, { key: fs8, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -7051,13 +7051,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs7 = this.flowScalar(this.type);
+              const fs8 = this.flowScalar(this.type);
               if (!it || it.value)
-                fc.items.push({ start: [], key: fs7, sep: [] });
+                fc.items.push({ start: [], key: fs8, sep: [] });
               else if (it.sep)
-                this.stack.push(fs7);
+                this.stack.push(fs8);
               else
-                Object.assign(it, { key: fs7, sep: [] });
+                Object.assign(it, { key: fs8, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -7413,14 +7413,14 @@ var require_buffer_util = __commonJS({
       }
       return target;
     }
-    function _mask(source, mask, output, offset, length) {
+    function _mask(source, mask2, output, offset, length) {
       for (let i = 0; i < length; i++) {
-        output[offset + i] = source[i] ^ mask[i & 3];
+        output[offset + i] = source[i] ^ mask2[i & 3];
       }
     }
-    function _unmask(buffer, mask) {
+    function _unmask(buffer, mask2) {
       for (let i = 0; i < buffer.length; i++) {
-        buffer[i] ^= mask[i & 3];
+        buffer[i] ^= mask2[i & 3];
       }
     }
     function toArrayBuffer(buf) {
@@ -7451,24 +7451,24 @@ var require_buffer_util = __commonJS({
       unmask: _unmask
     };
     if (websocketMask) {
-      module.exports.mask = function(source, mask, output, offset, length) {
-        if (length < 24) _mask(source, mask, output, offset, length);
-        else websocketMask(source, mask, output, offset, length);
+      module.exports.mask = function(source, mask2, output, offset, length) {
+        if (length < 24) _mask(source, mask2, output, offset, length);
+        else websocketMask(source, mask2, output, offset, length);
       };
-      module.exports.unmask = function(buffer, mask) {
-        if (buffer.length < 24) _unmask(buffer, mask);
-        else websocketUnmask(buffer, mask);
+      module.exports.unmask = function(buffer, mask2) {
+        if (buffer.length < 24) _unmask(buffer, mask2);
+        else websocketUnmask(buffer, mask2);
       };
     } else if (!process.env.WS_NO_BUFFER_UTIL) {
       try {
         const bufferUtil = __require("bufferutil");
-        module.exports.mask = function(source, mask, output, offset, length) {
-          if (length < 48) _mask(source, mask, output, offset, length);
-          else bufferUtil.mask(source, mask, output, offset, length);
+        module.exports.mask = function(source, mask2, output, offset, length) {
+          if (length < 48) _mask(source, mask2, output, offset, length);
+          else bufferUtil.mask(source, mask2, output, offset, length);
         };
-        module.exports.unmask = function(buffer, mask) {
-          if (buffer.length < 32) _unmask(buffer, mask);
-          else bufferUtil.unmask(buffer, mask);
+        module.exports.unmask = function(buffer, mask2) {
+          if (buffer.length < 32) _unmask(buffer, mask2);
+          else bufferUtil.unmask(buffer, mask2);
         };
       } catch (e) {
       }
@@ -8810,14 +8810,14 @@ var require_sender = __commonJS({
        * @public
        */
       static frame(data, options) {
-        let mask;
+        let mask2;
         let merge = false;
         let offset = 2;
         let skipMasking = false;
         if (options.mask) {
-          mask = options.maskBuffer || maskBuffer;
+          mask2 = options.maskBuffer || maskBuffer;
           if (options.generateMask) {
-            options.generateMask(mask);
+            options.generateMask(mask2);
           } else {
             if (randomPoolPointer === RANDOM_POOL_SIZE) {
               if (randomPool === void 0) {
@@ -8826,12 +8826,12 @@ var require_sender = __commonJS({
               randomFillSync(randomPool, 0, RANDOM_POOL_SIZE);
               randomPoolPointer = 0;
             }
-            mask[0] = randomPool[randomPoolPointer++];
-            mask[1] = randomPool[randomPoolPointer++];
-            mask[2] = randomPool[randomPoolPointer++];
-            mask[3] = randomPool[randomPoolPointer++];
+            mask2[0] = randomPool[randomPoolPointer++];
+            mask2[1] = randomPool[randomPoolPointer++];
+            mask2[2] = randomPool[randomPoolPointer++];
+            mask2[3] = randomPool[randomPoolPointer++];
           }
-          skipMasking = (mask[0] | mask[1] | mask[2] | mask[3]) === 0;
+          skipMasking = (mask2[0] | mask2[1] | mask2[2] | mask2[3]) === 0;
           offset = 6;
         }
         let dataLength;
@@ -8868,17 +8868,17 @@ var require_sender = __commonJS({
           return dataLength ? [target, data] : [target];
         }
         target[1] |= 128;
-        target[offset - 4] = mask[0];
-        target[offset - 3] = mask[1];
-        target[offset - 2] = mask[2];
-        target[offset - 1] = mask[3];
+        target[offset - 4] = mask2[0];
+        target[offset - 3] = mask2[1];
+        target[offset - 2] = mask2[2];
+        target[offset - 1] = mask2[3];
         if (!dataLength) return [target];
         if (skipMasking) return [target, data];
         if (merge) {
-          applyMask(data, mask, target, offset, dataLength);
+          applyMask(data, mask2, target, offset, dataLength);
           return [target];
         }
-        applyMask(data, mask, data, 0, dataLength);
+        applyMask(data, mask2, data, 0, dataLength);
         return [target, data];
       }
       /**
@@ -8890,7 +8890,7 @@ var require_sender = __commonJS({
        * @param {Function} [cb] Callback
        * @public
        */
-      close(code, data, mask, cb) {
+      close(code, data, mask2, cb) {
         let buf;
         if (code === void 0) {
           buf = EMPTY_BUFFER;
@@ -8918,7 +8918,7 @@ var require_sender = __commonJS({
           [kByteLength]: buf.length,
           fin: true,
           generateMask: this._generateMask,
-          mask,
+          mask: mask2,
           maskBuffer: this._maskBuffer,
           opcode: 8,
           readOnly: false,
@@ -8938,7 +8938,7 @@ var require_sender = __commonJS({
        * @param {Function} [cb] Callback
        * @public
        */
-      ping(data, mask, cb) {
+      ping(data, mask2, cb) {
         let byteLength;
         let readOnly;
         if (typeof data === "string") {
@@ -8959,7 +8959,7 @@ var require_sender = __commonJS({
           [kByteLength]: byteLength,
           fin: true,
           generateMask: this._generateMask,
-          mask,
+          mask: mask2,
           maskBuffer: this._maskBuffer,
           opcode: 9,
           readOnly,
@@ -8985,7 +8985,7 @@ var require_sender = __commonJS({
        * @param {Function} [cb] Callback
        * @public
        */
-      pong(data, mask, cb) {
+      pong(data, mask2, cb) {
         let byteLength;
         let readOnly;
         if (typeof data === "string") {
@@ -9006,7 +9006,7 @@ var require_sender = __commonJS({
           [kByteLength]: byteLength,
           fin: true,
           generateMask: this._generateMask,
-          mask,
+          mask: mask2,
           maskBuffer: this._maskBuffer,
           opcode: 10,
           readOnly,
@@ -9935,24 +9935,24 @@ var require_websocket = __commonJS({
        * @param {Function} [cb] Callback which is executed when the ping is sent
        * @public
        */
-      ping(data, mask, cb) {
+      ping(data, mask2, cb) {
         if (this.readyState === _WebSocket.CONNECTING) {
           throw new Error("WebSocket is not open: readyState 0 (CONNECTING)");
         }
         if (typeof data === "function") {
           cb = data;
-          data = mask = void 0;
-        } else if (typeof mask === "function") {
-          cb = mask;
-          mask = void 0;
+          data = mask2 = void 0;
+        } else if (typeof mask2 === "function") {
+          cb = mask2;
+          mask2 = void 0;
         }
         if (typeof data === "number") data = data.toString();
         if (this.readyState !== _WebSocket.OPEN) {
           sendAfterClose(this, data, cb);
           return;
         }
-        if (mask === void 0) mask = !this._isServer;
-        this._sender.ping(data || EMPTY_BUFFER, mask, cb);
+        if (mask2 === void 0) mask2 = !this._isServer;
+        this._sender.ping(data || EMPTY_BUFFER, mask2, cb);
       }
       /**
        * Send a pong.
@@ -9962,24 +9962,24 @@ var require_websocket = __commonJS({
        * @param {Function} [cb] Callback which is executed when the pong is sent
        * @public
        */
-      pong(data, mask, cb) {
+      pong(data, mask2, cb) {
         if (this.readyState === _WebSocket.CONNECTING) {
           throw new Error("WebSocket is not open: readyState 0 (CONNECTING)");
         }
         if (typeof data === "function") {
           cb = data;
-          data = mask = void 0;
-        } else if (typeof mask === "function") {
-          cb = mask;
-          mask = void 0;
+          data = mask2 = void 0;
+        } else if (typeof mask2 === "function") {
+          cb = mask2;
+          mask2 = void 0;
         }
         if (typeof data === "number") data = data.toString();
         if (this.readyState !== _WebSocket.OPEN) {
           sendAfterClose(this, data, cb);
           return;
         }
-        if (mask === void 0) mask = !this._isServer;
-        this._sender.pong(data || EMPTY_BUFFER, mask, cb);
+        if (mask2 === void 0) mask2 = !this._isServer;
+        this._sender.pong(data || EMPTY_BUFFER, mask2, cb);
       }
       /**
        * Resume the socket.
@@ -11111,7 +11111,7 @@ var require_websocket_server = __commonJS({
 });
 
 // packages/server/src/index.ts
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 
 // packages/shared/src/types.ts
 var THEMES = ["modern", "vikings", "fantasy", "renaissance", "futuristic"];
@@ -12056,6 +12056,8 @@ var paths = {
   layouts: path.join(dataDir, "layouts"),
   /** Script tools: one JSON file each (also read by the MCP server). */
   tools: path.join(dataDir, "tools"),
+  /** Claude Code permission entries the office added (so it only ever removes its own). */
+  permissions: path.join(dataDir, "permissions.json"),
   log: path.join(dataDir, "server.log"),
   pid: path.join(dataDir, "server.pid"),
   builtInRoster: process.env.CLAUDE_OFFICE_BUILTIN_ROSTER ?? path.join(pluginRoot, "roster"),
@@ -12065,10 +12067,10 @@ var paths = {
 
 // packages/server/src/server.ts
 import { timingSafeEqual } from "node:crypto";
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import http from "node:http";
-import os2 from "node:os";
-import path6 from "node:path";
+import os3 from "node:os";
+import path7 from "node:path";
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -12810,38 +12812,355 @@ function permissionLevels(project) {
   };
 }
 
-// packages/server/src/sync.ts
+// packages/server/src/mcpServers.ts
+import { spawn as spawn3 } from "node:child_process";
 import fs4 from "node:fs";
+import os2 from "node:os";
 import path5 from "node:path";
+var MCP_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+var SECRET_KEY = /token|secret|password|passwd|api[_-]?key|private|credential|auth|pat$|^pat|cookie|session/i;
+var isSecretKey = (key) => SECRET_KEY.test(key);
+var mask = (v) => /^\$\{[^}]+\}$/.test(v) ? v : `\u2022\u2022\u2022\u2022${v.slice(-4)}`;
+var claudeJsonPath = () => process.env.CLAUDE_CONFIG_DIR ? path5.join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : path5.join(os2.homedir(), ".claude.json");
+function readJson2(file) {
+  try {
+    return JSON.parse(fs4.readFileSync(file, "utf8"));
+  } catch {
+    return void 0;
+  }
+}
+var transportOf = (c) => c.type === "http" || c.type === "sse" ? c.type : c.url ? "http" : "stdio";
+async function readMcpConfigs(project, plugins = listPlugins) {
+  const out = [];
+  const add = (servers, scope, plugin, root) => {
+    if (!servers || typeof servers !== "object") return;
+    for (const [name, config] of Object.entries(servers)) if (config && typeof config === "object") out.push({ name, scope, plugin, root, config });
+  };
+  const global = readJson2(claudeJsonPath());
+  add(global?.mcpServers, "user");
+  if (project) {
+    add(readJson2(path5.join(project, ".mcp.json"))?.mcpServers, "project");
+    const projects = global?.projects ?? {};
+    const key = Object.keys(projects).find((k) => path5.resolve(k).toLowerCase() === path5.resolve(project).toLowerCase());
+    if (key) add(projects[key]?.mcpServers, "local");
+  }
+  const pluginRoots = /* @__PURE__ */ new Map([[pluginRoot, "claude-office"]]);
+  for (const p of await plugins()) if (p.installPath && p.enabled !== false) pluginRoots.set(p.installPath, p.id.split("@")[0]);
+  const seen = /* @__PURE__ */ new Set();
+  for (const [root, id] of pluginRoots) {
+    if (seen.has(path5.resolve(root).toLowerCase())) continue;
+    seen.add(path5.resolve(root).toLowerCase());
+    const file = readJson2(path5.join(root, ".mcp.json"));
+    add(file?.mcpServers ?? file, "plugin", id, root);
+  }
+  return out;
+}
+async function listMcpServers(project, plugins) {
+  const configs = await readMcpConfigs(project, plugins);
+  return configs.map(({ name, scope, plugin, config }) => {
+    const pairs = (o) => Object.entries(o ?? {}).map(([key, value]) => ({ key, value: isSecretKey(key) ? mask(String(value)) : String(value), secret: isSecretKey(key) }));
+    const transport = transportOf(config);
+    return {
+      name,
+      scope,
+      plugin,
+      transport,
+      target: transport === "stdio" ? [config.command, ...config.args ?? []].filter(Boolean).join(" ") : config.url ?? "",
+      env: pairs(config.env),
+      headers: pairs(config.headers),
+      levels: scope === "plugin" ? {} : toolLevels(settingsFileFor(scope === "user" ? "user" : scope, project), name)
+    };
+  });
+}
+async function secretValue(scope, name, key, project) {
+  const found = (await readMcpConfigs(project, async () => [])).find((c) => c.scope === scope && c.name === name);
+  const v = found?.config.env?.[key] ?? found?.config.headers?.[key];
+  if (v === void 0) throw new CatalogError(404, `no ${key} on ${name}`);
+  return v;
+}
+function expand(v, extra = {}) {
+  return v.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}/g, (_, k, d) => extra[k] ?? process.env[k] ?? d ?? "");
+}
+async function testMcpServer(config, opts) {
+  const started = Date.now();
+  const extra = opts.pluginRoot ? { CLAUDE_PLUGIN_ROOT: opts.pluginRoot } : {};
+  const timeoutMs = opts.timeoutMs ?? 3e4;
+  const done = (r) => ({ ...r, ms: Date.now() - started });
+  try {
+    const transport = transportOf(config);
+    if (transport === "stdio") return done(await testStdio(config, extra, opts.cwd, timeoutMs));
+    if (transport === "http") return done(await testHttp(config, extra, timeoutMs));
+    return done(await testSse(config, extra, timeoutMs));
+  } catch (e) {
+    return done({ status: "error", error: e.message });
+  }
+}
+var INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-workspace", version: OFFICE_VERSION } };
+var toolsOf = (list2) => list2.map((t) => ({ name: String(t.name), description: t.description ? String(t.description).split("\n")[0].slice(0, 160) : void 0, readOnly: t.annotations?.readOnlyHint === true }));
+var cmdQuote2 = (a) => /[\s,;=]/.test(a) || a === "" ? `"${a}"` : a;
+function testStdio(config, extra, cwd, timeoutMs) {
+  const command = expand(config.command ?? "", extra);
+  const args = (config.args ?? []).map((a) => expand(String(a), extra));
+  if (!command) return Promise.resolve({ status: "error", error: "no command to run" });
+  const env = { ...cleanEnv(process.env), ...Object.fromEntries(Object.entries(config.env ?? {}).map(([k, v]) => [k, expand(String(v), extra)])) };
+  const attempt = (cmd, argv, fallback) => new Promise((resolve) => {
+    let child;
+    try {
+      child = spawn3(cmd, argv, { cwd, env, shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
+    } catch (e) {
+      return resolve(retry(e));
+    }
+    let stderr = "";
+    let buf = "";
+    let next = 1;
+    const waiting = /* @__PURE__ */ new Map();
+    const finish = (r) => {
+      clearTimeout(timer);
+      child.kill();
+      resolve(r);
+    };
+    const timer = setTimeout(() => finish({ status: "error", error: `no answer in ${Math.round(timeoutMs / 1e3)} s${stderr ? `: ${stderr.trim().slice(-300)}` : ""}` }), timeoutMs);
+    const send = (method, params, notify = false) => {
+      const id = notify ? void 0 : next++;
+      child.stdin?.write(JSON.stringify({ jsonrpc: "2.0", ...id ? { id } : {}, method, params }) + "\n");
+      return id ? new Promise((r) => waiting.set(id, r)) : Promise.resolve(null);
+    };
+    child.stdout?.on("data", (d) => {
+      buf += d.toString("utf8");
+      for (let i = buf.indexOf("\n"); i >= 0; i = buf.indexOf("\n")) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("{")) continue;
+        try {
+          const msg = JSON.parse(line);
+          if (msg.id != null && waiting.has(msg.id)) waiting.get(msg.id)(msg);
+        } catch {
+        }
+      }
+    });
+    child.stderr?.on("data", (d) => stderr = (stderr + d.toString("utf8")).slice(-4e3));
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolve(retry(e));
+    });
+    child.on("exit", (code) => finish({ status: "error", error: `the server stopped (exit ${code})${stderr ? `: ${stderr.trim().slice(-300)}` : ""}` }));
+    (async () => {
+      const init = await send("initialize", INIT);
+      if (init.error) return finish({ status: "error", error: init.error.message ?? "initialize failed" });
+      await send("notifications/initialized", {}, true);
+      const tools = [];
+      let cursor;
+      for (let page = 0; page < 20; page++) {
+        const res = await send("tools/list", cursor ? { cursor } : {});
+        if (res.error) return finish({ status: "error", error: res.error.message ?? "tools/list failed" });
+        tools.push(...res.result?.tools ?? []);
+        cursor = res.result?.nextCursor;
+        if (!cursor) break;
+      }
+      finish({ status: "connected", tools: toolsOf(tools) });
+    })().catch((e) => finish({ status: "error", error: e.message }));
+    function retry(e) {
+      if (fallback && process.platform === "win32" && (e.code === "ENOENT" || e.code === "EINVAL")) return attempt("cmd.exe", ["/d", "/s", "/c", `"${[command, ...args].map(cmdQuote2).join(" ")}"`], false);
+      return { status: "error", error: `couldn't start ${command}: ${e.code ?? e.message}` };
+    }
+  });
+  return attempt(command, args, true);
+}
+async function rpcHttp(url, headers, body, timeoutMs) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  const type = res.headers.get("content-type") ?? "";
+  if (!res.ok || !body.id) return { res, msg: null };
+  if (type.includes("text/event-stream")) {
+    const text = await res.text();
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.startsWith("data:")) continue;
+      try {
+        const msg = JSON.parse(line.slice(5).trim());
+        if (msg.id === body.id) return { res, msg };
+      } catch {
+      }
+    }
+    return { res, msg: null };
+  }
+  return { res, msg: await res.json().catch(() => null) };
+}
+async function testHttp(config, extra, timeoutMs) {
+  const url = expand(config.url ?? "", extra);
+  if (!/^https?:\/\//.test(url)) return { status: "error", error: "the URL must start with http:// or https://" };
+  const headers = Object.fromEntries(Object.entries(config.headers ?? {}).map(([k, v]) => [k, expand(String(v), extra)]));
+  const init = await rpcHttp(url, headers, { jsonrpc: "2.0", id: 1, method: "initialize", params: INIT }, timeoutMs);
+  if (init.res.status === 401 || init.res.status === 403) return { status: "needs-auth", error: "the server wants you to sign in" };
+  if (!init.res.ok) return { status: "error", error: `HTTP ${init.res.status} ${init.res.statusText}` };
+  if (!init.msg || init.msg.error) return { status: "error", error: init.msg?.error?.message ?? "no initialize answer" };
+  const session = init.res.headers.get("mcp-session-id");
+  const h = { ...headers, ...session ? { "mcp-session-id": session } : {} };
+  await rpcHttp(url, h, { jsonrpc: "2.0", method: "notifications/initialized" }, timeoutMs).catch(() => {
+  });
+  const tools = [];
+  let cursor;
+  for (let page = 0; page < 20; page++) {
+    const r = await rpcHttp(url, h, { jsonrpc: "2.0", id: 2 + page, method: "tools/list", params: cursor ? { cursor } : {} }, timeoutMs);
+    if (!r.msg || r.msg.error) return { status: "error", error: r.msg?.error?.message ?? `tools/list: HTTP ${r.res.status}` };
+    tools.push(...r.msg.result?.tools ?? []);
+    cursor = r.msg.result?.nextCursor;
+    if (!cursor) break;
+  }
+  return { status: "connected", tools: toolsOf(tools) };
+}
+async function testSse(config, extra, timeoutMs) {
+  const url = expand(config.url ?? "", extra);
+  const headers = Object.fromEntries(Object.entries(config.headers ?? {}).map(([k, v]) => [k, expand(String(v), extra)]));
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), Math.min(timeoutMs, 1e4));
+  try {
+    const res = await fetch(url, { headers: { accept: "text/event-stream", ...headers }, signal: ctrl.signal });
+    if (res.status === 401 || res.status === 403) return { status: "needs-auth", error: "the server wants you to sign in" };
+    if (!res.ok) return { status: "error", error: `HTTP ${res.status} ${res.statusText}` };
+    return { status: "unsupported", error: "the server answers; check its tools with /mcp in Claude Code (older SSE servers can't be listed here)" };
+  } finally {
+    clearTimeout(timer);
+    ctrl.abort();
+  }
+}
+var runClaudeCli = (args, opts) => {
+  const run = (cmd, argv, fallback) => new Promise((resolve) => {
+    const child = spawn3(cmd, argv, { cwd: opts.cwd, env: cleanEnv(process.env), shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => child.kill(), 6e4);
+    child.stdout?.on("data", (d) => stdout += d);
+    child.stderr?.on("data", (d) => stderr += d);
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      if (fallback && process.platform === "win32" && e.code === "ENOENT") return resolve(run("cmd.exe", ["/d", "/s", "/c", `"claude ${argv.join(" ")}"`], false));
+      resolve({ code: null, stdout, stderr: `couldn't run claude: ${e.code ?? e.message}` });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+    if (opts.input !== void 0) child.stdin?.end(opts.input);
+    else child.stdin?.end();
+  });
+  return run("claude", args, true);
+};
+async function saveMcpServer(cli, input, project) {
+  if (!MCP_NAME_RE.test(input.name)) throw new CatalogError(400, "Name: letters, digits, dashes and underscores");
+  if (input.scope === "project" && !project) throw new CatalogError(400, "open a floor first: project servers are saved in its .mcp.json");
+  const c = input.config;
+  const transport = transportOf(c);
+  const references = [];
+  const withRefs = (o) => {
+    if (!o) return void 0;
+    const out = {};
+    for (const [k, v] of Object.entries(o)) {
+      const secret = (input.secretKeys ?? []).includes(k) || isSecretKey(k);
+      if (input.scope === "project" && secret && !/^\$\{[^}]+\}$/.test(v)) {
+        const ref = k.replace(/[^A-Za-z0-9_]/g, "_").toUpperCase();
+        out[k] = k.toLowerCase() === "authorization" ? `Bearer \${${input.name.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_TOKEN}` : `\${${ref}}`;
+        references.push(out[k].replace(/^Bearer /, ""));
+      } else out[k] = v;
+    }
+    return Object.keys(out).length ? out : void 0;
+  };
+  const json = transport === "stdio" ? { type: "stdio", command: c.command, args: c.args ?? [], ...c.env && Object.keys(c.env).length ? { env: withRefs(c.env) } : {} } : { type: transport, url: c.url, ...c.headers && Object.keys(c.headers).length ? { headers: withRefs(c.headers) } : {} };
+  if (transport === "stdio" && !c.command) throw new CatalogError(400, "a local server needs a command");
+  if (transport !== "stdio" && !/^https?:\/\//.test(c.url ?? "")) throw new CatalogError(400, "a remote server needs an http(s) URL");
+  const cwd = project ?? os2.homedir();
+  if (input.replace) await cli(["mcp", "remove", input.name, "--scope", input.scope], { cwd });
+  const res = await cli(["mcp", "add-json", input.name, "-", "--scope", input.scope], { cwd, input: JSON.stringify(json) });
+  if (res.code !== 0) throw new CatalogError(500, `claude mcp add-json failed: ${(res.stderr || res.stdout).trim().slice(0, 300) || `exit ${res.code}`}`);
+  return { references };
+}
+async function removeMcpServer(cli, name, scope, project) {
+  if (!MCP_NAME_RE.test(name)) throw new CatalogError(400, "bad server name");
+  const res = await cli(["mcp", "remove", name, "--scope", scope], { cwd: project ?? os2.homedir() });
+  if (res.code !== 0) throw new CatalogError(500, `claude mcp remove failed: ${(res.stderr || res.stdout).trim().slice(0, 300) || `exit ${res.code}`}`);
+  const file = settingsFileFor(scope, project);
+  if (file) setToolLevels(file, name, {}, true);
+}
+function settingsFileFor(scope, project) {
+  if (scope === "user") return path5.join(claudeDir, "settings.json");
+  if (!project) throw new CatalogError(400, "open a floor first");
+  return path5.join(project, ".claude", scope === "local" ? "settings.local.json" : "settings.json");
+}
+var trackFile = () => paths.permissions;
+var toolId = (server, tool) => `mcp__${server}__${tool}`;
+function toolLevels(file, server) {
+  const p = readJson2(file)?.permissions ?? {};
+  const out = {};
+  const prefix = `mcp__${server}__`;
+  for (const [list2, level] of [["allow", "allowed"], ["ask", "asks"], ["deny", "hidden"]])
+    for (const e of Array.isArray(p[list2]) ? p[list2] : []) if (typeof e === "string" && e.startsWith(prefix)) out[e.slice(prefix.length)] = level;
+  return out;
+}
+function setToolLevels(file, server, levels, clearAll = false) {
+  const tracked = readJson2(trackFile()) ?? {};
+  const mine = new Set(tracked[file] ?? []);
+  const settings = readJson2(file) ?? {};
+  const perms = settings.permissions ??= {};
+  const lists = { allow: perms.allow ??= [], ask: perms.ask ??= [], deny: perms.deny ??= [] };
+  const drop = (list2, entry) => {
+    if (!mine.has(`${list2}:${entry}`)) return;
+    lists[list2].splice(0, lists[list2].length, ...lists[list2].filter((e) => e !== entry));
+    mine.delete(`${list2}:${entry}`);
+  };
+  const tools = clearAll ? [...mine].filter((m) => m.split(":")[1]?.startsWith(`mcp__${server}__`)).map((m) => m.split(":")[1].slice(`mcp__${server}__`.length)) : Object.keys(levels);
+  for (const tool of new Set(tools)) {
+    const entry = toolId(server, tool);
+    for (const list2 of ["allow", "ask", "deny"]) drop(list2, entry);
+    if (clearAll) continue;
+    const target = levels[tool] === "allowed" ? "allow" : levels[tool] === "hidden" ? "deny" : null;
+    if (target && !lists[target].includes(entry)) {
+      lists[target].push(entry);
+      mine.add(`${target}:${entry}`);
+    }
+  }
+  for (const k of ["allow", "ask", "deny"]) if (!lists[k].length) delete perms[k];
+  if (!Object.keys(perms).length) delete settings.permissions;
+  fs4.mkdirSync(path5.dirname(file), { recursive: true });
+  writeFileAtomic(file, JSON.stringify(settings, null, 2) + "\n");
+  tracked[file] = [...mine];
+  writeFileAtomic(trackFile(), JSON.stringify(tracked, null, 2));
+}
+
+// packages/server/src/sync.ts
+import fs5 from "node:fs";
+import path6 from "node:path";
 function agentsDirFor(target, projectDir2) {
-  if (target === "user") return path5.join(claudeDir, "agents");
+  if (target === "user") return path6.join(claudeDir, "agents");
   if (!projectDir2) throw new Error("projectDir is required for project sync");
-  const abs = path5.resolve(projectDir2);
-  if (!fs4.existsSync(abs) || !fs4.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
-  return path5.join(abs, ".claude", "agents");
+  const abs = path6.resolve(projectDir2);
+  if (!fs5.existsSync(abs) || !fs5.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
+  return path6.join(abs, ".claude", "agents");
 }
 var isGenerated = (file) => {
   try {
-    return fs4.readFileSync(file, "utf8").includes(GENERATED_MARKER);
+    return fs5.readFileSync(file, "utf8").includes(GENERATED_MARKER);
   } catch {
     return false;
   }
 };
 function syncAgents(agents, dir, opts = {}) {
-  fs4.mkdirSync(dir, { recursive: true });
+  fs5.mkdirSync(dir, { recursive: true });
   const result = { dir, written: [], unchanged: [], skipped: [], removed: [] };
   const wanted = /* @__PURE__ */ new Set();
   for (const a of agents) {
     if (a.abstract) continue;
-    const file = path5.join(dir, `${a.id}.md`);
-    wanted.add(path5.basename(file));
+    const file = path6.join(dir, `${a.id}.md`);
+    wanted.add(path6.basename(file));
     const md = compileAgent(a);
-    if (fs4.existsSync(file)) {
+    if (fs5.existsSync(file)) {
       if (!isGenerated(file)) {
         result.skipped.push(file);
         continue;
       }
-      if (fs4.readFileSync(file, "utf8") === md) {
+      if (fs5.readFileSync(file, "utf8") === md) {
         result.unchanged.push(file);
         continue;
       }
@@ -12850,10 +13169,10 @@ function syncAgents(agents, dir, opts = {}) {
     result.written.push(file);
   }
   if (opts.prune) {
-    for (const name of fs4.readdirSync(dir)) {
-      const file = path5.join(dir, name);
+    for (const name of fs5.readdirSync(dir)) {
+      const file = path6.join(dir, name);
       if (name.endsWith(".md") && !wanted.has(name) && isGenerated(file)) {
-        fs4.unlinkSync(file);
+        fs5.unlinkSync(file);
         result.removed.push(file);
       }
     }
@@ -12862,9 +13181,9 @@ function syncAgents(agents, dir, opts = {}) {
 }
 function exportRosterPlugin(opts) {
   if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(opts.name)) throw new Error("plugin name must be lowercase letters, digits and dashes");
-  const root = path5.resolve(opts.outDir, opts.name);
-  if (fs4.existsSync(root) && fs4.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
-  const pluginDir = path5.join(root, "plugins", opts.name);
+  const root = path6.resolve(opts.outDir, opts.name);
+  if (fs5.existsSync(root) && fs5.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
+  const pluginDir = path6.join(root, "plugins", opts.name);
   const files = [];
   const write = (file, content) => {
     writeFileAtomic(file, content);
@@ -12873,7 +13192,7 @@ function exportRosterPlugin(opts) {
   const exported = opts.agents.filter((a) => !a.abstract);
   const description = `Agent roster exported from Claude Office: ${exported.map((a) => a.displayName).join(", ")}.`;
   write(
-    path5.join(root, ".claude-plugin", "marketplace.json"),
+    path6.join(root, ".claude-plugin", "marketplace.json"),
     JSON.stringify(
       {
         name: opts.name,
@@ -12884,11 +13203,11 @@ function exportRosterPlugin(opts) {
       2
     ) + "\n"
   );
-  write(path5.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
-  for (const a of exported) write(path5.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
-  for (const t of opts.templates) write(path5.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
+  write(path6.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
+  for (const a of exported) write(path6.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
+  for (const t of opts.templates) write(path6.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
   write(
-    path5.join(root, "README.md"),
+    path6.join(root, "README.md"),
     [
       `# ${opts.name}`,
       "",
@@ -12911,6 +13230,10 @@ function exportRosterPlugin(opts) {
 }
 
 // packages/server/src/server.ts
+function keepSecrets(config, saved) {
+  const fix = (o, old) => o ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" && v.startsWith("\u2022\u2022\u2022\u2022") && old?.[k] !== void 0 ? old[k] : v])) : o;
+  return { ...config, env: fix(config.env, saved?.env), headers: fix(config.headers, saved?.headers) };
+}
 var BUILT_IN_TOOLS = ["Read", "Grep", "Glob", "Edit", "Write", "NotebookEdit", "Bash", "PowerShell", "WebFetch", "WebSearch", "Skill", "Agent", "AskUserQuestion", "SendMessage", "TaskCreate", "TaskUpdate", "TaskList", "TaskGet"];
 var LOOPBACK_HOSTS = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
 var MAX_BODY = 4 * 1024 * 1024;
@@ -12987,7 +13310,7 @@ function createOfficeServer(opts) {
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
-  const readJson2 = async (req) => {
+  const readJson3 = async (req) => {
     const text = await readBody(req);
     if (!text) return {};
     try {
@@ -13016,7 +13339,7 @@ function createOfficeServer(opts) {
   };
   async function handleHookEvent(req, res) {
     assertLocalCaller(req);
-    const raw = await readJson2(req);
+    const raw = await readJson3(req);
     const ev = normalizeHook(raw);
     if (ev) {
       if (ev.kind === "tool_start" && officeToolName(ev.tool) === "ask_em") {
@@ -13031,7 +13354,7 @@ function createOfficeServer(opts) {
   }
   async function handleHookPermission(req, res) {
     assertLocalCaller(req);
-    const raw = await readJson2(req);
+    const raw = await readJson3(req);
     const sessionId = String(raw.session_id ?? "unknown");
     const agentId = typeof raw.agent_id === "string" ? raw.agent_id : null;
     if (!state.agents[`${sessionId}:${agentId ?? "main"}`]) {
@@ -13049,7 +13372,7 @@ function createOfficeServer(opts) {
   }
   async function handleMcpAsk(req, res) {
     assertLocalCaller(req);
-    const body = await readJson2(req);
+    const body = await readJson3(req);
     const question = String(body.question ?? "").trim();
     if (!question) throw new HttpError(400, "question is required");
     const options = (Array.isArray(body.options) ? body.options : []).map(String).filter(Boolean).slice(0, 6);
@@ -13073,7 +13396,7 @@ function createOfficeServer(opts) {
       return json(res, 200, { version: OFFICE_VERSION, state, ...rosterMessage(), ...layoutsMessage(), settings });
     }
     if (head === "inbox" && id && method === "POST") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       let ok = false;
       if (body.action === "pass") ok = broker.pass(id);
       else if (body.action === "allow" || body.action === "allow_always") ok = broker.decide(id, { action: body.action });
@@ -13083,7 +13406,7 @@ function createOfficeServer(opts) {
       return json(res, ok ? 200 : 410, { ok });
     }
     if (head === "settings" && method === "PUT") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       if (typeof body.emAway === "boolean") {
         settings.emAway = body.emAway;
         if (body.emAway) broker.passAll();
@@ -13118,13 +13441,13 @@ function createOfficeServer(opts) {
       if (pickingFolder) throw new HttpError(409, "a file picker is already open");
       pickingFolder = true;
       try {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         return json(res, 200, { path: await pickFile(body.title ?? "Choose a file") });
       } finally {
         pickingFolder = false;
       }
     }
-    if (head === "skills" || head === "tools") {
+    if (head === "skills" || head === "tools" || head === "mcp") {
       try {
         return await catalogRoute(head, id, sub, method, url, req, res);
       } catch (e) {
@@ -13133,11 +13456,11 @@ function createOfficeServer(opts) {
       }
     }
     if (head === "floors" && id === "launch" && method === "POST") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       const err = validateLaunch(body);
       if (err) throw new HttpError(400, err);
-      const cwd = path6.resolve(body.cwd);
-      const name = (body.name?.trim() || path6.basename(cwd) || "floor").slice(0, 60);
+      const cwd = path7.resolve(body.cwd);
+      const name = (body.name?.trim() || path7.basename(cwd) || "floor").slice(0, 60);
       let agentFlag;
       try {
         agentFlag = agentFlagFor(body.agent === void 0 ? "tech-lead" : body.agent, {
@@ -13159,7 +13482,7 @@ function createOfficeServer(opts) {
       return json(res, 200, { sessionId: result.sessionId, terminal: result.terminal.label });
     }
     if (head === "floors" && id && sub === "launch-status" && method === "POST") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       if (!state.floors[id]) return json(res, 200, { ok: false });
       if (body.state !== "running" && body.state !== "failed" && body.state !== "closed") throw new HttpError(400, "bad state");
       const pid = Number.isInteger(body.pid) && body.pid > 0 ? body.pid : void 0;
@@ -13172,9 +13495,9 @@ function createOfficeServer(opts) {
       if (!isSessionId(id)) throw new HttpError(400, "this floor has no Claude Code session to resume");
       if (!floor.endedAt && (floor.launch?.state === "running" || floor.launch?.state === "starting")) throw new HttpError(409, "this floor is already open in a terminal");
       const cwd = floor.sessionCwd ?? floor.cwd;
-      if (!cwd || !fs5.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
+      if (!cwd || !fs6.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
       const agentFlag = floor.launch?.agent ?? null;
-      const resume = !!floor.transcriptPath && fs5.existsSync(floor.transcriptPath);
+      const resume = !!floor.transcriptPath && fs6.existsSync(floor.transcriptPath);
       const result = await launchFloor({ cwd, agentFlag, title: floor.name, name: floor.name }, { sessionId: id, resume }, opts.launchDeps).catch((e) => {
         throw new HttpError(500, `could not open a terminal: ${e.message}`);
       });
@@ -13185,7 +13508,7 @@ function createOfficeServer(opts) {
       const floor = state.floors[id];
       if (!floor) throw new HttpError(404, "no such floor");
       if (method === "POST") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         const name = String(body.name ?? "").trim().slice(0, 60);
         if (!name) throw new HttpError(400, "name is required");
         emit({ kind: "floor_rename", ts: Date.now(), sessionId: id, name });
@@ -13200,7 +13523,7 @@ function createOfficeServer(opts) {
     }
     if (head === "roster") {
       if (id === "preview" && method === "POST") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         const t = parseTemplate(body.template);
         const templates = roster.templates.filter((x) => x.id !== t.id).concat(t);
         const r = resolveRoster(templates);
@@ -13208,7 +13531,7 @@ function createOfficeServer(opts) {
         return json(res, 200, { resolved: resolved ?? null, errors: r.errors[t.id] ?? [], markdown: resolved && !resolved.abstract ? compileAgent(resolved) : null });
       }
       if (id === "sync" && method === "POST") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         const target = body.target === "project" ? "project" : "user";
         const builtIn = new Set(roster.builtInIds);
         const userIds = new Set(roster.templates.filter((t) => !t.builtIn).map((t) => t.id));
@@ -13217,7 +13540,7 @@ function createOfficeServer(opts) {
         return json(res, 200, result);
       }
       if (id === "export" && method === "POST") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         if (!body.outDir) throw new HttpError(400, "outDir is required");
         const ids = new Set(body.ids?.length ? body.ids : Object.keys(roster.resolved));
         const agents = Object.values(roster.resolved).filter((a) => ids.has(a.id));
@@ -13226,7 +13549,7 @@ function createOfficeServer(opts) {
         return json(res, 200, exportRosterPlugin({ outDir: body.outDir, name: body.name ?? "my-office-roster", agents, templates }));
       }
       if (id && method === "PUT") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         const t = parseTemplate(body.template);
         if (t.id !== id) throw new HttpError(400, "template id does not match the URL");
         saveUserTemplate(t);
@@ -13241,7 +13564,7 @@ function createOfficeServer(opts) {
     }
     if (head === "layouts") {
       if (id && method === "PUT") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         if (body.id !== id) throw new HttpError(400, "layout id does not match the URL");
         const err = validateLayout(body);
         if (err) throw new HttpError(400, err);
@@ -13270,17 +13593,18 @@ function createOfficeServer(opts) {
   }
   async function catalogRoute(head, id, sub, method, url, req, res) {
     const project = projectDir(url.searchParams.get("project"));
+    if (head === "mcp") return mcpRoute(id, sub, method, url, req, res, project);
     if (head === "skills") {
       if (!id && method === "GET") return json(res, 200, { skills: await listSkills(project, opts.launchDeps?.plugins) });
       const scope = id;
       const name = sub ?? "";
       if (scope !== "user" && scope !== "project") throw new HttpError(400, "skills can be changed in user or project scope only");
       if (method === "POST" && url.pathname.endsWith("/files")) {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         return json(res, 200, { skill: attachSkillFile(scope, name, String(body.source ?? ""), project) });
       }
       if (method === "PUT") {
-        const body = await readJson2(req);
+        const body = await readJson3(req);
         if (!body.doc || body.doc.name !== name) throw new HttpError(400, "the skill name in the URL and the body must match");
         return json(res, 200, { skill: saveSkill(scope, { ...body.doc, extra: body.doc.extra ?? {}, allowedTools: body.doc.allowedTools ?? [] }, project, body.from) });
       }
@@ -13296,14 +13620,14 @@ function createOfficeServer(opts) {
       return json(res, 200, { builtIn, scripts: loadScriptTools(), sources: perms.sources, project: project ?? null });
     }
     if (id === "test" && method === "POST") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       const errors = validateScriptTool({ ...body.tool, name: body.tool?.name || "test", description: body.tool?.description || "test run" });
       if (errors.length) throw new HttpError(400, errors.join("; "));
       const run = await runScriptTool(body.tool, body.values ?? {}, scriptCwd(body.tool, project), { timeoutMs: 3e4, env: cleanEnv(process.env) });
       return json(res, 200, run);
     }
     if (id && method === "PUT") {
-      const body = await readJson2(req);
+      const body = await readJson3(req);
       return json(res, 200, { tool: saveScriptTool(body.tool, body.create ? void 0 : id) });
     }
     if (id && method === "DELETE") {
@@ -13312,27 +13636,73 @@ function createOfficeServer(opts) {
     }
     throw new HttpError(404, "not found");
   }
+  async function mcpRoute(id, sub, method, url, req, res, project) {
+    const cli = opts.claudeCli ?? runClaudeCli;
+    const plugins = opts.launchDeps?.plugins;
+    const action = url.pathname.split("/").filter(Boolean)[4];
+    if (!id && method === "GET") return json(res, 200, { servers: await listMcpServers(project, plugins), project: project ?? null });
+    if (id === "test" && method === "POST") {
+      const body = await readJson3(req);
+      let config = body.config;
+      let root;
+      const stored = async (scope2, name2) => (await readMcpConfigs(project, plugins)).find((c) => c.scope === scope2 && c.name === name2);
+      if (!config && body.scope && body.name) {
+        const found = await stored(body.scope, body.name);
+        if (!found) throw new HttpError(404, `server ${body.name} not found`);
+        config = found.config;
+        root = found.root;
+      } else if (config && body.keepFrom) config = keepSecrets(config, (await stored(body.keepFrom.scope, body.keepFrom.name))?.config);
+      if (!config) throw new HttpError(400, "nothing to test");
+      return json(res, 200, await testMcpServer(config, { cwd: project ?? os3.homedir(), pluginRoot: root }));
+    }
+    const scope = id;
+    const name = sub ?? "";
+    if (!["user", "project", "local"].includes(scope)) throw new HttpError(400, "servers can be changed in user, project or local scope only");
+    if (action === "secret" && method === "GET") return json(res, 200, { value: await secretValue(scope, name, url.searchParams.get("key") ?? "", project) });
+    if (action === "levels" && method === "PUT") {
+      const body = await readJson3(req);
+      setToolLevels(settingsFileFor(scope, project), name, body.levels ?? {});
+      return json(res, 200, { ok: true });
+    }
+    if (!action && method === "PUT") {
+      if (scope === "local") throw new HttpError(400, "local servers are changed in Claude Code (claude mcp)");
+      const body = await readJson3(req);
+      const previous = body.previous ? (await readMcpConfigs(project, plugins)).find((c) => c.scope === body.previous.scope && c.name === body.previous.name) : void 0;
+      const config = keepSecrets(body.config, previous?.config);
+      if (previous && (previous.name !== name || previous.scope !== scope) && (previous.scope === "user" || previous.scope === "project")) await removeMcpServer(cli, previous.name, previous.scope, project);
+      const result = await saveMcpServer(cli, { name, scope, config, secretKeys: body.secretKeys, replace: body.replace || previous?.name === name && previous?.scope === scope }, project);
+      if (body.levels) setToolLevels(settingsFileFor(scope, project), name, body.levels);
+      log(`saved MCP server ${name} (${scope})`);
+      return json(res, 200, result);
+    }
+    if (!action && method === "DELETE") {
+      await removeMcpServer(cli, name, scope, project);
+      log(`removed MCP server ${name} (${scope})`);
+      return json(res, 200, { ok: true });
+    }
+    throw new HttpError(404, "not found");
+  }
   function serveStatic(res, url) {
     const root = paths.web;
     let rel = decodeURIComponent(url.pathname);
-    if (rel === "/" || !path6.extname(rel)) rel = "/index.html";
-    const file = path6.resolve(root, "." + rel);
-    if (!file.startsWith(path6.resolve(root) + path6.sep)) throw new HttpError(403, "forbidden");
-    if (!fs5.existsSync(file)) {
+    if (rel === "/" || !path7.extname(rel)) rel = "/index.html";
+    const file = path7.resolve(root, "." + rel);
+    if (!file.startsWith(path7.resolve(root) + path7.sep)) throw new HttpError(403, "forbidden");
+    if (!fs6.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
-    const headers = { "content-type": MIME[path6.extname(file)] ?? "application/octet-stream" };
+    const headers = { "content-type": MIME[path7.extname(file)] ?? "application/octet-stream" };
     headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : rel.startsWith("/fonts/") ? "public, max-age=86400" : "no-store";
     if (rel === "/index.html") {
       headers["content-security-policy"] = "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
       headers["x-frame-options"] = "DENY";
     }
     res.writeHead(200, headers);
-    fs5.createReadStream(file).pipe(res);
+    fs6.createReadStream(file).pipe(res);
   }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -13365,7 +13735,7 @@ function createOfficeServer(opts) {
     wss.handleUpgrade(req, socket, head, (ws) => {
       clients.add(ws);
       ws.on("close", () => clients.delete(ws));
-      send(ws, { type: "hello", version: OFFICE_VERSION, home: os2.homedir() });
+      send(ws, { type: "hello", version: OFFICE_VERSION, home: os3.homedir() });
       send(ws, { type: "state", state });
       send(ws, rosterMessage());
       send(ws, layoutsMessage());
@@ -13416,7 +13786,7 @@ var argPort = process.argv.indexOf("--port");
 var port = Number(process.env.CLAUDE_OFFICE_PORT ?? (argPort > 0 ? process.argv[argPort + 1] : OFFICE_PORT));
 var office = createOfficeServer({ port, onShutdown: () => void shutdown() });
 office.listen().then(() => {
-  fs6.writeFileSync(paths.pid, String(process.pid));
+  fs7.writeFileSync(paths.pid, String(process.pid));
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} listening on http://127.0.0.1:${port} (pid ${process.pid})`);
 }).catch((e) => {
   if (e.code === "EADDRINUSE") console.error(`[office] port ${port} is already in use; is the office already running? Try: claude-office status`);
@@ -13430,7 +13800,7 @@ async function shutdown() {
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} shutting down`);
   await office.close();
   try {
-    if (fs6.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs6.unlinkSync(paths.pid);
+    if (fs7.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs7.unlinkSync(paths.pid);
   } catch {
   }
   process.exit(0);

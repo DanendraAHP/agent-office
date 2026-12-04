@@ -2,7 +2,8 @@
 import { roomForRole, scriptToolName } from "@claude-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import { OfficeCanvas, type CameraFocus } from "../scene/Office.tsx";
-import { closeDirectory, loadCatalog, useLayout, useStore, type DirectorySection } from "../store.ts";
+import { closeDirectory, loadCatalog, loadMcp, useLayout, useStore, type DirectorySection } from "../store.ts";
+import { McpSection } from "./McpServers.tsx";
 import { ExportDialog, KNOWN_TOOLS, RosterSection, SyncDialog } from "./Roster.tsx";
 import { SkillsSection } from "./Skills.tsx";
 import { ToolsSection } from "./Tools.tsx";
@@ -18,6 +19,7 @@ export function Directory() {
   const section = useStore((s) => s.directorySection);
   const roster = useStore((s) => s.roster);
   const catalog = useStore((s) => s.catalog);
+  const mcpServers = useStore((s) => s.mcp?.servers.length);
   const project = useStore((s) => (s.floorId ? (s.office?.floors[s.floorId]?.cwd ?? null) : null));
   const set = useStore((s) => s.set);
   const [dialog, setDialog] = useState<"sync" | "export" | null>(null);
@@ -25,6 +27,7 @@ export function Directory() {
   // Skills and tools depend on the selected floor's project.
   useEffect(() => {
     void loadCatalog();
+    void loadMcp();
   }, [project]);
 
   const counts = useMemo(() => {
@@ -34,14 +37,14 @@ export function Directory() {
       (t.mcpServers ?? []).forEach((x) => mcp.add(x));
       (t.tools?.add ?? []).filter((x) => !scriptToolName(x) && !x.startsWith("mcp__plugin_claude-office")).forEach((x) => tools.add(x));
     }
-    return { roster: roster?.templates.length ?? 0, skills: catalog?.skills.length ?? 0, tools: tools.size, mcp: mcp.size };
-  }, [roster, catalog]);
+    return { roster: roster?.templates.length ?? 0, skills: catalog?.skills.length ?? 0, tools: tools.size, mcp: mcpServers ?? mcp.size };
+  }, [roster, catalog, mcpServers]);
 
   // The roster editor stays mounted while the EM visits other sections, so an unsaved agent survives.
   const go = (id: DirectorySection) => id !== section && set({ directorySection: id, directoryReturn: null });
 
   return (
-    <div className={`directory${section === "tools" ? " wide" : ""}`}>
+    <div className={`directory${section === "tools" || section === "mcp" ? " wide" : ""}`}>
       <nav className="dir-rail" aria-label="Directory">
         <div className="dir-label">DIRECTORY</div>
         {SECTIONS.map((s) => (
@@ -77,24 +80,12 @@ export function Directory() {
       )}
       {section === "mcp" && (
         <div className="dir-section">
-          <ComingNext section={section} />
+          <McpSection />
         </div>
       )}
-      {section !== "tools" && <LiveOffice section={section} />}
+      {(section === "roster" || section === "skills") && <LiveOffice section={section} />}
       {dialog === "sync" && <SyncDialog onClose={() => setDialog(null)} />}
       {dialog === "export" && roster && <ExportDialog onClose={() => setDialog(null)} roster={roster} />}
-    </div>
-  );
-}
-
-function ComingNext({ section }: { section: DirectorySection }) {
-  const label = SECTIONS.find((s) => s.id === section)!.label;
-  return (
-    <div className="dir-coming">
-      <h3>{label}</h3>
-      <p className="muted">
-        {label} get their own page in the next update: add, test and choose which of their tools agents may use. Until then, attach them to an agent from its Capabilities in the Roster.
-      </p>
     </div>
   );
 }

@@ -17,6 +17,28 @@ export type Panel = "none" | "directory" | "settings";
 export type DirectorySection = "roster" | "skills" | "tools" | "mcp";
 export type PermissionLevel = "allowed" | "asks" | "blocked";
 
+export type McpToolLevel = "allowed" | "asks" | "hidden";
+
+export interface McpServerInfo {
+  name: string;
+  scope: "user" | "project" | "local" | "plugin";
+  plugin?: string;
+  transport: "stdio" | "http" | "sse";
+  target: string;
+  env: Array<{ key: string; value: string; secret: boolean }>;
+  headers: Array<{ key: string; value: string; secret: boolean }>;
+  levels: Record<string, McpToolLevel>;
+}
+
+export interface McpTestResult {
+  status: "connected" | "needs-auth" | "error" | "unsupported";
+  ms: number;
+  tools?: Array<{ name: string; description?: string; readOnly?: boolean }>;
+  error?: string;
+}
+
+export const mcpKey = (s: { scope: string; name: string }) => `${s.scope}:${s.name}`;
+
 /** Skills and tools for the Directory, read for the current floor's project. */
 export interface Catalog {
   project: string | null;
@@ -63,6 +85,9 @@ interface Store {
   /** Whose room the Directory's live office shows. */
   rosterFocus: string | null;
   catalog: Catalog | null;
+  /** MCP servers Claude Code has configured for this project, and the last test of each (by scope:name). */
+  mcp: { servers: McpServerInfo[]; project: string | null } | null;
+  mcpStatus: Record<string, McpTestResult & { at: number }>;
   /** The agent editor sent the EM here to add a new tool or skill; "Add and attach" goes back. */
   directoryReturn: { agentName: string; kind: "tools" | "skills" } | null;
   /** Something to add to the open agent's draft when the editor shows again. */
@@ -128,6 +153,8 @@ export const useStore = create<Store>((set, get) => ({
   rosterDirty: false,
   rosterFocus: null,
   catalog: null,
+  mcp: null,
+  mcpStatus: {},
   directoryReturn: null,
   pendingAttach: null,
   rail: initialRail,
@@ -278,6 +305,23 @@ export async function loadCatalog(): Promise<void> {
   } catch (e) {
     useStore.getState().notify(`Couldn't read skills and tools: ${(e as Error).message}`, "error");
   }
+}
+
+export async function loadMcp(): Promise<void> {
+  try {
+    const r = await api<{ servers: McpServerInfo[]; project: string | null }>(`mcp${projectQuery()}`);
+    useStore.getState().set({ mcp: r });
+  } catch (e) {
+    useStore.getState().notify(`Couldn't read MCP servers: ${(e as Error).message}`, "error");
+  }
+}
+
+/** Test a configured server and remember the result. */
+export async function testMcp(s: { scope: string; name: string }): Promise<McpTestResult> {
+  const r = await api<McpTestResult>(`mcp/test${projectQuery()}`, { body: { scope: s.scope, name: s.name } }).catch((e: Error) => ({ status: "error" as const, ms: 0, error: e.message }));
+  const st = useStore.getState();
+  st.set({ mcpStatus: { ...st.mcpStatus, [mcpKey(s)]: { ...r, at: Date.now() } } });
+  return r;
 }
 
 /** The project query string for catalog calls. */
