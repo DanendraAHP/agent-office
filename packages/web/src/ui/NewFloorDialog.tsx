@@ -56,7 +56,7 @@ export function NewFloorDialog() {
   }, [roster]);
 
   const [info, setInfo] = useState<LauncherInfo | null>(null);
-  const [cwd, setCwd] = useState(prefill?.cwd ?? folders[0] ?? "");
+  const [cwd, setCwd] = useState(prefill?.cwd || folders[0] || "");
   const [name, setName] = useState(prefill?.name ?? "");
   const [agent, setAgent] = useState(prefill && prefill.agent !== undefined ? (prefill.agent ?? "") : "tech-lead");
   const [prompt, setPrompt] = useState(prefill?.prompt ?? "");

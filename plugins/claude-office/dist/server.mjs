@@ -112,17 +112,17 @@ var require_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    function visit_(key, node, visitor, path8) {
-      const ctrl = callVisitor(key, node, visitor, path8);
+    function visit_(key, node, visitor, path9) {
+      const ctrl = callVisitor(key, node, visitor, path9);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path8, ctrl);
-        return visit_(key, ctrl, visitor, path8);
+        replaceNode(key, path9, ctrl);
+        return visit_(key, ctrl, visitor, path9);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path8 = Object.freeze(path8.concat(node));
+          path9 = Object.freeze(path9.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = visit_(i, node.items[i], visitor, path8);
+            const ci = visit_(i, node.items[i], visitor, path9);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -133,13 +133,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path8 = Object.freeze(path8.concat(node));
-          const ck = visit_("key", node.key, visitor, path8);
+          path9 = Object.freeze(path9.concat(node));
+          const ck = visit_("key", node.key, visitor, path9);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = visit_("value", node.value, visitor, path8);
+          const cv = visit_("value", node.value, visitor, path9);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -160,17 +160,17 @@ var require_visit = __commonJS({
     visitAsync.BREAK = BREAK;
     visitAsync.SKIP = SKIP2;
     visitAsync.REMOVE = REMOVE;
-    async function visitAsync_(key, node, visitor, path8) {
-      const ctrl = await callVisitor(key, node, visitor, path8);
+    async function visitAsync_(key, node, visitor, path9) {
+      const ctrl = await callVisitor(key, node, visitor, path9);
       if (identity.isNode(ctrl) || identity.isPair(ctrl)) {
-        replaceNode(key, path8, ctrl);
-        return visitAsync_(key, ctrl, visitor, path8);
+        replaceNode(key, path9, ctrl);
+        return visitAsync_(key, ctrl, visitor, path9);
       }
       if (typeof ctrl !== "symbol") {
         if (identity.isCollection(node)) {
-          path8 = Object.freeze(path8.concat(node));
+          path9 = Object.freeze(path9.concat(node));
           for (let i = 0; i < node.items.length; ++i) {
-            const ci = await visitAsync_(i, node.items[i], visitor, path8);
+            const ci = await visitAsync_(i, node.items[i], visitor, path9);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -181,13 +181,13 @@ var require_visit = __commonJS({
             }
           }
         } else if (identity.isPair(node)) {
-          path8 = Object.freeze(path8.concat(node));
-          const ck = await visitAsync_("key", node.key, visitor, path8);
+          path9 = Object.freeze(path9.concat(node));
+          const ck = await visitAsync_("key", node.key, visitor, path9);
           if (ck === BREAK)
             return BREAK;
           else if (ck === REMOVE)
             node.key = null;
-          const cv = await visitAsync_("value", node.value, visitor, path8);
+          const cv = await visitAsync_("value", node.value, visitor, path9);
           if (cv === BREAK)
             return BREAK;
           else if (cv === REMOVE)
@@ -214,23 +214,23 @@ var require_visit = __commonJS({
       }
       return visitor;
     }
-    function callVisitor(key, node, visitor, path8) {
+    function callVisitor(key, node, visitor, path9) {
       if (typeof visitor === "function")
-        return visitor(key, node, path8);
+        return visitor(key, node, path9);
       if (identity.isMap(node))
-        return visitor.Map?.(key, node, path8);
+        return visitor.Map?.(key, node, path9);
       if (identity.isSeq(node))
-        return visitor.Seq?.(key, node, path8);
+        return visitor.Seq?.(key, node, path9);
       if (identity.isPair(node))
-        return visitor.Pair?.(key, node, path8);
+        return visitor.Pair?.(key, node, path9);
       if (identity.isScalar(node))
-        return visitor.Scalar?.(key, node, path8);
+        return visitor.Scalar?.(key, node, path9);
       if (identity.isAlias(node))
-        return visitor.Alias?.(key, node, path8);
+        return visitor.Alias?.(key, node, path9);
       return void 0;
     }
-    function replaceNode(key, path8, node) {
-      const parent = path8[path8.length - 1];
+    function replaceNode(key, path9, node) {
+      const parent = path9[path9.length - 1];
       if (identity.isCollection(parent)) {
         parent.items[key] = node;
       } else if (identity.isPair(parent)) {
@@ -842,10 +842,10 @@ var require_Collection = __commonJS({
     var createNode = require_createNode();
     var identity = require_identity();
     var Node = require_Node();
-    function collectionFromPath(schema, path8, value) {
+    function collectionFromPath(schema, path9, value) {
       let v = value;
-      for (let i = path8.length - 1; i >= 0; --i) {
-        const k = path8[i];
+      for (let i = path9.length - 1; i >= 0; --i) {
+        const k = path9[i];
         if (typeof k === "number" && Number.isInteger(k) && k >= 0) {
           const a = [];
           a[k] = v;
@@ -864,7 +864,7 @@ var require_Collection = __commonJS({
         sourceObjects: /* @__PURE__ */ new Map()
       });
     }
-    var isEmptyPath = (path8) => path8 == null || typeof path8 === "object" && !!path8[Symbol.iterator]().next().done;
+    var isEmptyPath = (path9) => path9 == null || typeof path9 === "object" && !!path9[Symbol.iterator]().next().done;
     var Collection = class extends Node.NodeBase {
       constructor(type, schema) {
         super(type);
@@ -894,11 +894,11 @@ var require_Collection = __commonJS({
        * be a Pair instance or a `{ key, value }` object, which may not have a key
        * that already exists in the map.
        */
-      addIn(path8, value) {
-        if (isEmptyPath(path8))
+      addIn(path9, value) {
+        if (isEmptyPath(path9))
           this.add(value);
         else {
-          const [key, ...rest] = path8;
+          const [key, ...rest] = path9;
           const node = this.get(key, true);
           if (identity.isCollection(node))
             node.addIn(rest, value);
@@ -912,8 +912,8 @@ var require_Collection = __commonJS({
        * Removes a value from the collection.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path8) {
-        const [key, ...rest] = path8;
+      deleteIn(path9) {
+        const [key, ...rest] = path9;
         if (rest.length === 0)
           return this.delete(key);
         const node = this.get(key, true);
@@ -927,8 +927,8 @@ var require_Collection = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path8, keepScalar) {
-        const [key, ...rest] = path8;
+      getIn(path9, keepScalar) {
+        const [key, ...rest] = path9;
         const node = this.get(key, true);
         if (rest.length === 0)
           return !keepScalar && identity.isScalar(node) ? node.value : node;
@@ -946,8 +946,8 @@ var require_Collection = __commonJS({
       /**
        * Checks if the collection includes a value with the key `key`.
        */
-      hasIn(path8) {
-        const [key, ...rest] = path8;
+      hasIn(path9) {
+        const [key, ...rest] = path9;
         if (rest.length === 0)
           return this.has(key);
         const node = this.get(key, true);
@@ -957,8 +957,8 @@ var require_Collection = __commonJS({
        * Sets a value in this collection. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path8, value) {
-        const [key, ...rest] = path8;
+      setIn(path9, value) {
+        const [key, ...rest] = path9;
         if (rest.length === 0) {
           this.set(key, value);
         } else {
@@ -982,13 +982,13 @@ var require_Collection = __commonJS({
 var require_stringifyComment = __commonJS({
   "node_modules/yaml/dist/stringify/stringifyComment.js"(exports) {
     "use strict";
-    var stringifyComment = (str2) => str2.replace(/^(?!$)(?: $)?/gm, "#");
+    var stringifyComment = (str3) => str3.replace(/^(?!$)(?: $)?/gm, "#");
     function indentComment(comment, indent) {
       if (/^\n+$/.test(comment))
         return comment.substring(1);
       return indent ? comment.replace(/^(?! *$)/gm, indent) : comment;
     }
-    var lineComment = (str2, indent, comment) => str2.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str2.endsWith(" ") ? "" : " ") + comment;
+    var lineComment = (str3, indent, comment) => str3.endsWith("\n") ? indentComment(comment, indent) : comment.includes("\n") ? "\n" + indentComment(comment, indent) : (str3.endsWith(" ") ? "" : " ") + comment;
     exports.indentComment = indentComment;
     exports.lineComment = lineComment;
     exports.stringifyComment = stringifyComment;
@@ -1142,16 +1142,16 @@ var require_stringifyString = __commonJS({
       lineWidth: ctx.options.lineWidth,
       minContentWidth: ctx.options.minContentWidth
     });
-    var containsDocumentMarker = (str2) => /^(%|---|\.\.\.)/m.test(str2);
-    function lineLengthOverLimit(str2, lineWidth, indentLength) {
+    var containsDocumentMarker = (str3) => /^(%|---|\.\.\.)/m.test(str3);
+    function lineLengthOverLimit(str3, lineWidth, indentLength) {
       if (!lineWidth || lineWidth < 0)
         return false;
       const limit = lineWidth - indentLength;
-      const strLen = str2.length;
+      const strLen = str3.length;
       if (strLen <= limit)
         return false;
       for (let i = 0, start = 0; i < strLen; ++i) {
-        if (str2[i] === "\n") {
+        if (str3[i] === "\n") {
           if (i - start > limit)
             return true;
           start = i + 1;
@@ -1168,11 +1168,11 @@ var require_stringifyString = __commonJS({
       const { implicitKey } = ctx;
       const minMultiLineLength = ctx.options.doubleQuotedMinMultiLineLength;
       const indent = ctx.indent || (containsDocumentMarker(value) ? "  " : "");
-      let str2 = "";
+      let str3 = "";
       let start = 0;
       for (let i = 0, ch = json[i]; ch; ch = json[++i]) {
         if (ch === " " && json[i + 1] === "\\" && json[i + 2] === "n") {
-          str2 += json.slice(start, i) + "\\ ";
+          str3 += json.slice(start, i) + "\\ ";
           i += 1;
           start = i;
           ch = "\\";
@@ -1181,38 +1181,38 @@ var require_stringifyString = __commonJS({
           switch (json[i + 1]) {
             case "u":
               {
-                str2 += json.slice(start, i);
+                str3 += json.slice(start, i);
                 const code = json.substr(i + 2, 4);
                 switch (code) {
                   case "0000":
-                    str2 += "\\0";
+                    str3 += "\\0";
                     break;
                   case "0007":
-                    str2 += "\\a";
+                    str3 += "\\a";
                     break;
                   case "000b":
-                    str2 += "\\v";
+                    str3 += "\\v";
                     break;
                   case "001b":
-                    str2 += "\\e";
+                    str3 += "\\e";
                     break;
                   case "0085":
-                    str2 += "\\N";
+                    str3 += "\\N";
                     break;
                   case "00a0":
-                    str2 += "\\_";
+                    str3 += "\\_";
                     break;
                   case "2028":
-                    str2 += "\\L";
+                    str3 += "\\L";
                     break;
                   case "2029":
-                    str2 += "\\P";
+                    str3 += "\\P";
                     break;
                   default:
                     if (code.substr(0, 2) === "00")
-                      str2 += "\\x" + code.substr(2);
+                      str3 += "\\x" + code.substr(2);
                     else
-                      str2 += json.substr(i, 6);
+                      str3 += json.substr(i, 6);
                 }
                 i += 5;
                 start = i + 1;
@@ -1222,14 +1222,14 @@ var require_stringifyString = __commonJS({
               if (implicitKey || json[i + 2] === '"' || json.length < minMultiLineLength) {
                 i += 1;
               } else {
-                str2 += json.slice(start, i) + "\n\n";
+                str3 += json.slice(start, i) + "\n\n";
                 while (json[i + 2] === "\\" && json[i + 3] === "n" && json[i + 4] !== '"') {
-                  str2 += "\n";
+                  str3 += "\n";
                   i += 2;
                 }
-                str2 += indent;
+                str3 += indent;
                 if (json[i + 2] === " ")
-                  str2 += "\\";
+                  str3 += "\\";
                 i += 1;
                 start = i + 1;
               }
@@ -1238,8 +1238,8 @@ var require_stringifyString = __commonJS({
               i += 1;
           }
       }
-      str2 = start ? str2 + json.slice(start) : json;
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
+      str3 = start ? str3 + json.slice(start) : json;
+      return implicitKey ? str3 : foldFlowLines.foldFlowLines(str3, indent, foldFlowLines.FOLD_QUOTED, getFoldOptions(ctx, false));
     }
     function singleQuotedString(value, ctx) {
       if (ctx.options.singleQuote === false || ctx.implicitKey && value.includes("\n") || /[ \t]\n|\n[ \t]/.test(value))
@@ -1367,15 +1367,15 @@ ${indent}${start}${value}${end}`;
           return quotedString(value, ctx);
         }
       }
-      const str2 = value.replace(/\n+/g, `$&
+      const str3 = value.replace(/\n+/g, `$&
 ${indent}`);
       if (actualString) {
-        const test = (tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str2);
+        const test = (tag) => tag.default && tag.tag !== "tag:yaml.org,2002:str" && tag.test?.test(str3);
         const { compat, tags } = ctx.doc.schema;
         if (tags.some(test) || compat?.some(test))
           return quotedString(value, ctx);
       }
-      return implicitKey ? str2 : foldFlowLines.foldFlowLines(str2, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
+      return implicitKey ? str3 : foldFlowLines.foldFlowLines(str3, indent, foldFlowLines.FOLD_FLOW, getFoldOptions(ctx, false));
     }
     function stringifyString(item, ctx, onComment, onChompKeep) {
       const { implicitKey, inFlow } = ctx;
@@ -1527,11 +1527,11 @@ var require_stringify = __commonJS({
       const props = stringifyProps(node, tagObj, ctx);
       if (props.length > 0)
         ctx.indentAtStart = (ctx.indentAtStart ?? 0) + props.length + 1;
-      const str2 = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
+      const str3 = typeof tagObj.stringify === "function" ? tagObj.stringify(node, ctx, onComment, onChompKeep) : identity.isScalar(node) ? stringifyString.stringifyString(node, ctx, onComment, onChompKeep) : node.toString(ctx, onComment, onChompKeep);
       if (!props)
-        return str2;
-      return identity.isScalar(node) || str2[0] === "{" || str2[0] === "[" ? `${props} ${str2}` : `${props}
-${ctx.indent}${str2}`;
+        return str3;
+      return identity.isScalar(node) || str3[0] === "{" || str3[0] === "[" ? `${props} ${str3}` : `${props}
+${ctx.indent}${str3}`;
     }
     exports.createStringifyContext = createStringifyContext;
     exports.stringify = stringify;
@@ -1566,8 +1566,8 @@ var require_stringifyPair = __commonJS({
       });
       let keyCommentDone = false;
       let chompKeep = false;
-      let str2 = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
-      if (!explicitKey && !ctx.inFlow && str2.length > 1024) {
+      let str3 = stringify.stringify(key, ctx, () => keyCommentDone = true, () => chompKeep = true);
+      if (!explicitKey && !ctx.inFlow && str3.length > 1024) {
         if (simpleKeys)
           throw new Error("With simple keys, single line scalar must not span more than 1024 characters");
         explicitKey = true;
@@ -1576,27 +1576,27 @@ var require_stringifyPair = __commonJS({
         if (allNullValues || value == null) {
           if (keyCommentDone && onComment)
             onComment();
-          return str2 === "" ? "?" : explicitKey ? `? ${str2}` : str2;
+          return str3 === "" ? "?" : explicitKey ? `? ${str3}` : str3;
         }
       } else if (allNullValues && !simpleKeys || value == null && explicitKey) {
-        str2 = `? ${str2}`;
+        str3 = `? ${str3}`;
         if (keyComment && !keyCommentDone) {
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str3 += stringifyComment.lineComment(str3, ctx.indent, commentString(keyComment));
         } else if (chompKeep && onChompKeep)
           onChompKeep();
-        return str2;
+        return str3;
       }
       if (keyCommentDone)
         keyComment = null;
       if (explicitKey) {
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
-        str2 = `? ${str2}
+          str3 += stringifyComment.lineComment(str3, ctx.indent, commentString(keyComment));
+        str3 = `? ${str3}
 ${indent}:`;
       } else {
-        str2 = `${str2}:`;
+        str3 = `${str3}:`;
         if (keyComment)
-          str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(keyComment));
+          str3 += stringifyComment.lineComment(str3, ctx.indent, commentString(keyComment));
       }
       let vsb, vcb, valueComment;
       if (identity.isNode(value)) {
@@ -1612,7 +1612,7 @@ ${indent}:`;
       }
       ctx.implicitKey = false;
       if (!explicitKey && !keyComment && identity.isScalar(value))
-        ctx.indentAtStart = str2.length + 1;
+        ctx.indentAtStart = str3.length + 1;
       chompKeep = false;
       if (!indentSeq && indentStep.length >= 2 && !ctx.inFlow && !explicitKey && identity.isSeq(value) && !value.flow && !value.tag && !value.anchor) {
         ctx.indent = ctx.indent.substring(2);
@@ -1656,16 +1656,16 @@ ${ctx.indent}`;
       } else if (valueStr === "" || valueStr[0] === "\n") {
         ws = "";
       }
-      str2 += ws + valueStr;
+      str3 += ws + valueStr;
       if (ctx.inFlow) {
         if (valueCommentDone && onComment)
           onComment();
       } else if (valueComment && !valueCommentDone) {
-        str2 += stringifyComment.lineComment(str2, ctx.indent, commentString(valueComment));
+        str3 += stringifyComment.lineComment(str3, ctx.indent, commentString(valueComment));
       } else if (chompKeep && onChompKeep) {
         onChompKeep();
       }
-      return str2;
+      return str3;
     }
     exports.stringifyPair = stringifyPair;
   }
@@ -1892,31 +1892,31 @@ var require_stringifyCollection = __commonJS({
           }
         }
         chompKeep = false;
-        let str3 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
+        let str4 = stringify.stringify(item, itemCtx, () => comment2 = null, () => chompKeep = true);
         if (comment2)
-          str3 += stringifyComment.lineComment(str3, itemIndent, commentString(comment2));
+          str4 += stringifyComment.lineComment(str4, itemIndent, commentString(comment2));
         if (chompKeep && comment2)
           chompKeep = false;
-        lines.push(blockItemPrefix + str3);
+        lines.push(blockItemPrefix + str4);
       }
-      let str2;
+      let str3;
       if (lines.length === 0) {
-        str2 = flowChars.start + flowChars.end;
+        str3 = flowChars.start + flowChars.end;
       } else {
-        str2 = lines[0];
+        str3 = lines[0];
         for (let i = 1; i < lines.length; ++i) {
           const line = lines[i];
-          str2 += line ? `
+          str3 += line ? `
 ${indent}${line}` : "\n";
         }
       }
       if (comment) {
-        str2 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
+        str3 += "\n" + stringifyComment.indentComment(commentString(comment), indent);
         if (onComment)
           onComment();
       } else if (chompKeep && onChompKeep)
         onChompKeep();
-      return str2;
+      return str3;
     }
     function stringifyFlowCollection({ items }, ctx, { flowChars, itemIndent }) {
       const { indent, indentStep, flowCollectionPadding: fcPadding, options: { commentString } } = ctx;
@@ -1959,21 +1959,21 @@ ${indent}${line}` : "\n";
         }
         if (comment)
           reqNewline = true;
-        let str2 = stringify.stringify(item, itemCtx, () => comment = null);
-        reqNewline || (reqNewline = lines.length > linesAtValue || str2.includes("\n"));
+        let str3 = stringify.stringify(item, itemCtx, () => comment = null);
+        reqNewline || (reqNewline = lines.length > linesAtValue || str3.includes("\n"));
         if (i < items.length - 1) {
-          str2 += ",";
+          str3 += ",";
         } else if (ctx.options.trailingComma) {
           if (ctx.options.lineWidth > 0) {
-            reqNewline || (reqNewline = lines.reduce((sum, line) => sum + line.length + 2, 2) + (str2.length + 2) > ctx.options.lineWidth);
+            reqNewline || (reqNewline = lines.reduce((sum, line) => sum + line.length + 2, 2) + (str3.length + 2) > ctx.options.lineWidth);
           }
           if (reqNewline) {
-            str2 += ",";
+            str3 += ",";
           }
         }
         if (comment)
-          str2 += stringifyComment.lineComment(str2, itemIndent, commentString(comment));
-        lines.push(str2);
+          str3 += stringifyComment.lineComment(str3, itemIndent, commentString(comment));
+        lines.push(str3);
         linesAtValue = lines.length;
       }
       const { start, end } = flowChars;
@@ -1985,11 +1985,11 @@ ${indent}${line}` : "\n";
           reqNewline = ctx.options.lineWidth > 0 && len > ctx.options.lineWidth;
         }
         if (reqNewline) {
-          let str2 = start;
+          let str3 = start;
           for (const line of lines)
-            str2 += line ? `
+            str3 += line ? `
 ${indentStep}${indent}${line}` : "\n";
-          return `${str2}
+          return `${str3}
 ${indent}${end}`;
         } else {
           return `${start}${fcPadding}${lines.join(" ")}${fcPadding}${end}`;
@@ -2321,7 +2321,7 @@ var require_string = __commonJS({
       identify: (value) => typeof value === "string",
       default: true,
       tag: "tag:yaml.org,2002:str",
-      resolve: (str2) => str2,
+      resolve: (str3) => str3,
       stringify(item, ctx, onComment, onChompKeep) {
         ctx = Object.assign({ actualString: true }, ctx);
         return stringifyString.stringifyString(item, ctx, onComment, onChompKeep);
@@ -2359,7 +2359,7 @@ var require_bool = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:bool",
       test: /^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,
-      resolve: (str2) => new Scalar.Scalar(str2[0] === "t" || str2[0] === "T"),
+      resolve: (str3) => new Scalar.Scalar(str3[0] === "t" || str3[0] === "T"),
       stringify({ source, value }, ctx) {
         if (source && boolTag.test.test(source)) {
           const sv = source[0] === "t" || source[0] === "T";
@@ -2411,7 +2411,7 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: (str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
+      resolve: (str3) => str3.slice(-3).toLowerCase() === "nan" ? NaN : str3[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -2420,7 +2420,7 @@ var require_float = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)[eE][-+]?[0-9]+$/,
-      resolve: (str2) => parseFloat(str2),
+      resolve: (str3) => parseFloat(str3),
       stringify(node) {
         const num = Number(node.value);
         return isFinite(num) ? num.toExponential() : stringifyNumber.stringifyNumber(node);
@@ -2431,11 +2431,11 @@ var require_float = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,
-      resolve(str2) {
-        const node = new Scalar.Scalar(parseFloat(str2));
-        const dot = str2.indexOf(".");
-        if (dot !== -1 && str2[str2.length - 1] === "0")
-          node.minFractionDigits = str2.length - dot - 1;
+      resolve(str3) {
+        const node = new Scalar.Scalar(parseFloat(str3));
+        const dot = str3.indexOf(".");
+        if (dot !== -1 && str3[str3.length - 1] === "0")
+          node.minFractionDigits = str3.length - dot - 1;
         return node;
       },
       stringify: stringifyNumber.stringifyNumber
@@ -2452,7 +2452,7 @@ var require_int = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
-    var intResolve = (str2, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2.substring(offset), radix);
+    var intResolve = (str3, offset, radix, { intAsBigInt }) => intAsBigInt ? BigInt(str3) : parseInt(str3.substring(offset), radix);
     function intStringify(node, radix, prefix) {
       const { value } = node;
       if (intIdentify(value) && value >= 0)
@@ -2465,7 +2465,7 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^0o[0-7]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 8, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 2, 8, opt),
       stringify: (node) => intStringify(node, 8, "0o")
     };
     var int = {
@@ -2473,7 +2473,7 @@ var require_int = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 0, 10, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 0, 10, opt),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -2482,7 +2482,7 @@ var require_int = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^0x[0-9a-fA-F]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 16, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 2, 16, opt),
       stringify: (node) => intStringify(node, 16, "0x")
     };
     exports.int = int;
@@ -2535,7 +2535,7 @@ var require_schema2 = __commonJS({
         identify: (value) => typeof value === "string",
         default: true,
         tag: "tag:yaml.org,2002:str",
-        resolve: (str2) => str2,
+        resolve: (str3) => str3,
         stringify: stringifyJSON
       },
       {
@@ -2552,7 +2552,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:bool",
         test: /^true$|^false$/,
-        resolve: (str2) => str2 === "true",
+        resolve: (str3) => str3 === "true",
         stringify: stringifyJSON
       },
       {
@@ -2560,7 +2560,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:int",
         test: /^-?(?:0|[1-9][0-9]*)$/,
-        resolve: (str2, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str2) : parseInt(str2, 10),
+        resolve: (str3, _onError, { intAsBigInt }) => intAsBigInt ? BigInt(str3) : parseInt(str3, 10),
         stringify: ({ value }) => intIdentify(value) ? value.toString() : JSON.stringify(value)
       },
       {
@@ -2568,7 +2568,7 @@ var require_schema2 = __commonJS({
         default: true,
         tag: "tag:yaml.org,2002:float",
         test: /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$/,
-        resolve: (str2) => parseFloat(str2),
+        resolve: (str3) => parseFloat(str3),
         stringify: stringifyJSON
       }
     ];
@@ -2576,9 +2576,9 @@ var require_schema2 = __commonJS({
       default: true,
       tag: "",
       test: /^/,
-      resolve(str2, onError) {
-        onError(`Unresolved plain scalar ${JSON.stringify(str2)}`);
-        return str2;
+      resolve(str3, onError) {
+        onError(`Unresolved plain scalar ${JSON.stringify(str3)}`);
+        return str3;
       }
     };
     var schema = [map.map, seq.seq].concat(jsonScalars, jsonError);
@@ -2610,10 +2610,10 @@ var require_binary = __commonJS({
         if (typeof node_buffer.Buffer === "function") {
           return node_buffer.Buffer.from(src, "base64");
         } else if (typeof atob === "function") {
-          const str2 = atob(src.replace(/[\n\r]/g, ""));
-          const buffer = new Uint8Array(str2.length);
-          for (let i = 0; i < str2.length; ++i)
-            buffer[i] = str2.charCodeAt(i);
+          const str3 = atob(src.replace(/[\n\r]/g, ""));
+          const buffer = new Uint8Array(str3.length);
+          for (let i = 0; i < str3.length; ++i)
+            buffer[i] = str3.charCodeAt(i);
           return buffer;
         } else {
           onError("This environment does not support reading binary tags; either Buffer or atob is required");
@@ -2624,28 +2624,28 @@ var require_binary = __commonJS({
         if (!value)
           return "";
         const buf = value;
-        let str2;
+        let str3;
         if (typeof node_buffer.Buffer === "function") {
-          str2 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
+          str3 = buf instanceof node_buffer.Buffer ? buf.toString("base64") : node_buffer.Buffer.from(buf.buffer).toString("base64");
         } else if (typeof btoa === "function") {
           let s = "";
           for (let i = 0; i < buf.length; ++i)
             s += String.fromCharCode(buf[i]);
-          str2 = btoa(s);
+          str3 = btoa(s);
         } else {
           throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");
         }
         type ?? (type = Scalar.Scalar.BLOCK_LITERAL);
         if (type !== Scalar.Scalar.QUOTE_DOUBLE) {
           const lineWidth = Math.max(ctx.options.lineWidth - ctx.indent.length, ctx.options.minContentWidth);
-          const n = Math.ceil(str2.length / lineWidth);
+          const n = Math.ceil(str3.length / lineWidth);
           const lines = new Array(n);
           for (let i = 0, o = 0; i < n; ++i, o += lineWidth) {
-            lines[i] = str2.substr(o, lineWidth);
+            lines[i] = str3.substr(o, lineWidth);
           }
-          str2 = lines.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
+          str3 = lines.join(type === Scalar.Scalar.BLOCK_LITERAL ? "\n" : " ");
         }
-        return stringifyString.stringifyString({ comment, type, value: str2 }, ctx, onComment, onChompKeep);
+        return stringifyString.stringifyString({ comment, type, value: str3 }, ctx, onComment, onChompKeep);
       }
     };
     exports.binary = binary;
@@ -2851,7 +2851,7 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,
-      resolve: (str2) => str2.slice(-3).toLowerCase() === "nan" ? NaN : str2[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
+      resolve: (str3) => str3.slice(-3).toLowerCase() === "nan" ? NaN : str3[0] === "-" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY,
       stringify: stringifyNumber.stringifyNumber
     };
     var floatExp = {
@@ -2860,7 +2860,7 @@ var require_float2 = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "EXP",
       test: /^[-+]?(?:[0-9][0-9_]*)?(?:\.[0-9_]*)?[eE][-+]?[0-9]+$/,
-      resolve: (str2) => parseFloat(str2.replace(/_/g, "")),
+      resolve: (str3) => parseFloat(str3.replace(/_/g, "")),
       stringify(node) {
         const num = Number(node.value);
         return isFinite(num) ? num.toExponential() : stringifyNumber.stringifyNumber(node);
@@ -2871,11 +2871,11 @@ var require_float2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:float",
       test: /^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,
-      resolve(str2) {
-        const node = new Scalar.Scalar(parseFloat(str2.replace(/_/g, "")));
-        const dot = str2.indexOf(".");
+      resolve(str3) {
+        const node = new Scalar.Scalar(parseFloat(str3.replace(/_/g, "")));
+        const dot = str3.indexOf(".");
         if (dot !== -1) {
-          const f2 = str2.substring(dot + 1).replace(/_/g, "");
+          const f2 = str3.substring(dot + 1).replace(/_/g, "");
           if (f2[f2.length - 1] === "0")
             node.minFractionDigits = f2.length;
         }
@@ -2895,34 +2895,34 @@ var require_int2 = __commonJS({
     "use strict";
     var stringifyNumber = require_stringifyNumber();
     var intIdentify = (value) => typeof value === "bigint" || Number.isInteger(value);
-    function intResolve(str2, offset, radix, { intAsBigInt }) {
-      const sign = str2[0];
+    function intResolve(str3, offset, radix, { intAsBigInt }) {
+      const sign = str3[0];
       if (sign === "-" || sign === "+")
         offset += 1;
-      str2 = str2.substring(offset).replace(/_/g, "");
+      str3 = str3.substring(offset).replace(/_/g, "");
       if (intAsBigInt) {
         switch (radix) {
           case 2:
-            str2 = `0b${str2}`;
+            str3 = `0b${str3}`;
             break;
           case 8:
-            str2 = `0o${str2}`;
+            str3 = `0o${str3}`;
             break;
           case 16:
-            str2 = `0x${str2}`;
+            str3 = `0x${str3}`;
             break;
         }
-        const n2 = BigInt(str2);
+        const n2 = BigInt(str3);
         return sign === "-" ? BigInt(-1) * n2 : n2;
       }
-      const n = parseInt(str2, radix);
+      const n = parseInt(str3, radix);
       return sign === "-" ? -1 * n : n;
     }
     function intStringify(node, radix, prefix) {
       const { value } = node;
       if (intIdentify(value)) {
-        const str2 = value.toString(radix);
-        return value < 0 ? "-" + prefix + str2.substr(1) : prefix + str2;
+        const str3 = value.toString(radix);
+        return value < 0 ? "-" + prefix + str3.substr(1) : prefix + str3;
       }
       return stringifyNumber.stringifyNumber(node);
     }
@@ -2932,7 +2932,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "BIN",
       test: /^[-+]?0b[0-1_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 2, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 2, 2, opt),
       stringify: (node) => intStringify(node, 2, "0b")
     };
     var intOct = {
@@ -2941,7 +2941,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "OCT",
       test: /^[-+]?0[0-7_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 1, 8, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 1, 8, opt),
       stringify: (node) => intStringify(node, 8, "0")
     };
     var int = {
@@ -2949,7 +2949,7 @@ var require_int2 = __commonJS({
       default: true,
       tag: "tag:yaml.org,2002:int",
       test: /^[-+]?[0-9][0-9_]*$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 0, 10, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 0, 10, opt),
       stringify: stringifyNumber.stringifyNumber
     };
     var intHex = {
@@ -2958,7 +2958,7 @@ var require_int2 = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "HEX",
       test: /^[-+]?0x[0-9a-fA-F_]+$/,
-      resolve: (str2, _onError, opt) => intResolve(str2, 2, 16, opt),
+      resolve: (str3, _onError, opt) => intResolve(str3, 2, 16, opt),
       stringify: (node) => intStringify(node, 16, "0x")
     };
     exports.int = int;
@@ -3062,9 +3062,9 @@ var require_timestamp = __commonJS({
   "node_modules/yaml/dist/schema/yaml-1.1/timestamp.js"(exports) {
     "use strict";
     var stringifyNumber = require_stringifyNumber();
-    function parseSexagesimal(str2, asBigInt) {
-      const sign = str2[0];
-      const parts = sign === "-" || sign === "+" ? str2.substring(1) : str2;
+    function parseSexagesimal(str3, asBigInt) {
+      const sign = str3[0];
+      const parts = sign === "-" || sign === "+" ? str3.substring(1) : str3;
       const num = (n) => asBigInt ? BigInt(n) : Number(n);
       const res = parts.replace(/_/g, "").split(":").reduce((res2, p) => res2 * num(60) + num(p), num(0));
       return sign === "-" ? num(-1) * res : res;
@@ -3101,7 +3101,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:int",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+$/,
-      resolve: (str2, _onError, { intAsBigInt }) => parseSexagesimal(str2, intAsBigInt),
+      resolve: (str3, _onError, { intAsBigInt }) => parseSexagesimal(str3, intAsBigInt),
       stringify: stringifySexagesimal
     };
     var floatTime = {
@@ -3110,7 +3110,7 @@ var require_timestamp = __commonJS({
       tag: "tag:yaml.org,2002:float",
       format: "TIME",
       test: /^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*$/,
-      resolve: (str2) => parseSexagesimal(str2, false),
+      resolve: (str3) => parseSexagesimal(str3, false),
       stringify: stringifySexagesimal
     };
     var timestamp = {
@@ -3121,8 +3121,8 @@ var require_timestamp = __commonJS({
       // may be omitted altogether, resulting in a date format. In such a case, the time part is
       // assumed to be 00:00:00Z (start of day, UTC).
       test: RegExp("^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:(?:t|T|[ \\t]+)([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}(\\.[0-9]+)?)(?:[ \\t]*(Z|[-+][012]?[0-9](?::[0-9]{2})?))?)?$"),
-      resolve(str2) {
-        const match = str2.match(timestamp.test);
+      resolve(str3) {
+        const match = str3.match(timestamp.test);
         if (!match)
           throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");
         const [, year, month, day, hour, minute, second] = match.map(Number);
@@ -3473,9 +3473,9 @@ var require_Document = __commonJS({
           this.contents.add(value);
       }
       /** Adds a value to the document. */
-      addIn(path8, value) {
+      addIn(path9, value) {
         if (assertCollection(this.contents))
-          this.contents.addIn(path8, value);
+          this.contents.addIn(path9, value);
       }
       /**
        * Create a new `Alias` node, ensuring that the target `node` has the required anchor.
@@ -3550,14 +3550,14 @@ var require_Document = __commonJS({
        * Removes a value from the document.
        * @returns `true` if the item was found and removed.
        */
-      deleteIn(path8) {
-        if (Collection.isEmptyPath(path8)) {
+      deleteIn(path9) {
+        if (Collection.isEmptyPath(path9)) {
           if (this.contents == null)
             return false;
           this.contents = null;
           return true;
         }
-        return assertCollection(this.contents) ? this.contents.deleteIn(path8) : false;
+        return assertCollection(this.contents) ? this.contents.deleteIn(path9) : false;
       }
       /**
        * Returns item at `key`, or `undefined` if not found. By default unwraps
@@ -3572,10 +3572,10 @@ var require_Document = __commonJS({
        * scalar values from their surrounding node; to disable set `keepScalar` to
        * `true` (collections are always returned intact).
        */
-      getIn(path8, keepScalar) {
-        if (Collection.isEmptyPath(path8))
+      getIn(path9, keepScalar) {
+        if (Collection.isEmptyPath(path9))
           return !keepScalar && identity.isScalar(this.contents) ? this.contents.value : this.contents;
-        return identity.isCollection(this.contents) ? this.contents.getIn(path8, keepScalar) : void 0;
+        return identity.isCollection(this.contents) ? this.contents.getIn(path9, keepScalar) : void 0;
       }
       /**
        * Checks if the document includes a value with the key `key`.
@@ -3586,10 +3586,10 @@ var require_Document = __commonJS({
       /**
        * Checks if the document includes a value at `path`.
        */
-      hasIn(path8) {
-        if (Collection.isEmptyPath(path8))
+      hasIn(path9) {
+        if (Collection.isEmptyPath(path9))
           return this.contents !== void 0;
-        return identity.isCollection(this.contents) ? this.contents.hasIn(path8) : false;
+        return identity.isCollection(this.contents) ? this.contents.hasIn(path9) : false;
       }
       /**
        * Sets a value in this document. For `!!set`, `value` needs to be a
@@ -3606,13 +3606,13 @@ var require_Document = __commonJS({
        * Sets a value in this document. For `!!set`, `value` needs to be a
        * boolean to add/remove the item from the set.
        */
-      setIn(path8, value) {
-        if (Collection.isEmptyPath(path8)) {
+      setIn(path9, value) {
+        if (Collection.isEmptyPath(path9)) {
           this.contents = value;
         } else if (this.contents == null) {
-          this.contents = Collection.collectionFromPath(this.schema, Array.from(path8), value);
+          this.contents = Collection.collectionFromPath(this.schema, Array.from(path9), value);
         } else if (assertCollection(this.contents)) {
-          this.contents.setIn(path8, value);
+          this.contents.setIn(path9, value);
         }
       }
       /**
@@ -5573,9 +5573,9 @@ var require_cst_visit = __commonJS({
     visit.BREAK = BREAK;
     visit.SKIP = SKIP2;
     visit.REMOVE = REMOVE;
-    visit.itemAtPath = (cst, path8) => {
+    visit.itemAtPath = (cst, path9) => {
       let item = cst;
-      for (const [field, index] of path8) {
+      for (const [field, index] of path9) {
         const tok = item?.[field];
         if (tok && "items" in tok) {
           item = tok.items[index];
@@ -5584,23 +5584,23 @@ var require_cst_visit = __commonJS({
       }
       return item;
     };
-    visit.parentCollection = (cst, path8) => {
-      const parent = visit.itemAtPath(cst, path8.slice(0, -1));
-      const field = path8[path8.length - 1][0];
+    visit.parentCollection = (cst, path9) => {
+      const parent = visit.itemAtPath(cst, path9.slice(0, -1));
+      const field = path9[path9.length - 1][0];
       const coll = parent?.[field];
       if (coll && "items" in coll)
         return coll;
       throw new Error("Parent collection not found");
     };
-    function _visit(path8, item, visitor) {
-      let ctrl = visitor(item, path8);
+    function _visit(path9, item, visitor) {
+      let ctrl = visitor(item, path9);
       if (typeof ctrl === "symbol")
         return ctrl;
       for (const field of ["key", "value"]) {
         const token = item[field];
         if (token && "items" in token) {
           for (let i = 0; i < token.items.length; ++i) {
-            const ci = _visit(Object.freeze(path8.concat([[field, i]])), token.items[i], visitor);
+            const ci = _visit(Object.freeze(path9.concat([[field, i]])), token.items[i], visitor);
             if (typeof ci === "number")
               i = ci - 1;
             else if (ci === BREAK)
@@ -5611,10 +5611,10 @@ var require_cst_visit = __commonJS({
             }
           }
           if (typeof ctrl === "function" && field === "key")
-            ctrl = ctrl(item, path8);
+            ctrl = ctrl(item, path9);
         }
       }
-      return typeof ctrl === "function" ? ctrl(item, path8) : ctrl;
+      return typeof ctrl === "function" ? ctrl(item, path9) : ctrl;
     }
     exports.visit = visit;
   }
@@ -6349,15 +6349,15 @@ var require_parser = __commonJS({
     var node_process = __require("process");
     var cst = require_cst();
     var lexer = require_lexer();
-    function includesToken(list2, type) {
-      for (let i = 0; i < list2.length; ++i)
-        if (list2[i].type === type)
+    function includesToken(list3, type) {
+      for (let i = 0; i < list3.length; ++i)
+        if (list3[i].type === type)
           return true;
       return false;
     }
-    function findNonEmptyIndex(list2) {
-      for (let i = 0; i < list2.length; ++i) {
-        switch (list2[i].type) {
+    function findNonEmptyIndex(list3) {
+      for (let i = 0; i < list3.length; ++i) {
+        switch (list3[i].type) {
           case "space":
           case "comment":
           case "newline":
@@ -6916,14 +6916,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs8 = this.flowScalar(this.type);
+              const fs9 = this.flowScalar(this.type);
               if (atNextItem || it.value) {
-                map.items.push({ start, key: fs8, sep: [] });
+                map.items.push({ start, key: fs9, sep: [] });
                 this.onKeyLine = true;
               } else if (it.sep) {
-                this.stack.push(fs8);
+                this.stack.push(fs9);
               } else {
-                Object.assign(it, { key: fs8, sep: [] });
+                Object.assign(it, { key: fs9, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -7051,13 +7051,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs8 = this.flowScalar(this.type);
+              const fs9 = this.flowScalar(this.type);
               if (!it || it.value)
-                fc.items.push({ start: [], key: fs8, sep: [] });
+                fc.items.push({ start: [], key: fs9, sep: [] });
               else if (it.sep)
-                this.stack.push(fs8);
+                this.stack.push(fs9);
               else
-                Object.assign(it, { key: fs8, sep: [] });
+                Object.assign(it, { key: fs9, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -7398,13 +7398,13 @@ var require_buffer_util = __commonJS({
     } = __require("util");
     var { EMPTY_BUFFER } = require_constants();
     var FastBuffer = Buffer[Symbol.species];
-    function concat(list2, totalLength) {
-      if (list2.length === 0) return EMPTY_BUFFER;
-      if (list2.length === 1) return list2[0];
+    function concat(list3, totalLength) {
+      if (list3.length === 0) return EMPTY_BUFFER;
+      if (list3.length === 1) return list3[0];
       const target = Buffer.allocUnsafe(totalLength);
       let offset = 0;
-      for (let i = 0; i < list2.length; i++) {
-        const buf = list2[i];
+      for (let i = 0; i < list3.length; i++) {
+        const buf = list3[i];
         target.set(buf, offset);
         offset += buf.length;
       }
@@ -9212,14 +9212,14 @@ var require_sender = __commonJS({
        * @param {Function} [cb] Callback
        * @private
        */
-      sendFrame(list2, cb) {
-        if (list2.length === 2) {
+      sendFrame(list3, cb) {
+        if (list3.length === 2) {
           this._socket.cork();
-          this._socket.write(list2[0]);
-          this._socket.write(list2[1], cb);
+          this._socket.write(list3[0]);
+          this._socket.write(list3[1], cb);
           this._socket.uncork();
         } else {
-          this._socket.write(list2[0], cb);
+          this._socket.write(list3[0], cb);
         }
       }
     };
@@ -11111,7 +11111,7 @@ var require_websocket_server = __commonJS({
 });
 
 // packages/server/src/index.ts
-import fs7 from "node:fs";
+import fs8 from "node:fs";
 
 // packages/shared/src/types.ts
 var THEMES = ["modern", "vikings", "fantasy", "renaissance", "futuristic"];
@@ -12067,10 +12067,10 @@ var paths = {
 
 // packages/server/src/server.ts
 import { timingSafeEqual } from "node:crypto";
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 import http from "node:http";
 import os3 from "node:os";
-import path7 from "node:path";
+import path8 from "node:path";
 
 // node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream(), 1);
@@ -12548,17 +12548,17 @@ function listPlugins() {
   if (pluginCache && Date.now() - pluginCache.at < 6e4) return Promise.resolve(pluginCache.list);
   const parse = (stdout) => {
     try {
-      const list2 = JSON.parse(stdout);
-      return Array.isArray(list2) ? list2.filter((p) => p && typeof p.id === "string") : [];
+      const list3 = JSON.parse(stdout);
+      return Array.isArray(list3) ? list3.filter((p) => p && typeof p.id === "string") : [];
     } catch {
       return [];
     }
   };
   const opts = { windowsHide: true, timeout: 2e4 };
   return new Promise((resolve) => {
-    const done = (list2) => {
-      pluginCache = { at: Date.now(), list: list2 };
-      resolve(list2);
+    const done = (list3) => {
+      pluginCache = { at: Date.now(), list: list3 };
+      resolve(list3);
     };
     execFile("claude", ["plugin", "list", "--json"], opts, (err, stdout) => {
       if (!err) return done(parse(stdout));
@@ -12788,8 +12788,8 @@ var EDIT_TOOLS = /* @__PURE__ */ new Set(["Edit", "Write", "NotebookEdit", "Mult
 function readPermissions(file) {
   try {
     const p = JSON.parse(fs3.readFileSync(file, "utf8"))?.permissions ?? {};
-    const list2 = (v) => Array.isArray(v) ? v.map(String) : [];
-    return { allow: list2(p.allow), ask: list2(p.ask), deny: list2(p.deny), defaultMode: typeof p.defaultMode === "string" ? p.defaultMode : void 0 };
+    const list3 = (v) => Array.isArray(v) ? v.map(String) : [];
+    return { allow: list3(p.allow), ask: list3(p.ask), deny: list3(p.deny), defaultMode: typeof p.defaultMode === "string" ? p.defaultMode : void 0 };
   } catch {
     return { allow: [], ask: [], deny: [] };
   }
@@ -12812,19 +12812,262 @@ function permissionLevels(project) {
   };
 }
 
-// packages/server/src/mcpServers.ts
+// packages/server/src/builder.ts
 import { spawn as spawn3 } from "node:child_process";
+import crypto4 from "node:crypto";
 import fs4 from "node:fs";
-import os2 from "node:os";
 import path5 from "node:path";
+var MODELS = ["", "sonnet", "opus", "haiku", "fable"];
+var EFFORTS2 = ["", "low", "medium", "high", "xhigh", "max"];
+var PERMISSION_MODES3 = ["", "default", "acceptEdits", "auto", "dontAsk", "plan"];
+var AGENT_FIELDS = ["displayName", "id", "extends", "description", "kind", "room", "color", "model", "effort", "toolsAdd", "toolsRemove", "skills", "mcpServers", "isolation", "permissionMode", "prompt"];
+var SKILL_FIELDS = ["name", "description", "instructions", "allowedTools", "shouldTrigger", "shouldNotTrigger"];
+var str2 = (description, extra = {}) => ({ type: "string", description, ...extra });
+var list2 = (description) => ({ type: "array", items: { type: "string" }, description });
+var reasons = (fields) => ({
+  type: "object",
+  description: 'One short sentence per field you set or changed, saying why ("" for fields you left alone).',
+  properties: Object.fromEntries(fields.map((f2) => [f2, { type: "string" }])),
+  required: fields,
+  additionalProperties: false
+});
+var AGENT_SCHEMA = {
+  type: "object",
+  properties: {
+    note: str2("To the EM, 1-3 plain sentences: what you based the agent on and what you changed this time."),
+    agent: {
+      type: "object",
+      properties: {
+        displayName: str2("Human name, e.g. Postgres Migrator"),
+        id: str2("lowercase-dashed id, e.g. postgres-migrator"),
+        extends: str2('id of the roster template it builds on, or ""'),
+        description: str2("When Claude should delegate to this agent (Claude reads it to decide)"),
+        kind: str2("worker, reviewer or lead", { enum: ["worker", "reviewer", "lead"] }),
+        room: str2('room id where it sits, or "" to inherit'),
+        color: str2('color, or "" to inherit', { enum: ["", ...CLAUDE_COLORS] }),
+        model: str2('"" to inherit, or sonnet / opus / haiku / fable', { enum: MODELS }),
+        effort: str2('"" to inherit, or an effort level', { enum: EFFORTS2 }),
+        toolsAdd: list2("tools added on top of the parent's (exact names)"),
+        toolsRemove: list2("inherited tools this agent drops"),
+        skills: list2("skill names it adds"),
+        mcpServers: list2("MCP server names it adds"),
+        isolation: { type: "boolean", description: "true: works in its own git worktree" },
+        permissionMode: str2('"" to inherit, or a permission mode', { enum: PERMISSION_MODES3 }),
+        prompt: str2("This agent's own instructions (the parent's are inherited): short rules in the second person")
+      },
+      required: AGENT_FIELDS,
+      additionalProperties: false
+    },
+    reasons: reasons(AGENT_FIELDS)
+  },
+  required: ["note", "agent", "reasons"],
+  additionalProperties: false
+};
+var SKILL_SCHEMA = {
+  type: "object",
+  properties: {
+    note: str2("To the EM, 1-3 plain sentences: what you drafted or changed."),
+    skill: {
+      type: "object",
+      properties: {
+        name: str2("lowercase-dashed name, e.g. release-notes"),
+        description: str2("When to use: Claude reads this to decide whether to load the skill"),
+        instructions: str2("The skill's instructions in markdown, usually a short title and numbered steps; no examples section"),
+        allowedTools: list2("tools the skill may use without asking while loaded (exact names)"),
+        shouldTrigger: list2("2-3 example requests that should load this skill"),
+        shouldNotTrigger: list2("1 example request that looks similar but should not")
+      },
+      required: SKILL_FIELDS,
+      additionalProperties: false
+    },
+    reasons: reasons(["name", "description", "instructions", "allowedTools", "triggers"])
+  },
+  required: ["note", "skill", "reasons"],
+  additionalProperties: false
+};
+var AGENT_SYSTEM = `You help an Engineering Manager (the EM) build Claude Code subagents for their team in Claude Workspace.
+An agent is a template: it can extend another template and then inherits its tools, skills, MCP servers, model and instructions; it adds or removes on top.
+Rules:
+- Answer only through the structured output.
+- Build on what exists: prefer extending a fitting base template from the roster; use only tool, skill and MCP server names from the catalog unless the EM names others.
+- On a follow-up, change only what the EM asked for (and what that requires); keep every other field exactly as in the current draft.
+- Model: leave it "" (inherit) unless the EM asks or the job clearly calls for one: haiku for fast routine work, opus for deep reasoning.
+- Read-only roles (reviewers) drop Edit and Write. Risky roles that change code can work in their own git worktree.
+- Instructions: a few short rules in the second person, no preamble, nothing the parent already says.
+- The description says when Claude should hand work to this agent.`;
+var SKILL_SYSTEM = `You help an Engineering Manager (the EM) write Claude Code skills: a SKILL.md with a "when to use" description and instructions Claude loads when a request matches.
+Rules:
+- Answer only through the structured output.
+- On a follow-up, change only what the EM asked for (and what that requires); keep every other field exactly as in the current draft.
+- The description is specific enough that Claude loads the skill for the right requests and not for near misses.
+- Instructions: a short markdown title and numbered steps in plain words; no examples section (examples go in shouldTrigger / shouldNotTrigger).
+- allowedTools: only what the steps need, using names from the catalog.`;
+function builderPrompt(req) {
+  const c = req.context ?? {};
+  const sections = [];
+  if (req.kind === "agent") {
+    sections.push(`## Roster (templates that exist)
+${JSON.stringify(c.roster ?? [], null, 0)}`);
+    sections.push(`## Rooms
+${JSON.stringify(c.rooms ?? [])}`);
+  }
+  sections.push(`## Catalog
+Built-in tools: ${(c.builtInTools ?? []).join(", ")}
+Script tools (use as mcp__plugin_claude-office_office__<name>): ${JSON.stringify(c.scripts ?? [])}
+MCP servers and their tools (use as mcp__<server>__<tool>): ${JSON.stringify(c.mcp ?? [])}
+Skills: ${JSON.stringify(c.skills ?? [])}`);
+  sections.push(`## Current draft
+${req.draft ? JSON.stringify(req.draft, null, 0) : "(none yet: this is the first draft)"}`);
+  const history = req.messages.slice(0, -1).map((m) => `${m.role === "user" ? "EM" : "You"}: ${m.text}`);
+  if (history.length) sections.push(`## Conversation so far
+${history.join("\n")}`);
+  sections.push(`## The EM's newest message
+${req.messages[req.messages.length - 1]?.text ?? ""}`);
+  return sections.join("\n\n");
+}
+var slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+var strings = (v) => Array.isArray(v) ? [...new Set(v.map(String).map((x) => x.trim()).filter(Boolean))] : [];
+function normalizeAgent(raw, ctx = {}) {
+  const ids = new Set((ctx.roster ?? []).map((r) => r.id));
+  const rooms = new Set((ctx.rooms ?? []).map((r) => r.id));
+  const pick = (v, allowed) => typeof v === "string" && v && allowed.includes(v) ? v : void 0;
+  const id = slug(String(raw.id || raw.displayName || "new-agent")) || "new-agent";
+  const add = strings(raw.toolsAdd);
+  const remove = strings(raw.toolsRemove);
+  const t = {
+    id,
+    displayName: String(raw.displayName || id).trim().slice(0, 60),
+    extends: typeof raw.extends === "string" && ids.has(raw.extends) && raw.extends !== id ? raw.extends : void 0,
+    description: String(raw.description ?? "").trim() || void 0,
+    kind: pick(raw.kind, ["worker", "reviewer", "lead"]),
+    room: typeof raw.room === "string" && rooms.has(raw.room) ? raw.room : void 0,
+    color: pick(raw.color, CLAUDE_COLORS),
+    model: pick(raw.model, MODELS),
+    effort: pick(raw.effort, EFFORTS2),
+    tools: add.length || remove.length ? { add, remove } : void 0,
+    skills: strings(raw.skills).length ? strings(raw.skills) : void 0,
+    mcpServers: strings(raw.mcpServers).length ? strings(raw.mcpServers) : void 0,
+    isolation: raw.isolation === true ? "worktree" : void 0,
+    permissionMode: pick(raw.permissionMode, PERMISSION_MODES3),
+    prompt: String(raw.prompt ?? "").trim() || void 0
+  };
+  return Object.fromEntries(Object.entries(t).filter(([, v]) => v !== void 0));
+}
+function normalizeSkill(raw) {
+  const name = slug(String(raw.name || "new-skill")).slice(0, 64);
+  return {
+    name: SKILL_NAME_RE.test(name) ? name : "new-skill",
+    description: String(raw.description ?? "").trim(),
+    instructions: String(raw.instructions ?? "").trim(),
+    allowedTools: strings(raw.allowedTools),
+    shouldTrigger: strings(raw.shouldTrigger).slice(0, 5),
+    shouldNotTrigger: strings(raw.shouldNotTrigger).slice(0, 3)
+  };
+}
+var runClaudeHeadless = (args, input, opts) => new Promise((resolve, reject) => {
+  const start = (cmd, argv, fallback) => {
+    const child = spawn3(cmd, argv, { cwd: opts.cwd, env: cleanEnv(process.env), shell: false, windowsHide: true });
+    let stdout = "";
+    let stderr = "";
+    let settled = false;
+    const finish = (fn) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      opts.signal?.removeEventListener("abort", onAbort);
+      fn();
+    };
+    const onAbort = () => {
+      child.kill();
+      finish(() => reject(new CatalogError(499, "stopped")));
+    };
+    const timer = setTimeout(() => {
+      child.kill();
+      finish(() => reject(new CatalogError(504, `Claude took longer than ${Math.round(opts.timeoutMs / 1e3)} s`)));
+    }, opts.timeoutMs);
+    opts.signal?.addEventListener("abort", onAbort);
+    child.stdout.on("data", (d) => stdout += d);
+    child.stderr.on("data", (d) => stderr += d);
+    child.on("error", (e) => {
+      if (fallback && process.platform === "win32" && e.code === "ENOENT") {
+        settled = true;
+        clearTimeout(timer);
+        opts.signal?.removeEventListener("abort", onAbort);
+        return start("cmd.exe", ["/d", "/s", "/c", "claude", ...argv], false);
+      }
+      finish(() => reject(new CatalogError(502, `couldn't run claude: ${e.code ?? e.message}`)));
+    });
+    child.on("close", (code) => finish(() => code === 0 || stdout.trim().startsWith("{") ? resolve(stdout) : reject(new CatalogError(502, (stderr || stdout).trim().slice(0, 400) || `claude exited with ${code}`))));
+    child.stdin.end(input);
+  };
+  start("claude", args, true);
+});
+async function draftWithClaude(req, opts = {}) {
+  if (req.kind !== "agent" && req.kind !== "skill") throw new CatalogError(400, "kind must be agent or skill");
+  if (!req.messages?.length || !req.messages[req.messages.length - 1].text?.trim()) throw new CatalogError(400, "say what you need first");
+  const cwd = path5.join(dataDir, "builder");
+  fs4.mkdirSync(cwd, { recursive: true });
+  const sessionId = crypto4.randomUUID();
+  opts.onSession?.(sessionId);
+  const schema = req.kind === "agent" ? AGENT_SCHEMA : SKILL_SCHEMA;
+  const systemFile = path5.join(cwd, `${req.kind}-system.md`);
+  const settingsFile = path5.join(cwd, "settings.json");
+  fs4.writeFileSync(systemFile, req.kind === "agent" ? AGENT_SYSTEM : SKILL_SYSTEM);
+  fs4.writeFileSync(settingsFile, JSON.stringify({ disableAllHooks: true }));
+  const args = [
+    "-p",
+    "--model",
+    opts.model ?? "opus",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--session-id",
+    sessionId,
+    // No hooks: the draft run must not show up as a floor or trigger the EM's own hooks.
+    "--settings",
+    settingsFile,
+    "--output-format",
+    "json",
+    "--system-prompt-file",
+    systemFile,
+    "--json-schema",
+    JSON.stringify(schema)
+  ];
+  const started = Date.now();
+  const stdout = await (opts.run ?? runClaudeHeadless)(args, builderPrompt(req), { cwd, signal: opts.signal, timeoutMs: 18e4 });
+  let out;
+  try {
+    out = JSON.parse(stdout);
+  } catch {
+    throw new CatalogError(502, "Claude's answer wasn't JSON");
+  }
+  if (out.is_error) throw new CatalogError(502, String(out.result || out.api_error_status || "Claude couldn't draft this").slice(0, 400));
+  let body = out.structured_output;
+  if (!body && typeof out.result === "string") {
+    try {
+      body = JSON.parse(out.result.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+    } catch {
+    }
+  }
+  if (!body || typeof body !== "object") throw new CatalogError(502, "Claude didn't return a draft");
+  const draft = req.kind === "agent" ? normalizeAgent(body.agent ?? {}, req.context) : normalizeSkill(body.skill ?? {});
+  const reasonsOut = Object.fromEntries(Object.entries(body.reasons ?? {}).filter(([, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [k, String(v).trim()]));
+  return { note: String(body.note ?? "").trim(), draft, reasons: reasonsOut, ms: Date.now() - started };
+}
+
+// packages/server/src/mcpServers.ts
+import { spawn as spawn4 } from "node:child_process";
+import fs5 from "node:fs";
+import os2 from "node:os";
+import path6 from "node:path";
 var MCP_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 var SECRET_KEY = /token|secret|password|passwd|api[_-]?key|private|credential|auth|pat$|^pat|cookie|session/i;
 var isSecretKey = (key) => SECRET_KEY.test(key);
 var mask = (v) => /^\$\{[^}]+\}$/.test(v) ? v : `\u2022\u2022\u2022\u2022${v.slice(-4)}`;
-var claudeJsonPath = () => process.env.CLAUDE_CONFIG_DIR ? path5.join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : path5.join(os2.homedir(), ".claude.json");
+var claudeJsonPath = () => process.env.CLAUDE_CONFIG_DIR ? path6.join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : path6.join(os2.homedir(), ".claude.json");
 function readJson2(file) {
   try {
-    return JSON.parse(fs4.readFileSync(file, "utf8"));
+    return JSON.parse(fs5.readFileSync(file, "utf8"));
   } catch {
     return void 0;
   }
@@ -12839,18 +13082,18 @@ async function readMcpConfigs(project, plugins = listPlugins) {
   const global = readJson2(claudeJsonPath());
   add(global?.mcpServers, "user");
   if (project) {
-    add(readJson2(path5.join(project, ".mcp.json"))?.mcpServers, "project");
+    add(readJson2(path6.join(project, ".mcp.json"))?.mcpServers, "project");
     const projects = global?.projects ?? {};
-    const key = Object.keys(projects).find((k) => path5.resolve(k).toLowerCase() === path5.resolve(project).toLowerCase());
+    const key = Object.keys(projects).find((k) => path6.resolve(k).toLowerCase() === path6.resolve(project).toLowerCase());
     if (key) add(projects[key]?.mcpServers, "local");
   }
   const pluginRoots = /* @__PURE__ */ new Map([[pluginRoot, "claude-office"]]);
   for (const p of await plugins()) if (p.installPath && p.enabled !== false) pluginRoots.set(p.installPath, p.id.split("@")[0]);
   const seen = /* @__PURE__ */ new Set();
   for (const [root, id] of pluginRoots) {
-    if (seen.has(path5.resolve(root).toLowerCase())) continue;
-    seen.add(path5.resolve(root).toLowerCase());
-    const file = readJson2(path5.join(root, ".mcp.json"));
+    if (seen.has(path6.resolve(root).toLowerCase())) continue;
+    seen.add(path6.resolve(root).toLowerCase());
+    const file = readJson2(path6.join(root, ".mcp.json"));
     add(file?.mcpServers ?? file, "plugin", id, root);
   }
   return out;
@@ -12896,7 +13139,7 @@ async function testMcpServer(config, opts) {
   }
 }
 var INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-workspace", version: OFFICE_VERSION } };
-var toolsOf = (list2) => list2.map((t) => ({ name: String(t.name), description: t.description ? String(t.description).split("\n")[0].slice(0, 160) : void 0, readOnly: t.annotations?.readOnlyHint === true }));
+var toolsOf = (list3) => list3.map((t) => ({ name: String(t.name), description: t.description ? String(t.description).split("\n")[0].slice(0, 160) : void 0, readOnly: t.annotations?.readOnlyHint === true }));
 var cmdQuote2 = (a) => /[\s,;=]/.test(a) || a === "" ? `"${a}"` : a;
 function testStdio(config, extra, cwd, timeoutMs) {
   const command = expand(config.command ?? "", extra);
@@ -12906,7 +13149,7 @@ function testStdio(config, extra, cwd, timeoutMs) {
   const attempt = (cmd, argv, fallback) => new Promise((resolve) => {
     let child;
     try {
-      child = spawn3(cmd, argv, { cwd, env, shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
+      child = spawn4(cmd, argv, { cwd, env, shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
     } catch (e) {
       return resolve(retry(e));
     }
@@ -13029,7 +13272,7 @@ async function testSse(config, extra, timeoutMs) {
 }
 var runClaudeCli = (args, opts) => {
   const run = (cmd, argv, fallback) => new Promise((resolve) => {
-    const child = spawn3(cmd, argv, { cwd: opts.cwd, env: cleanEnv(process.env), shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
+    const child = spawn4(cmd, argv, { cwd: opts.cwd, env: cleanEnv(process.env), shell: false, windowsHide: true, windowsVerbatimArguments: cmd === "cmd.exe" });
     let stdout = "";
     let stderr = "";
     const timer = setTimeout(() => child.kill(), 6e4);
@@ -13085,9 +13328,9 @@ async function removeMcpServer(cli, name, scope, project) {
   if (file) setToolLevels(file, name, {}, true);
 }
 function settingsFileFor(scope, project) {
-  if (scope === "user") return path5.join(claudeDir, "settings.json");
+  if (scope === "user") return path6.join(claudeDir, "settings.json");
   if (!project) throw new CatalogError(400, "open a floor first");
-  return path5.join(project, ".claude", scope === "local" ? "settings.local.json" : "settings.json");
+  return path6.join(project, ".claude", scope === "local" ? "settings.local.json" : "settings.json");
 }
 var trackFile = () => paths.permissions;
 var toolId = (server, tool) => `mcp__${server}__${tool}`;
@@ -13095,8 +13338,8 @@ function toolLevels(file, server) {
   const p = readJson2(file)?.permissions ?? {};
   const out = {};
   const prefix = `mcp__${server}__`;
-  for (const [list2, level] of [["allow", "allowed"], ["ask", "asks"], ["deny", "hidden"]])
-    for (const e of Array.isArray(p[list2]) ? p[list2] : []) if (typeof e === "string" && e.startsWith(prefix)) out[e.slice(prefix.length)] = level;
+  for (const [list3, level] of [["allow", "allowed"], ["ask", "asks"], ["deny", "hidden"]])
+    for (const e of Array.isArray(p[list3]) ? p[list3] : []) if (typeof e === "string" && e.startsWith(prefix)) out[e.slice(prefix.length)] = level;
   return out;
 }
 function setToolLevels(file, server, levels, clearAll = false) {
@@ -13105,15 +13348,15 @@ function setToolLevels(file, server, levels, clearAll = false) {
   const settings = readJson2(file) ?? {};
   const perms = settings.permissions ??= {};
   const lists = { allow: perms.allow ??= [], ask: perms.ask ??= [], deny: perms.deny ??= [] };
-  const drop = (list2, entry) => {
-    if (!mine.has(`${list2}:${entry}`)) return;
-    lists[list2].splice(0, lists[list2].length, ...lists[list2].filter((e) => e !== entry));
-    mine.delete(`${list2}:${entry}`);
+  const drop = (list3, entry) => {
+    if (!mine.has(`${list3}:${entry}`)) return;
+    lists[list3].splice(0, lists[list3].length, ...lists[list3].filter((e) => e !== entry));
+    mine.delete(`${list3}:${entry}`);
   };
   const tools = clearAll ? [...mine].filter((m) => m.split(":")[1]?.startsWith(`mcp__${server}__`)).map((m) => m.split(":")[1].slice(`mcp__${server}__`.length)) : Object.keys(levels);
   for (const tool of new Set(tools)) {
     const entry = toolId(server, tool);
-    for (const list2 of ["allow", "ask", "deny"]) drop(list2, entry);
+    for (const list3 of ["allow", "ask", "deny"]) drop(list3, entry);
     if (clearAll) continue;
     const target = levels[tool] === "allowed" ? "allow" : levels[tool] === "hidden" ? "deny" : null;
     if (target && !lists[target].includes(entry)) {
@@ -13123,44 +13366,44 @@ function setToolLevels(file, server, levels, clearAll = false) {
   }
   for (const k of ["allow", "ask", "deny"]) if (!lists[k].length) delete perms[k];
   if (!Object.keys(perms).length) delete settings.permissions;
-  fs4.mkdirSync(path5.dirname(file), { recursive: true });
+  fs5.mkdirSync(path6.dirname(file), { recursive: true });
   writeFileAtomic(file, JSON.stringify(settings, null, 2) + "\n");
   tracked[file] = [...mine];
   writeFileAtomic(trackFile(), JSON.stringify(tracked, null, 2));
 }
 
 // packages/server/src/sync.ts
-import fs5 from "node:fs";
-import path6 from "node:path";
+import fs6 from "node:fs";
+import path7 from "node:path";
 function agentsDirFor(target, projectDir2) {
-  if (target === "user") return path6.join(claudeDir, "agents");
+  if (target === "user") return path7.join(claudeDir, "agents");
   if (!projectDir2) throw new Error("projectDir is required for project sync");
-  const abs = path6.resolve(projectDir2);
-  if (!fs5.existsSync(abs) || !fs5.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
-  return path6.join(abs, ".claude", "agents");
+  const abs = path7.resolve(projectDir2);
+  if (!fs6.existsSync(abs) || !fs6.statSync(abs).isDirectory()) throw new Error(`project folder not found: ${abs}`);
+  return path7.join(abs, ".claude", "agents");
 }
 var isGenerated = (file) => {
   try {
-    return fs5.readFileSync(file, "utf8").includes(GENERATED_MARKER);
+    return fs6.readFileSync(file, "utf8").includes(GENERATED_MARKER);
   } catch {
     return false;
   }
 };
 function syncAgents(agents, dir, opts = {}) {
-  fs5.mkdirSync(dir, { recursive: true });
+  fs6.mkdirSync(dir, { recursive: true });
   const result = { dir, written: [], unchanged: [], skipped: [], removed: [] };
   const wanted = /* @__PURE__ */ new Set();
   for (const a of agents) {
     if (a.abstract) continue;
-    const file = path6.join(dir, `${a.id}.md`);
-    wanted.add(path6.basename(file));
+    const file = path7.join(dir, `${a.id}.md`);
+    wanted.add(path7.basename(file));
     const md = compileAgent(a);
-    if (fs5.existsSync(file)) {
+    if (fs6.existsSync(file)) {
       if (!isGenerated(file)) {
         result.skipped.push(file);
         continue;
       }
-      if (fs5.readFileSync(file, "utf8") === md) {
+      if (fs6.readFileSync(file, "utf8") === md) {
         result.unchanged.push(file);
         continue;
       }
@@ -13169,10 +13412,10 @@ function syncAgents(agents, dir, opts = {}) {
     result.written.push(file);
   }
   if (opts.prune) {
-    for (const name of fs5.readdirSync(dir)) {
-      const file = path6.join(dir, name);
+    for (const name of fs6.readdirSync(dir)) {
+      const file = path7.join(dir, name);
       if (name.endsWith(".md") && !wanted.has(name) && isGenerated(file)) {
-        fs5.unlinkSync(file);
+        fs6.unlinkSync(file);
         result.removed.push(file);
       }
     }
@@ -13181,9 +13424,9 @@ function syncAgents(agents, dir, opts = {}) {
 }
 function exportRosterPlugin(opts) {
   if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(opts.name)) throw new Error("plugin name must be lowercase letters, digits and dashes");
-  const root = path6.resolve(opts.outDir, opts.name);
-  if (fs5.existsSync(root) && fs5.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
-  const pluginDir = path6.join(root, "plugins", opts.name);
+  const root = path7.resolve(opts.outDir, opts.name);
+  if (fs6.existsSync(root) && fs6.readdirSync(root).length > 0) throw new Error(`${root} already exists and is not empty`);
+  const pluginDir = path7.join(root, "plugins", opts.name);
   const files = [];
   const write = (file, content) => {
     writeFileAtomic(file, content);
@@ -13192,7 +13435,7 @@ function exportRosterPlugin(opts) {
   const exported = opts.agents.filter((a) => !a.abstract);
   const description = `Agent roster exported from Claude Office: ${exported.map((a) => a.displayName).join(", ")}.`;
   write(
-    path6.join(root, ".claude-plugin", "marketplace.json"),
+    path7.join(root, ".claude-plugin", "marketplace.json"),
     JSON.stringify(
       {
         name: opts.name,
@@ -13203,11 +13446,11 @@ function exportRosterPlugin(opts) {
       2
     ) + "\n"
   );
-  write(path6.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
-  for (const a of exported) write(path6.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
-  for (const t of opts.templates) write(path6.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
+  write(path7.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
+  for (const a of exported) write(path7.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
+  for (const t of opts.templates) write(path7.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
   write(
-    path6.join(root, "README.md"),
+    path7.join(root, "README.md"),
     [
       `# ${opts.name}`,
       "",
@@ -13296,6 +13539,7 @@ function createOfficeServer(opts) {
     reviewers = reviewerRoles();
     broadcast(rosterMessage());
   };
+  const builderSessions = /* @__PURE__ */ new Set();
   const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway, scriptTool: (name) => loadScriptTools().find((t) => t.name === name) });
   const readBody = (req) => new Promise((resolve, reject) => {
     let size = 0;
@@ -13340,6 +13584,7 @@ function createOfficeServer(opts) {
   async function handleHookEvent(req, res) {
     assertLocalCaller(req);
     const raw = await readJson3(req);
+    if (builderSessions.has(String(raw.session_id))) return void res.writeHead(204).end();
     const ev = normalizeHook(raw);
     if (ev) {
       if (ev.kind === "tool_start" && officeToolName(ev.tool) === "ask_em") {
@@ -13355,6 +13600,7 @@ function createOfficeServer(opts) {
   async function handleHookPermission(req, res) {
     assertLocalCaller(req);
     const raw = await readJson3(req);
+    if (builderSessions.has(String(raw.session_id))) return void res.writeHead(204).end();
     const sessionId = String(raw.session_id ?? "unknown");
     const agentId = typeof raw.agent_id === "string" ? raw.agent_id : null;
     if (!state.agents[`${sessionId}:${agentId ?? "main"}`]) {
@@ -13447,6 +13693,25 @@ function createOfficeServer(opts) {
         pickingFolder = false;
       }
     }
+    if (head === "builder" && id === "draft" && method === "POST") {
+      const body = await readJson3(req);
+      const ctrl = new AbortController();
+      res.on("close", () => !res.writableEnded && ctrl.abort());
+      try {
+        const result = await draftWithClaude(body, {
+          run: opts.claudeRunner,
+          signal: ctrl.signal,
+          onSession: (sid) => {
+            builderSessions.add(sid);
+            setTimeout(() => builderSessions.delete(sid), 10 * 6e4).unref();
+          }
+        });
+        return json(res, 200, result);
+      } catch (e) {
+        if (e instanceof CatalogError) throw new HttpError(e.status, e.message);
+        throw e;
+      }
+    }
     if (head === "skills" || head === "tools" || head === "mcp") {
       try {
         return await catalogRoute(head, id, sub, method, url, req, res);
@@ -13459,8 +13724,8 @@ function createOfficeServer(opts) {
       const body = await readJson3(req);
       const err = validateLaunch(body);
       if (err) throw new HttpError(400, err);
-      const cwd = path7.resolve(body.cwd);
-      const name = (body.name?.trim() || path7.basename(cwd) || "floor").slice(0, 60);
+      const cwd = path8.resolve(body.cwd);
+      const name = (body.name?.trim() || path8.basename(cwd) || "floor").slice(0, 60);
       let agentFlag;
       try {
         agentFlag = agentFlagFor(body.agent === void 0 ? "tech-lead" : body.agent, {
@@ -13495,9 +13760,9 @@ function createOfficeServer(opts) {
       if (!isSessionId(id)) throw new HttpError(400, "this floor has no Claude Code session to resume");
       if (!floor.endedAt && (floor.launch?.state === "running" || floor.launch?.state === "starting")) throw new HttpError(409, "this floor is already open in a terminal");
       const cwd = floor.sessionCwd ?? floor.cwd;
-      if (!cwd || !fs6.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
+      if (!cwd || !fs7.existsSync(cwd)) throw new HttpError(400, `the floor's folder no longer exists: ${cwd}`);
       const agentFlag = floor.launch?.agent ?? null;
-      const resume = !!floor.transcriptPath && fs6.existsSync(floor.transcriptPath);
+      const resume = !!floor.transcriptPath && fs7.existsSync(floor.transcriptPath);
       const result = await launchFloor({ cwd, agentFlag, title: floor.name, name: floor.name }, { sessionId: id, resume }, opts.launchDeps).catch((e) => {
         throw new HttpError(500, `could not open a terminal: ${e.message}`);
       });
@@ -13685,24 +13950,24 @@ function createOfficeServer(opts) {
   function serveStatic(res, url) {
     const root = paths.web;
     let rel = decodeURIComponent(url.pathname);
-    if (rel === "/" || !path7.extname(rel)) rel = "/index.html";
-    const file = path7.resolve(root, "." + rel);
-    if (!file.startsWith(path7.resolve(root) + path7.sep)) throw new HttpError(403, "forbidden");
-    if (!fs6.existsSync(file)) {
+    if (rel === "/" || !path8.extname(rel)) rel = "/index.html";
+    const file = path8.resolve(root, "." + rel);
+    if (!file.startsWith(path8.resolve(root) + path8.sep)) throw new HttpError(403, "forbidden");
+    if (!fs7.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
-    const headers = { "content-type": MIME[path7.extname(file)] ?? "application/octet-stream" };
+    const headers = { "content-type": MIME[path8.extname(file)] ?? "application/octet-stream" };
     headers["cache-control"] = rel.startsWith("/assets/") ? "public, max-age=31536000, immutable" : rel.startsWith("/fonts/") ? "public, max-age=86400" : "no-store";
     if (rel === "/index.html") {
       headers["content-security-policy"] = "default-src 'self'; connect-src 'self' ws://127.0.0.1:* ws://localhost:*; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:";
       headers["x-frame-options"] = "DENY";
     }
     res.writeHead(200, headers);
-    fs6.createReadStream(file).pipe(res);
+    fs7.createReadStream(file).pipe(res);
   }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -13786,7 +14051,7 @@ var argPort = process.argv.indexOf("--port");
 var port = Number(process.env.CLAUDE_OFFICE_PORT ?? (argPort > 0 ? process.argv[argPort + 1] : OFFICE_PORT));
 var office = createOfficeServer({ port, onShutdown: () => void shutdown() });
 office.listen().then(() => {
-  fs7.writeFileSync(paths.pid, String(process.pid));
+  fs8.writeFileSync(paths.pid, String(process.pid));
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} listening on http://127.0.0.1:${port} (pid ${process.pid})`);
 }).catch((e) => {
   if (e.code === "EADDRINUSE") console.error(`[office] port ${port} is already in use; is the office already running? Try: claude-office status`);
@@ -13800,7 +14065,7 @@ async function shutdown() {
   console.log(`[office] ${(/* @__PURE__ */ new Date()).toISOString()} shutting down`);
   await office.close();
   try {
-    if (fs7.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs7.unlinkSync(paths.pid);
+    if (fs8.readFileSync(paths.pid, "utf8").trim() === String(process.pid)) fs8.unlinkSync(paths.pid);
   } catch {
   }
   process.exit(0);

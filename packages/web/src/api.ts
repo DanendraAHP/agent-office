@@ -24,11 +24,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T = any>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const res = await fetch(`/api/${path}`, {
     method: init.method ?? (init.body !== undefined ? "POST" : "GET"),
     headers: { "x-office-token": token, ...(init.body !== undefined ? { "content-type": "application/json" } : {}) },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    signal: init.signal,
   });
   const text = await res.text();
   const data = text ? JSON.parse(text) : {};

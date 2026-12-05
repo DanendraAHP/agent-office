@@ -22,6 +22,7 @@ export function Directory() {
   const mcpServers = useStore((s) => s.mcp?.servers.length);
   const project = useStore((s) => (s.floorId ? (s.office?.floors[s.floorId]?.cwd ?? null) : null));
   const set = useStore((s) => s.set);
+  const builderOpen = useStore((s) => s.builderOpen);
   const [dialog, setDialog] = useState<"sync" | "export" | null>(null);
 
   // Skills and tools depend on the selected floor's project.
@@ -44,7 +45,7 @@ export function Directory() {
   const go = (id: DirectorySection) => id !== section && set({ directorySection: id, directoryReturn: null });
 
   return (
-    <div className={`directory${section === "tools" || section === "mcp" ? " wide" : ""}`}>
+    <div className={`directory${section === "tools" || section === "mcp" || builderOpen === section ? " wide" : ""}`}>
       <nav className="dir-rail" aria-label="Directory">
         <div className="dir-label">DIRECTORY</div>
         {SECTIONS.map((s) => (
@@ -83,7 +84,7 @@ export function Directory() {
           <McpSection />
         </div>
       )}
-      {(section === "roster" || section === "skills") && <LiveOffice section={section} />}
+      {(section === "roster" || section === "skills") && builderOpen !== section && <LiveOffice section={section} />}
       {dialog === "sync" && <SyncDialog onClose={() => setDialog(null)} />}
       {dialog === "export" && roster && <ExportDialog onClose={() => setDialog(null)} roster={roster} />}
     </div>

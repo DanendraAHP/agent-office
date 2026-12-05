@@ -7,6 +7,7 @@ import { scriptToolId, scriptToolName } from "@claude-office/shared";
 import { EFFORT_LEVELS, fieldSource, isAutoOfficeTool, inheritedList, listChips, MODEL_CHOICES, modelChoice, modelName, toolChips } from "../capabilities.ts";
 import { RISK_LEVEL } from "../catalogView.ts";
 import { useLayout, useStore, type RosterData } from "../store.ts";
+import { AgentBuilder } from "./Builder.tsx";
 import { CapabilityRow, toolLabel, type PickerGroup } from "./Capabilities.tsx";
 
 export const KNOWN_TOOLS = [
@@ -28,8 +29,22 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
   const set = useStore((s) => s.set);
   const [creating, setCreating] = useState<{ parent?: string; nonce: number } | null>(null);
   const [query, setQuery] = useState("");
+  // The AI builder, for a new agent (no seed) or to refine one.
+  const [builder, setBuilder] = useState<{ seed?: AgentTemplate } | null>(null);
   // A template just saved, until the roster broadcast brings it back.
   const saved = useRef(new Map<string, AgentTemplate>());
+  useEffect(() => {
+    const open = builder ? "roster" : null;
+    const st = useStore.getState();
+    if (open && st.builderOpen !== "roster") set({ builderOpen: "roster" });
+    if (!open && st.builderOpen === "roster") set({ builderOpen: null });
+  }, [builder, set]);
+  useEffect(
+    () => () => {
+      if (useStore.getState().builderOpen === "roster") useStore.getState().set({ builderOpen: null });
+    },
+    [],
+  );
 
   // The live office shows the edited agent's room, or the parent's while creating a child.
   const focusRole = creating ? (creating.parent ?? null) : selected;
@@ -51,6 +66,24 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
     set({ rosterSelected: null, rosterDirty: false });
   };
 
+  const openBuilder = (seed?: AgentTemplate) => {
+    if (!seed && !leave()) return;
+    setCreating(null);
+    setBuilder({ seed });
+  };
+  if (builder) {
+    return (
+      <AgentBuilder
+        seed={builder.seed}
+        onClose={() => setBuilder(null)}
+        onSaved={(id) => set({ rosterSelected: id })}
+        onFromTemplate={(parent) => (setBuilder(null), create(parent))}
+        onBlank={() => (setBuilder(null), set({ rosterDirty: false }), setCreating({ nonce: Date.now() }), set({ rosterSelected: null }))}
+        onSync={() => onDialog("sync")}
+      />
+    );
+  }
+
   const current = selected ? (roster.templates.find((t) => t.id === selected) ?? saved.current.get(selected)) : undefined;
   const initial: AgentTemplate | undefined = creating
     ? { id: "", displayName: "", extends: creating.parent, description: "", ...(creating.parent ? {} : { kind: "worker", tools: { add: ["Read", "Grep", "Glob"] } }) }
@@ -61,7 +94,7 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
       <div className="tree">
         <div className="tree-actions">
           <input className="tree-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search agents" aria-label="Search agents" />
-          <button className="btn primary" onClick={() => create()}>
+          <button className="btn primary" onClick={() => openBuilder()} title="Describe it, start from a template, or start blank">
             New agent
           </button>
         </div>
@@ -83,6 +116,7 @@ export function RosterSection({ onDialog }: { onDialog: (d: "sync" | "export") =
             onCreateChild={(id) => create(id)}
             onDeleted={() => set({ rosterSelected: null, rosterDirty: false })}
             onSync={() => onDialog("sync")}
+            onRefine={(t) => openBuilder(t)}
           />
         ) : (
           <div className="muted empty">Pick an agent on the left, or create a new one. Built-in agents are read-only; customize them or create a child that extends them.</div>
@@ -169,6 +203,8 @@ function AgentEditor(props: {
   onCreateChild: (id: string) => void;
   onDeleted: () => void;
   onSync: () => void;
+  /** Open the AI builder on this agent (with any unsaved edits). */
+  onRefine: (t: AgentTemplate) => void;
 }) {
   const { roster, isNew } = props;
   const notify = useStore((s) => s.notify);
@@ -641,6 +677,11 @@ function AgentEditor(props: {
         {!readOnly && (
           <button className="btn primary" onClick={save} disabled={!id || !t.displayName}>
             Save
+          </button>
+        )}
+        {!readOnly && (
+          <button className="btn" onClick={() => props.onRefine(candidate)} title="Describe what to change; Claude drafts it and you review each change">
+            Refine with AI
           </button>
         )}
         {!isNew && (

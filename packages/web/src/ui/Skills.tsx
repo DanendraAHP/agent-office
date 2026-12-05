@@ -6,6 +6,8 @@ import { skillUsage, usageLine } from "../catalogView.ts";
 import { loadCatalog, projectQuery, useStore } from "../store.ts";
 import { shortPath } from "../strip.ts";
 import { attachToAgent } from "./attach.ts";
+import { skillDocFrom, skillDraftFrom, type SkillDraft } from "../builderDiff.ts";
+import { SkillBuilder } from "./Builder.tsx";
 import { CapabilityRow, toolLabel, type PickerGroup } from "./Capabilities.tsx";
 import { KNOWN_TOOLS } from "./Roster.tsx";
 
@@ -23,6 +25,19 @@ export function SkillsSection() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Selection>(ret?.kind === "skills" ? "new" : null);
   const [prefill, setPrefill] = useState<SkillDoc | null>(null);
+  const [builder, setBuilder] = useState<{ seed?: SkillDraft; scope?: "user" | "project" } | null>(null);
+  const setStore = useStore((s) => s.set);
+  useEffect(() => {
+    const st = useStore.getState();
+    if (builder && st.builderOpen !== "skills") setStore({ builderOpen: "skills" });
+    if (!builder && st.builderOpen === "skills") setStore({ builderOpen: null });
+  }, [builder, setStore]);
+  useEffect(
+    () => () => {
+      if (useStore.getState().builderOpen === "skills") useStore.getState().set({ builderOpen: null });
+    },
+    [],
+  );
   const startNew = (doc: SkillDoc | null) => {
     setPrefill(doc);
     setSelected("new");
@@ -39,6 +54,17 @@ export function SkillsSection() {
     .filter((s) => !q || s.name.includes(q) || s.description.toLowerCase().includes(q))
     .sort((a, b) => Number(a.scope === "plugin") - Number(b.scope === "plugin") || a.name.localeCompare(b.name));
   const current = selected && selected !== "new" ? skills.find((s) => keyOf(s) === keyOf(selected)) : undefined;
+  if (builder) {
+    return (
+      <SkillBuilder
+        seed={builder.seed}
+        seedScope={builder.scope}
+        onClose={() => setBuilder(null)}
+        onSaved={(scope, name) => setSelected({ scope, name })}
+        onBlank={(d) => (setBuilder(null), startNew(d ? skillDocFrom(d) : null))}
+      />
+    );
+  }
   const nameOf = (id: string) => roster?.resolved[id]?.displayName ?? id;
 
   return (
@@ -46,7 +72,7 @@ export function SkillsSection() {
       <div className="cat-list">
         <div className="tree-actions">
           <input className="tree-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search skills" aria-label="Search skills" />
-          <button className="btn primary" onClick={() => startNew(null)}>
+          <button className="btn primary" onClick={() => setBuilder({})} title="Describe it; Claude drafts the SKILL.md">
             New skill
           </button>
         </div>
@@ -74,9 +100,9 @@ export function SkillsSection() {
       </div>
       <div className="editor">
         {selected === "new" ? (
-          <SkillEditor key={`new:${prefill?.name ?? ""}`} prefill={prefill ?? undefined} onDone={(s) => setSelected(s)} onCopy={startNew} />
+          <SkillEditor key={`new:${prefill?.name ?? ""}`} prefill={prefill ?? undefined} onDone={(s) => setSelected(s)} onCopy={startNew} onRefine={(doc, scope) => setBuilder({ seed: skillDraftFrom(doc), scope })} />
         ) : current ? (
-          <SkillEditor key={keyOf(current) + current.path} skill={current} onDone={(s) => setSelected(s)} onCopy={startNew} />
+          <SkillEditor key={keyOf(current) + current.path} skill={current} onDone={(s) => setSelected(s)} onCopy={startNew} onRefine={(doc, scope) => setBuilder({ seed: skillDraftFrom(doc), scope })} />
         ) : (
           <div className="muted empty">Pick a skill, or create one. Skills are instructions Claude loads when a task matches their “when to use”.</div>
         )}
@@ -85,7 +111,7 @@ export function SkillsSection() {
   );
 }
 
-function SkillEditor({ skill, prefill, onDone, onCopy }: { skill?: SkillInfo; prefill?: SkillDoc; onDone: (s: Selection) => void; onCopy: (doc: SkillDoc) => void }) {
+function SkillEditor({ skill, prefill, onDone, onCopy, onRefine }: { skill?: SkillInfo; prefill?: SkillDoc; onDone: (s: Selection) => void; onCopy: (doc: SkillDoc) => void; onRefine: (doc: SkillDoc, scope: "user" | "project") => void }) {
   const roster = useStore((s) => s.roster);
   const catalog = useStore((s) => s.catalog);
   const home = useStore((s) => s.home);
@@ -285,7 +311,7 @@ function SkillEditor({ skill, prefill, onDone, onCopy }: { skill?: SkillInfo; pr
               Create and attach to {ret.agentName}
             </button>
           )}
-          <button className="btn" disabled title="Comes with the AI builder helpers">
+          <button className="btn" disabled={!doc.name || !doc.description.trim()} onClick={() => onRefine(doc, scope)} title="Describe what to change; Claude drafts it and you review each change">
             Refine with AI
           </button>
           {skill && (

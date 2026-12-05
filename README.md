@@ -48,6 +48,10 @@ No session at hand? `claude-office demo` fills the office with example floors an
 
 Open it with **Directory** in the top bar: the roster tree sits next to the editor and a live view of the agent's room (Esc goes back to the office). Each agent picks a model (Sonnet, Opus, Haiku, Fable, or inherit) and an effort level; the tree shows each agent's model, with ↑ when it is inherited. Tools, skills and MCP servers are chips: blue ones are inherited (click to cross one out for this agent), and **+ Add** searches what your agents already use or takes a new name. Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
 
+**New agent** opens the AI builder. Describe the agent in your own words, and Claude drafts it: which agent it extends, its model, tools, skills, MCP servers, room and instructions, with a reason for each choice. Keep chatting to refine it. Each field a new draft changes turns yellow and waits for **Accept** or **Reject**, and saving unlocks once you have decided on every change. **Refine with AI** in the editor does the same for an agent you already have. You can also start **From template** or **Blank**, as before.
+
+The builder runs your own Claude Code headless (`claude -p` with Opus, no tools, hooks off, nothing saved to your session history), so it uses your Claude login and plan and needs no API key. A draft takes about 10 to 25 seconds, and **Stop** cancels it.
+
 Templates live in `~/.claude-office/roster/*.yaml`, so you can also edit them by hand:
 
 ```yaml
@@ -68,7 +72,7 @@ prompt: |
 
 ### Skills, script tools and MCP servers
 
-The Directory also lists your **Skills**: the ones in `~/.claude/skills` (Mine), in the current floor's project (`.claude/skills`, to commit for the team), and those of installed plugins (read-only). Edit a skill's "when to use", instructions and allowed tools, attach files to it, and attach it to agents.
+The Directory also lists your **Skills**: the ones in `~/.claude/skills` (Mine), in the current floor's project (`.claude/skills`, to commit for the team), and those of installed plugins (read-only). Edit a skill's "when to use", instructions and allowed tools, attach files to it, and attach it to agents. **New skill** and **Refine with AI** open the same AI builder as for agents: it drafts the SKILL.md with example requests that should (and shouldn't) trigger it, and shows the file as it will be written.
 
 **Tools** shows each built-in tool with the permission level your Claude Code settings give it, and your **script tools**: commands such as `node scripts/lint-sql.js {files}` that agents may run. Each `{name}` becomes an argument the agent fills in. Pick a risk level: **Allowed** runs without asking, **Ask me** lands in the inbox with the exact command, and **Never** is refused. **Run** tries the command in the floor's project first.
 
@@ -110,6 +114,7 @@ claude (any session)  --plugin hooks (HTTP)-->  office server (127.0.0.1:47821) 
 - **New floors** get their session id from the office (`claude --session-id …`), so the floor exists before Claude starts and every hook lands on it. The terminal runs a small launcher (`claude-office run-floor`) that starts `claude` with an argument list (no shell), reports back when it starts or exits, and leaves Ctrl+C to Claude. The launcher removes the parent session's `CLAUDECODE`/`CLAUDE_CODE_SESSION_*` variables, so a floor never mistakes itself for a nested session.
 - **Approvals** use the `PermissionRequest` hook: the office keeps the HTTP request open until you decide (up to the timeout in Settings, at most 290 s).
 - **The `office` MCP server** gives agents `status` (set the activity in their label) and `ask_em` (ask you a multiple-choice question in the inbox).
+- **The AI builder** posts to `/api/builder/draft`, which runs `claude -p --model opus --tools "" --json-schema …` in `~/.claude-office/builder` and returns the structured draft. Hooks are off for that run, so drafting never shows up as a floor.
 - **If the office is not running**, the hooks can't connect and Claude Code carries on as usual; you may see a short hook-error notice.
 - **Security:** the server listens on 127.0.0.1 only and checks the Host header. The browser UI needs a private token, which `/claude-office:office` opens for you. Hook endpoints refuse requests from web pages.
 

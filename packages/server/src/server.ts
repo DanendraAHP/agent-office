@@ -26,6 +26,7 @@ import {
 import { Broker, type Decision } from "./broker.ts";
 import { runScriptTool } from "@claude-office/shared/runScript";
 import { attachSkillFile, CatalogError, deleteScriptTool, deleteSkill, listSkills, loadScriptTools, permissionLevels, projectDir, saveScriptTool, saveSkill, scriptCwd, type WritableScope } from "./catalog.ts";
+import { draftWithClaude, type BuilderRequest, type ClaudeRunner } from "./builder.ts";
 import { listMcpServers, readMcpConfigs, removeMcpServer, runClaudeCli, saveMcpServer, secretValue, setToolLevels, settingsFileFor, testMcpServer, type ClaudeCli, type McpConfig, type ToolLevel } from "./mcpServers.ts";
 import { agentFlagFor, cleanEnv, detectTerminal, isPluginInstalled, isSessionId, launchFloor, pickFile, pickFolder, validateLaunch, type LaunchDeps, type LaunchRequest } from "./launcher.ts";
 import { paths } from "./paths.ts";
@@ -91,6 +92,8 @@ export interface OfficeServerOptions {
   livenessMs?: number;
   /** Runs `claude mcp …` (replaced in tests). */
   claudeCli?: ClaudeCli;
+  /** Runs `claude -p` for the builder helpers (replaced in tests). */
+  claudeRunner?: ClaudeRunner;
 }
 
 export function createOfficeServer(opts: OfficeServerOptions) {
@@ -139,6 +142,8 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     broadcast(rosterMessage());
   };
 
+  /** Session ids of the builder's own `claude -p` runs. */
+  const builderSessions = new Set<string>();
   const broker = new Broker({ emit, timeoutSec: () => settings.approvalTimeoutSec, emAway: () => settings.emAway, scriptTool: (name) => loadScriptTools().find((t) => t.name === name) });
 
   // ---------------------------------------------------------------- helpers
@@ -189,6 +194,8 @@ export function createOfficeServer(opts: OfficeServerOptions) {
   async function handleHookEvent(req: http.IncomingMessage, res: http.ServerResponse) {
     assertLocalCaller(req);
     const raw = await readJson(req);
+    // The builder's own drafting runs are not floors (their hooks are off; this catches any that slip through).
+    if (builderSessions.has(String(raw.session_id))) return void res.writeHead(204).end();
     const ev = normalizeHook(raw);
     if (ev) {
       if (ev.kind === "tool_start" && officeToolName(ev.tool) === "ask_em") {
@@ -205,6 +212,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
   async function handleHookPermission(req: http.IncomingMessage, res: http.ServerResponse) {
     assertLocalCaller(req);
     const raw = await readJson(req);
+    if (builderSessions.has(String(raw.session_id))) return void res.writeHead(204).end();
     // Make sure the floor and agent exist even if the office started in the middle of a session.
     const sessionId = String(raw.session_id ?? "unknown");
     const agentId = typeof raw.agent_id === "string" ? raw.agent_id : null;
@@ -300,6 +308,26 @@ export function createOfficeServer(opts: OfficeServerOptions) {
         return json(res, 200, { path: await pickFile(body.title ?? "Choose a file") });
       } finally {
         pickingFolder = false;
+      }
+    }
+    if (head === "builder" && id === "draft" && method === "POST") {
+      const body = await readJson<BuilderRequest>(req);
+      // Closing the request (the EM pressed Stop) stops the run.
+      const ctrl = new AbortController();
+      res.on("close", () => !res.writableEnded && ctrl.abort());
+      try {
+        const result = await draftWithClaude(body, {
+          run: opts.claudeRunner,
+          signal: ctrl.signal,
+          onSession: (sid) => {
+            builderSessions.add(sid);
+            setTimeout(() => builderSessions.delete(sid), 10 * 60_000).unref();
+          },
+        });
+        return json(res, 200, result);
+      } catch (e) {
+        if (e instanceof CatalogError) throw new HttpError(e.status, e.message);
+        throw e;
       }
     }
     if (head === "skills" || head === "tools" || head === "mcp") {

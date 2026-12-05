@@ -84,6 +84,8 @@ interface Store {
   rosterDirty: boolean;
   /** Whose room the Directory's live office shows. */
   rosterFocus: string | null;
+  /** The Directory section whose AI builder is open (it takes the office view's place). */
+  builderOpen: DirectorySection | null;
   catalog: Catalog | null;
   /** MCP servers Claude Code has configured for this project, and the last test of each (by scope:name). */
   mcp: { servers: McpServerInfo[]; project: string | null } | null;
@@ -152,6 +154,7 @@ export const useStore = create<Store>((set, get) => ({
   rosterSelected: null,
   rosterDirty: false,
   rosterFocus: null,
+  builderOpen: null,
   catalog: null,
   mcp: null,
   mcpStatus: {},
