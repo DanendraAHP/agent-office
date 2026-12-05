@@ -1,14 +1,15 @@
-// `claude-office` command line (bundled to <plugin>/dist/cli.mjs, on Claude Code's Bash PATH via bin/).
+// `agent-office` command line (bundled to <plugin>/dist/cli.mjs, on Claude Code's Bash PATH via bin/).
 import { spawn } from "node:child_process";
 import fs from "node:fs";
-import { OFFICE_PORT, OFFICE_VERSION } from "@claude-office/shared";
+import { OFFICE_PORT, OFFICE_VERSION } from "@agent-office/shared";
 import { runDemo } from "./demo.ts";
 import { cleanEnv, isSessionId, specPath, type LaunchSpec } from "./launcher.ts";
 import { paths } from "./paths.ts";
 import { getOrCreateToken, initDataDir, loadRoster } from "./store.ts";
 import { agentsDirFor, syncAgents } from "./sync.ts";
+import { officeEnv } from "@agent-office/shared/home";
 
-const port = Number(process.env.CLAUDE_OFFICE_PORT ?? OFFICE_PORT);
+const port = Number(officeEnv("PORT") ?? OFFICE_PORT);
 const base = `http://127.0.0.1:${port}`;
 const [, , cmd = "help", ...rest] = process.argv;
 const flag = (name: string) => rest.includes(name);
@@ -21,7 +22,8 @@ async function health(): Promise<{ ok: boolean; version?: string; pid?: number; 
   try {
     const res = await fetch(`${base}/api/health`, { signal: AbortSignal.timeout(1500) });
     const body = (await res.json()) as { name?: string; ok?: boolean };
-    return body.name === "claude-office" ? (body as never) : null;
+    // An office started before the rename still answers as "claude-office".
+    return body.name === "agent-office" || body.name === "claude-office" ? (body as never) : null;
   } catch {
     return null;
   }
@@ -47,7 +49,7 @@ function openBrowser(url: string) {
 async function start() {
   const major = Number(process.versions.node.split(".")[0]);
   if (major < 20) {
-    console.error(`Claude Office needs Node.js 20 or newer (found ${process.versions.node}). Install it from https://nodejs.org and try again.`);
+    console.error(`Agent Office needs Node.js 20 or newer (found ${process.versions.node}). Install it from https://nodejs.org and try again.`);
     process.exit(1);
   }
   initDataDir();
@@ -86,7 +88,7 @@ async function stop() {
 
 async function status() {
   const h = await health();
-  if (!h) return console.log(`The office is not running. Start it with: claude-office start`);
+  if (!h) return console.log(`The office is not running. Start it with: agent-office start`);
   console.log(`The office is running: version ${h.version}, pid ${h.pid}, ${h.pending ?? 0} open approval(s), ${base}`);
 }
 
@@ -101,7 +103,7 @@ function sync() {
   const r = syncAgents(agents, dir, { prune: true });
   for (const [id, errs] of Object.entries(roster.errors)) console.warn(`! ${id}: ${errs.join("; ")}`);
   console.log(`Synced to ${r.dir}: ${r.written.length} written, ${r.unchanged.length} unchanged, ${r.removed.length} removed.`);
-  for (const s of r.skipped) console.log(`  skipped (not made by Claude Office): ${s}`);
+  for (const s of r.skipped) console.log(`  skipped (not made by Agent Office): ${s}`);
   if (!agents.length) console.log("No custom agents yet. Built-in agents already come with the plugin; use --all to copy them too.");
 }
 
@@ -125,7 +127,7 @@ async function runFloor() {
     });
 
   process.stdout.write(`]0;${spec.title}`);
-  console.log(`[38;5;208mClaude Office[0m · floor [1m${spec.title}[0m · ${spec.cwd}
+  console.log(`[38;5;208mAgent Office[0m · floor [1m${spec.title}[0m · ${spec.cwd}
 `);
   // Ctrl+C belongs to Claude Code (it interrupts the current turn); this launcher must not die from it.
   process.on("SIGINT", () => {});
@@ -162,9 +164,9 @@ Claude Code exited with code ${code}. Press Enter to close.`);
 }
 
 function help() {
-  console.log(`claude-office ${OFFICE_VERSION}
+  console.log(`agent-office ${OFFICE_VERSION}
 
-Usage: claude-office <command>
+Usage: agent-office <command>
 
   start [--no-open]     Start the office server (if needed) and open it in your browser
   open                  Open the office in your browser
@@ -195,6 +197,6 @@ const commands: Record<string, () => unknown> = {
 };
 
 Promise.resolve((commands[cmd] ?? help)()).catch((e) => {
-  console.error(`claude-office ${cmd}: ${(e as Error).message}`);
+  console.error(`agent-office ${cmd}: ${(e as Error).message}`);
   process.exit(1);
 });

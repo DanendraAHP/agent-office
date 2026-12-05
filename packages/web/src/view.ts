@@ -1,5 +1,5 @@
 // Derived view data shared by the 3D scene and the HTML panels.
-import { displayNameFor, type AgentInstance, type AgentStatus, type OfficeState, type ResolvedAgent } from "@claude-office/shared";
+import { displayNameFor, type AgentInstance, type AgentStatus, type OfficeState, type ResolvedAgent } from "@agent-office/shared";
 
 export const STATUS_COLOR: Record<AgentStatus | "absent", string> = {
   working: "#4ade80",

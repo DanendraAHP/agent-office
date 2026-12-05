@@ -16,7 +16,7 @@ export const PERMISSION_MODES = ["default", "acceptEdits", "plan", "auto", "dont
 export interface LaunchRequest {
   cwd: string;
   name?: string;
-  /** Roster template id ("tech-lead"), a full agent name ("claude-office:tech-lead"), or null for plain Claude. */
+  /** Roster template id ("tech-lead"), a full agent name ("agent-office:tech-lead"), or null for plain Claude. */
   agent?: string | null;
   prompt?: string;
   model?: string;
@@ -55,7 +55,7 @@ export const isSessionId = (s: string) => UUID_RE.test(s);
 
 /**
  * Variables that tie a process to the Claude Code session it was started from. The office server is usually
- * started from inside Claude Code (/claude-office:office), so a floor launched with them would think it is a
+ * started from inside Claude Code (/agent-office:office), so a floor launched with them would think it is a
  * nested child of that session (and, for one, not save its own transcript). User configuration such as
  * CLAUDE_CONFIG_DIR, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_* or CLAUDE_CODE_USE_BEDROCK is kept.
  */
@@ -125,7 +125,7 @@ export function buildClaudeArgs(
 
 // ------------------------------------------------------------------ terminals
 
-const safeTitle = (s: string) => s.replace(/[;"&|<>^%`$\\\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Claude Office";
+const safeTitle = (s: string) => s.replace(/[;"&|<>^%`$\\\r\n]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Agent Office";
 /** Quote for a POSIX shell. */
 const shq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 /** Quote for an AppleScript string literal. */
@@ -136,10 +136,10 @@ export function terminalCommand(t: TerminalInfo, p: { node: string; cli: string;
   const title = safeTitle(p.title);
   switch (t.id) {
     case "windows-terminal":
-      // One "claude-office" window, a tab per floor. ";" separates wt commands, so escape it in the folder.
+      // One "agent-office" window, a tab per floor. ";" separates wt commands, so escape it in the folder.
       return {
         command: "wt.exe",
-        args: ["-w", "claude-office", "new-tab", "--title", title, "--suppressApplicationTitle", "--tabColor", "#f97316", "-d", p.cwd.replace(/;/g, "\\;"), p.node, p.cli, "run-floor", p.sessionId],
+        args: ["-w", "agent-office", "new-tab", "--title", title, "--suppressApplicationTitle", "--tabColor", "#f97316", "-d", p.cwd.replace(/;/g, "\\;"), p.node, p.cli, "run-floor", p.sessionId],
       };
     case "cmd": {
       const q = (s: string) => `"${s.replace(/"/g, "")}"`;
@@ -230,14 +230,14 @@ export function listPlugins(): Promise<PluginEntry[]> {
   });
 }
 
-/** Is claude-office installed in Claude Code (so new sessions load it without --plugin-dir)? */
+/** Is agent-office installed in Claude Code (so new sessions load it without --plugin-dir)? */
 export async function isPluginInstalled(): Promise<boolean> {
-  return (await listPlugins()).some((p) => p.id.split("@")[0] === "claude-office" && p.enabled !== false);
+  return (await listPlugins()).some((p) => p.id.split("@")[0] === "agent-office" && p.enabled !== false);
 }
 
 /**
  * Turn a roster id into the --agent value Claude Code knows: built-in agents come from the plugin
- * ("claude-office:<id>"); custom agents must have been synced to ~/.claude/agents or the project.
+ * ("agent-office:<id>"); custom agents must have been synced to ~/.claude/agents or the project.
  */
 export function agentFlagFor(agent: string | null | undefined, ctx: { builtInIds: string[]; userIds: string[]; cwd: string }): string | null {
   if (!agent) return null;
@@ -245,10 +245,10 @@ export function agentFlagFor(agent: string | null | undefined, ctx: { builtInIds
   const synced = [path.join(claudeDir, "agents", `${agent}.md`), path.join(path.resolve(ctx.cwd), ".claude", "agents", `${agent}.md`)].some((f) => fs.existsSync(f));
   if (ctx.userIds.includes(agent)) {
     if (synced) return agent;
-    if (ctx.builtInIds.includes(agent)) return `claude-office:${agent}`;
+    if (ctx.builtInIds.includes(agent)) return `agent-office:${agent}`;
     throw new Error(`"${agent}" is not in Claude Code yet: open the Roster and use "Sync to Claude Code" first`);
   }
-  if (ctx.builtInIds.includes(agent)) return `claude-office:${agent}`;
+  if (ctx.builtInIds.includes(agent)) return `agent-office:${agent}`;
   if (synced) return agent;
   throw new Error(`unknown agent "${agent}"`);
 }

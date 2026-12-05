@@ -10,10 +10,10 @@ const tmp = (p: string) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 const home = tmp("office-mcp-home-");
 const claudeHome = tmp("office-mcp-claude-");
 const project = tmp("office-mcp-project-");
-process.env.CLAUDE_OFFICE_HOME = home;
+process.env.AGENT_OFFICE_HOME = home;
 process.env.CLAUDE_CONFIG_DIR = claudeHome;
-process.env.CLAUDE_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/claude-office");
-process.env.CLAUDE_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
+process.env.AGENT_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/agent-office");
+process.env.AGENT_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
 
 // A tiny stdio MCP server with one read-only and one writing tool.
 const serverScript = path.join(project, "echo-mcp.js");

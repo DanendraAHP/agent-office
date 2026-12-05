@@ -1,3 +1,0 @@
-#!/bin/sh
-# Claude Office CLI (Claude Code adds this folder to the Bash tool PATH).
-exec node "$(dirname "$0")/../dist/cli.mjs" "$@"

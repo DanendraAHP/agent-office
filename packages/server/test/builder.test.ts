@@ -6,10 +6,10 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "office-builder-home-"));
-process.env.CLAUDE_OFFICE_HOME = home;
+process.env.AGENT_OFFICE_HOME = home;
 process.env.CLAUDE_CONFIG_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "office-builder-claude-"));
-process.env.CLAUDE_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/claude-office");
-process.env.CLAUDE_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
+process.env.AGENT_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/agent-office");
+process.env.AGENT_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
 
 const { createOfficeServer } = await import("../src/server.ts");
 const PORT = 47600 + Math.floor(Math.random() * 90);

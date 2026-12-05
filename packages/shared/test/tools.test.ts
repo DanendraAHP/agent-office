@@ -38,8 +38,8 @@ describe("script tools", () => {
   });
 
   it("recognises script tools by their full name", () => {
-    expect(scriptToolName("mcp__plugin_claude-office_office__lint-sql")).toBe("lint-sql");
-    expect(scriptToolName("mcp__plugin_claude-office_office__status")).toBeNull();
+    expect(scriptToolName("mcp__plugin_agent-office_office__lint-sql")).toBe("lint-sql");
+    expect(scriptToolName("mcp__plugin_agent-office_office__status")).toBeNull();
     expect(scriptToolName("Bash")).toBeNull();
   });
 });

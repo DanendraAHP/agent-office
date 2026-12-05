@@ -1,5 +1,5 @@
 {
-  "name": "@claude-office/shared",
+  "name": "@agent-office/shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./constants": "./src/constants.ts",
     "./scriptTools": "./src/scriptTools.ts",
-    "./runScript": "./src/runScript.ts"
+    "./runScript": "./src/runScript.ts",
+    "./home": "./src/home.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1"

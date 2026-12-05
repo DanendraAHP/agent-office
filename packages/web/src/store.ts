@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent, ScriptTool, SkillInfo } from "@claude-office/shared";
+import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent, ScriptTool, SkillInfo } from "@agent-office/shared";
 import { api, type ServerMessage, type Settings } from "./api.ts";
 import { copyFor, type CopyKey } from "./copy.ts";
 import { dropNoop, sameLayout } from "./editorView.ts";

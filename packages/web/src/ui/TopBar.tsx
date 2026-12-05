@@ -1,4 +1,4 @@
-import { THEMES, type ThemeId } from "@claude-office/shared";
+import { THEMES, type ThemeId } from "@agent-office/shared";
 import { useEffect, useRef, useState } from "react";
 import { THEME_NAME, THEME_TITLE } from "../copy.ts";
 import { cameraCommand } from "../scene/Office.tsx";

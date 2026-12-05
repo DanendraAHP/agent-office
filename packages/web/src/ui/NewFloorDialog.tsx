@@ -1,6 +1,6 @@
 // "New floor" (design 4a): a popover from the + New floor tab. Pick a project folder and an agent;
 // the office opens a terminal running Claude Code there. The office stays visible behind a light dim.
-import { COLOR_HEX } from "@claude-office/shared";
+import { COLOR_HEX } from "@agent-office/shared";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { modelChoice, MODEL_CHOICES } from "../capabilities.ts";

@@ -1,6 +1,6 @@
 // The 44 px strip under the top bar. It is the only place for empty, loading, offline and launch
 // messages, so nothing ever covers the office.
-import { computeSeating, roleFromAgentType, type Floor } from "@claude-office/shared";
+import { computeSeating, roleFromAgentType, type Floor } from "@agent-office/shared";
 import { useMemo, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { toggleEditing, useCopy, useLayout, useStore } from "../store.ts";
@@ -72,7 +72,7 @@ function OfflineStrip({ attempt, asOf }: { attempt: number; asOf: number | null 
           <>Showing the last known state from {hhmm(asOf)}. Agents keep working; their prompts fall back to the terminal.</>
         ) : (
           <>
-            Start it with <code>claude-office start</code>, or run <code>/claude-office:office</code> in Claude Code.
+            Start it with <code>agent-office start</code>, or run <code>/agent-office:office</code> in Claude Code.
           </>
         )}
       </span>
@@ -114,7 +114,7 @@ function EmptyStrip() {
       </button>
       <span className="text-2 shrink">opens Claude Code in a terminal for one of your projects.</span>
       <span className="muted push nowrap">Sessions you start yourself show up too:</span>
-      <code className="nowrap">claude --agent claude-office:tech-lead</code>
+      <code className="nowrap">claude --agent agent-office:tech-lead</code>
     </div>
   );
 }

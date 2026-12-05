@@ -1,6 +1,6 @@
 // AI builder helpers (designs 2c, 3d): describe an agent or a skill, Claude drafts it with the EM's own
 // Claude Code, and every field the model changes waits for Accept or Reject before saving.
-import { renderSkill, resolveRoster, type AgentTemplate } from "@claude-office/shared";
+import { renderSkill, resolveRoster, type AgentTemplate } from "@agent-office/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { AGENT_FIELDS, decide, diffDrafts, editField, pendingCount, SKILL_FIELDS, skillDocFrom, type Change, type FieldDef, type SkillDraft } from "../builderDiff.ts";

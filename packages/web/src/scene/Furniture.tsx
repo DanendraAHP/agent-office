@@ -1,5 +1,5 @@
 // Procedural low-poly furniture. Local frame: +z is the "front"; desks seat their user on the -z side.
-import type { Furniture, FurnitureType, ThemeId } from "@claude-office/shared";
+import type { Furniture, FurnitureType, ThemeId } from "@agent-office/shared";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import { useAmbient, useTheme } from "./ambient.ts";

@@ -1,6 +1,6 @@
 // Scene values per theme that can't be CSS variables: canvas fonts for the floor decals, link stroke
 // patterns, and themed room names. Ported from the design handoff's office-scene.js (THEMES).
-import { createDefaultLayout, type Room, type ThemeId } from "@claude-office/shared";
+import { createDefaultLayout, type Room, type ThemeId } from "@agent-office/shared";
 
 export interface DecalStyle {
   font: string;

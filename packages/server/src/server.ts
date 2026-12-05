@@ -22,9 +22,9 @@ import {
   type Layout,
   type OfficeEvent,
   type OfficeState,
-} from "@claude-office/shared";
+} from "@agent-office/shared";
 import { Broker, type Decision } from "./broker.ts";
-import { runScriptTool } from "@claude-office/shared/runScript";
+import { runScriptTool } from "@agent-office/shared/runScript";
 import { attachSkillFile, CatalogError, deleteScriptTool, deleteSkill, listSkills, loadScriptTools, permissionLevels, projectDir, saveScriptTool, saveSkill, scriptCwd, type WritableScope } from "./catalog.ts";
 import { draftWithClaude, type BuilderRequest, type ClaudeRunner } from "./builder.ts";
 import { listMcpServers, readMcpConfigs, removeMcpServer, runClaudeCli, saveMcpServer, secretValue, setToolLevels, settingsFileFor, testMcpServer, type ClaudeCli, type McpConfig, type ToolLevel } from "./mcpServers.ts";
@@ -250,7 +250,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
 
   // ---------------------------------------------------------------- API
   async function handleApi(req: http.IncomingMessage, res: http.ServerResponse, url: URL) {
-    if (!authed(req, url)) throw new HttpError(401, "missing or wrong office token; open the office with `claude-office open`");
+    if (!authed(req, url)) throw new HttpError(401, "missing or wrong office token; open the office with `agent-office open`");
     const parts = url.pathname.split("/").filter(Boolean).slice(1); // drop "api"
     const method = req.method ?? "GET";
     const [head, id, sub] = parts;
@@ -586,7 +586,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     if (!fs.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the claude-office repository.</p>");
+        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the agent-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }
@@ -605,7 +605,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     try {
       if (!hostOk(req)) throw new HttpError(421, "unexpected Host header");
-      if (url.pathname === "/api/health") return json(res, 200, { ok: true, name: "claude-office", version: OFFICE_VERSION, pid: process.pid, pending: broker.size });
+      if (url.pathname === "/api/health") return json(res, 200, { ok: true, name: "agent-office", version: OFFICE_VERSION, pid: process.pid, pending: broker.size });
       if (req.method === "POST" && url.pathname === "/hook/event") return await handleHookEvent(req, res);
       if (req.method === "POST" && url.pathname === "/hook/permission") return await handleHookPermission(req, res);
       if (req.method === "POST" && url.pathname === "/mcp/ask") return await handleMcpAsk(req, res);

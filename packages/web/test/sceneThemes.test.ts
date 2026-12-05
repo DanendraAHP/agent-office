@@ -1,4 +1,4 @@
-import { createDefaultLayout, FURNITURE_TYPES, THEMES, type ThemeId } from "@claude-office/shared";
+import { createDefaultLayout, FURNITURE_TYPES, THEMES, type ThemeId } from "@agent-office/shared";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { ambientOn, blinkScale, REDUCED_WALK_MS } from "../src/scene/ambientRules.ts";

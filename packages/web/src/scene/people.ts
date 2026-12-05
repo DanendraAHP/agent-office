@@ -1,6 +1,6 @@
 // Who stands in the office for the current floor, and the links between them. Computed once and shared by
 // the 3D scene (inside the canvas) and the label and link layer (HTML over the canvas).
-import { computeSeating, type AgentStatus, type Layout, type Seating, type Spot } from "@claude-office/shared";
+import { computeSeating, type AgentStatus, type Layout, type Seating, type Spot } from "@agent-office/shared";
 import { useMemo } from "react";
 import { useLayout, useStore } from "../store.ts";
 import type { GlyphKind } from "../strip.ts";

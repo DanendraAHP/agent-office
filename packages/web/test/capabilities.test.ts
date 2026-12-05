@@ -1,4 +1,4 @@
-import { resolveRoster, type AgentTemplate } from "@claude-office/shared";
+import { resolveRoster, type AgentTemplate } from "@agent-office/shared";
 import { describe, expect, it } from "vitest";
 import { fieldSource, listChips, toolChips } from "../src/capabilities.ts";
 
@@ -39,8 +39,8 @@ describe("capability chips", () => {
   });
 
   it("shows script tools as chips but not the office's automatic status and ask_em", () => {
-    const child: AgentTemplate = { id: "c", displayName: "C", extends: "engineer", tools: { add: ["mcp__plugin_claude-office_office__lint-sql", "mcp__plugin_claude-office_office__status"] } };
-    expect(toolChips(child, resolved.engineer).chips.filter((x) => x.state === "own").map((x) => x.name)).toEqual(["mcp__plugin_claude-office_office__lint-sql"]);
+    const child: AgentTemplate = { id: "c", displayName: "C", extends: "engineer", tools: { add: ["mcp__plugin_agent-office_office__lint-sql", "mcp__plugin_agent-office_office__status"] } };
+    expect(toolChips(child, resolved.engineer).chips.filter((x) => x.state === "own").map((x) => x.name)).toEqual(["mcp__plugin_agent-office_office__lint-sql"]);
   });
 
   it("lists skills with where they came from", () => {

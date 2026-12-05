@@ -1,11 +1,11 @@
 {
-  "name": "claude-office",
-  "owner": { "name": "Claude Office contributors" },
-  "description": "Claude Office: a 3D gamified office for Claude Code.",
+  "name": "agent-office",
+  "owner": { "name": "Agent Office contributors" },
+  "description": "Agent Office: a 3D gamified office for Claude Code.",
   "plugins": [
     {
-      "name": "claude-office",
-      "source": "./plugins/claude-office",
+      "name": "agent-office",
+      "source": "./plugins/agent-office",
       "description": "A 3D office where every Claude Code agent works at a desk. Approve tool calls from one inbox, build agents with inheritance, and decorate your office.",
       "category": "productivity"
     }

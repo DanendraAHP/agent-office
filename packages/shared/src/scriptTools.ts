@@ -17,7 +17,12 @@ export interface ScriptTool {
   risk: ScriptRisk;
 }
 
-export const OFFICE_MCP_PREFIX = "mcp__plugin_claude-office_office__";
+export const OFFICE_MCP_PREFIX = "mcp__plugin_agent-office_office__";
+/** The same tools under the plugin's name before the rename (claude-office). */
+export const LEGACY_OFFICE_MCP_PREFIX = "mcp__plugin_claude-office_office__";
+
+/** A tool name saved before the rename, under the current plugin name. */
+export const upgradeToolName = (tool: string) => (tool.startsWith(LEGACY_OFFICE_MCP_PREFIX) ? OFFICE_MCP_PREFIX + tool.slice(LEGACY_OFFICE_MCP_PREFIX.length) : tool);
 /** The office's own tools; script tools may not use these names. */
 export const RESERVED_TOOL_NAMES = ["status", "ask_em"];
 export const SCRIPT_NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -29,8 +34,9 @@ export const scriptToolId = (name: string) => `${OFFICE_MCP_PREFIX}${name}`;
 
 /** The script tool behind a full tool name, if it is one. */
 export function scriptToolName(tool: string): string | null {
-  if (!tool.startsWith(OFFICE_MCP_PREFIX)) return null;
-  const name = tool.slice(OFFICE_MCP_PREFIX.length);
+  const full = upgradeToolName(tool);
+  if (!full.startsWith(OFFICE_MCP_PREFIX)) return null;
+  const name = full.slice(OFFICE_MCP_PREFIX.length);
   return RESERVED_TOOL_NAMES.includes(name) ? null : name;
 }
 

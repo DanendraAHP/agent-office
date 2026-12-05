@@ -55,8 +55,8 @@ describe("normalizeHook on recorded payloads", () => {
     expect(prompts.map((p) => p?.kind === "prompt" && p.isTaskNotification)).toEqual([false, true]);
   });
 
-  it("turns /claude-office:floor into a rename", () => {
-    const ev = normalizeHook({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/claude-office:floor REV-1234 date filter" });
+  it("turns /agent-office:floor into a rename", () => {
+    const ev = normalizeHook({ session_id: "s1", hook_event_name: "UserPromptSubmit", prompt: "/agent-office:floor REV-1234 date filter" });
     expect(ev).toMatchObject({ kind: "floor_rename", name: "REV-1234 date filter" });
   });
 
@@ -65,8 +65,8 @@ describe("normalizeHook on recorded payloads", () => {
       session_id: "s1",
       hook_event_name: "PreToolUse",
       agent_id: "a1",
-      agent_type: "claude-office:be-engineer",
-      tool_name: "mcp__plugin_claude-office_office__status",
+      agent_type: "agent-office:be-engineer",
+      tool_name: "mcp__plugin_agent-office_office__status",
       tool_input: { text: "writing migration + rollback" },
     });
     expect(ev).toMatchObject({ kind: "status", agentId: "a1", text: "writing migration + rollback" });
@@ -104,7 +104,7 @@ describe("inbox events", () => {
   const sid = "s1";
   const base = () => {
     const s = createState();
-    applyEvent(s, { kind: "tool_start", ts: 1, sessionId: sid, agentId: "a1", agentType: "claude-office:be-engineer", tool: "Bash", toolUseId: "t1", input: { command: "npm test" } });
+    applyEvent(s, { kind: "tool_start", ts: 1, sessionId: sid, agentId: "a1", agentType: "agent-office:be-engineer", tool: "Bash", toolUseId: "t1", input: { command: "npm test" } });
     return s;
   };
   const item = {
@@ -135,7 +135,7 @@ describe("inbox events", () => {
     expect(s.agents[item.agentKey].status).toBe("waiting");
     expect(s.agents[item.agentKey].bubble).toMatch(/terminal/);
     // The next tool result means the terminal answered.
-    applyEvent(s, { kind: "tool_end", ts: 4, sessionId: sid, agentId: "a1", agentType: "claude-office:be-engineer", tool: "Bash", toolUseId: "t1", input: {}, response: {}, ok: true });
+    applyEvent(s, { kind: "tool_end", ts: 4, sessionId: sid, agentId: "a1", agentType: "agent-office:be-engineer", tool: "Bash", toolUseId: "t1", input: {}, response: {}, ok: true });
     expect(s.agents[item.agentKey].status).toBe("working");
   });
 
@@ -143,7 +143,7 @@ describe("inbox events", () => {
     const s = createState();
     applyEvent(
       s,
-      { kind: "tool_start", ts: 1, sessionId: sid, agentId: "r1", agentType: "claude-office:code-reviewer", tool: "Read", toolUseId: "t", input: { file_path: "a.ts" } },
+      { kind: "tool_start", ts: 1, sessionId: sid, agentId: "r1", agentType: "agent-office:code-reviewer", tool: "Read", toolUseId: "t", input: { file_path: "a.ts" } },
       { reviewerRoles: new Set(["code-reviewer"]) },
     );
     expect(s.agents[agentKey(sid, "r1")].status).toBe("reviewing");
@@ -154,7 +154,7 @@ describe("inbox events", () => {
 describe("launched floors", () => {
   it("shows the floor before any hook arrives, seats the main agent by its agent, and marks it running", () => {
     const s = createState();
-    applyEvent(s, { kind: "floor_launch", ts: 1, sessionId: "L1", cwd: "C:/work/app", name: "REV-9", agent: "claude-office:be-engineer", terminal: "Windows Terminal" });
+    applyEvent(s, { kind: "floor_launch", ts: 1, sessionId: "L1", cwd: "C:/work/app", name: "REV-9", agent: "agent-office:be-engineer", terminal: "Windows Terminal" });
     expect(s.floors.L1).toMatchObject({ name: "REV-9", named: true, launch: { state: "starting" } });
     applyEvent(s, { kind: "prompt", ts: 2, sessionId: "L1", cwd: "C:/work/app/.claude/worktrees/rev-9", prompt: "go", isTaskNotification: false });
     expect(s.floors.L1.launch?.state).toBe("running");

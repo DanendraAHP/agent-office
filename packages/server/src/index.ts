@@ -1,11 +1,12 @@
 // Entry point of the office server process (bundled to <plugin>/dist/server.mjs).
 import fs from "node:fs";
-import { OFFICE_PORT } from "@claude-office/shared";
+import { OFFICE_PORT } from "@agent-office/shared";
 import { paths } from "./paths.ts";
 import { createOfficeServer } from "./server.ts";
+import { officeEnv } from "@agent-office/shared/home";
 
 const argPort = process.argv.indexOf("--port");
-const port = Number(process.env.CLAUDE_OFFICE_PORT ?? (argPort > 0 ? process.argv[argPort + 1] : OFFICE_PORT));
+const port = Number(officeEnv("PORT") ?? (argPort > 0 ? process.argv[argPort + 1] : OFFICE_PORT));
 
 const office = createOfficeServer({ port, onShutdown: () => void shutdown() });
 
@@ -16,7 +17,7 @@ office
     console.log(`[office] ${new Date().toISOString()} listening on http://127.0.0.1:${port} (pid ${process.pid})`);
   })
   .catch((e: NodeJS.ErrnoException) => {
-    if (e.code === "EADDRINUSE") console.error(`[office] port ${port} is already in use; is the office already running? Try: claude-office status`);
+    if (e.code === "EADDRINUSE") console.error(`[office] port ${port} is already in use; is the office already running? Try: agent-office status`);
     else console.error(`[office] could not start: ${e.message}`);
     process.exit(2);
   });

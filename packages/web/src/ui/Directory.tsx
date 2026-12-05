@@ -1,5 +1,5 @@
 // The Directory: Roster, Skills, Tools and MCP servers, split with a live view of the office.
-import { roomForRole, scriptToolName } from "@claude-office/shared";
+import { roomForRole, scriptToolName } from "@agent-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import { OfficeCanvas, type CameraFocus } from "../scene/Office.tsx";
 import { closeDirectory, loadCatalog, loadMcp, useLayout, useStore, type DirectorySection } from "../store.ts";
@@ -36,7 +36,7 @@ export function Directory() {
     const mcp = new Set<string>();
     for (const t of roster?.templates ?? []) {
       (t.mcpServers ?? []).forEach((x) => mcp.add(x));
-      (t.tools?.add ?? []).filter((x) => !scriptToolName(x) && !x.startsWith("mcp__plugin_claude-office")).forEach((x) => tools.add(x));
+      (t.tools?.add ?? []).filter((x) => !scriptToolName(x) && !x.startsWith("mcp__plugin_agent-office")).forEach((x) => tools.add(x));
     }
     return { roster: roster?.templates.length ?? 0, skills: catalog?.skills.length ?? 0, tools: tools.size, mcp: mcpServers ?? mcp.size };
   }, [roster, catalog, mcpServers]);

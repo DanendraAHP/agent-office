@@ -1,6 +1,6 @@
 // Outfits per theme, ported from the design's office-scene.js (addPerson's Viking branch and themedLook).
 // Returns the extra pieces for the body and for the head; the base figure stays in Character.tsx.
-import type { ThemeId } from "@claude-office/shared";
+import type { ThemeId } from "@agent-office/shared";
 import * as THREE from "three";
 import type { Avatar } from "../view.ts";
 import { Kit, mix, type Opts } from "./kit.ts";

@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "../motion.ts";
 import * as THREE from "three";
-import type { Furniture, Layout, ThemeId } from "@claude-office/shared";
+import type { Furniture, Layout, ThemeId } from "@agent-office/shared";
 import { useStore } from "../store.ts";
 import { useAmbient, useTheme } from "./ambient.ts";
 import { Kit } from "./kit.ts";

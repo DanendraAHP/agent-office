@@ -1,5 +1,5 @@
 // Settings (design 4d): a 400 px sheet in the inbox's place; the inbox folds to its rail meanwhile.
-import { THEMES, type ThemeId } from "@claude-office/shared";
+import { THEMES, type ThemeId } from "@agent-office/shared";
 import { api, type Settings } from "../api.ts";
 import { THEME_TITLE } from "../copy.ts";
 import { useReducedMotion } from "../motion.ts";
@@ -84,12 +84,12 @@ export function SettingsPanel() {
           START A FLOOR
         </h3>
         <p>Each Claude Code session is a floor. Start one with the Tech Lead as its main agent:</p>
-        <pre>claude --agent claude-office:tech-lead</pre>
+        <pre>claude --agent agent-office:tech-lead</pre>
         <p className="muted small">
-          Name it from inside the session with <code>/claude-office:floor REV-123 date filter</code>, or click its name in the office.
+          Name it from inside the session with <code>/agent-office:floor REV-123 date filter</code>, or click its name in the office.
         </p>
         <p className="muted small">
-          More commands: <span className="mono">claude-office start · stop · status · open · url · sync</span>
+          More commands: <span className="mono">agent-office start · stop · status · open · url · sync</span>
         </p>
       </section>
     </aside>

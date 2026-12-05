@@ -1,4 +1,4 @@
-// Builds the installable plugin in plugins/claude-office:
+// Builds the installable plugin in plugins/agent-office:
 //   agents/*.md and roster/*.yaml  ← compiled from roster/*.yaml (starter agents with inheritance resolved)
 //   dist/server.mjs, dist/cli.mjs, dist/mcp.mjs  ← single-file bundles, no node_modules needed
 //   dist/web/  ← the 3D office UI (Vite)
@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as esbuild from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const plugin = path.join(root, "plugins", "claude-office");
+const plugin = path.join(root, "plugins", "agent-office");
 const args = new Set(process.argv.slice(2));
 const log = (m) => console.log(`[build] ${m}`);
 
@@ -29,7 +29,7 @@ const nodeBundle = {
 
 async function buildRoster() {
   // Bundle the shared compiler to a temp file so this script runs on any Node version.
-  const tmp = path.join(os.tmpdir(), `claude-office-roster-${process.pid}.mjs`);
+  const tmp = path.join(os.tmpdir(), `agent-office-roster-${process.pid}.mjs`);
   await esbuild.build({ ...nodeBundle, entryPoints: [path.join(root, "packages/shared/src/index.ts")], outfile: tmp });
   const { parseTemplate, resolveRoster, compileAgent } = await import(pathToFileURL(tmp).href);
   fs.rmSync(tmp, { force: true });
@@ -79,7 +79,7 @@ function run(command) {
 }
 
 async function buildWeb() {
-  await run("npm run build -w @claude-office/web --silent");
+  await run("npm run build -w @agent-office/web --silent");
   log("web: dist/web");
 }
 
@@ -108,7 +108,7 @@ try {
     await buildRoster();
     await buildServer();
     await buildWeb();
-    log("done: plugins/claude-office is ready");
+    log("done: plugins/agent-office is ready");
   }
 } catch (e) {
   console.error(`[build] ${e.message}`);

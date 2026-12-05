@@ -1,7 +1,7 @@
 {
-  "name": "@claude-office/mcp",
+  "name": "@agent-office/mcp",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "dependencies": { "@claude-office/shared": "*" }
+  "dependencies": { "@agent-office/shared": "*" }
 }

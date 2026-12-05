@@ -1,9 +1,9 @@
 // Directory › Roster: the inheritance tree of agent templates and the agent editor (model, effort,
 // capability chips, look and behaviour), plus the sync and export dialogs.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ACCESSORIES, CLAUDE_COLORS, COLOR_HEX, type AgentTemplate, type ResolvedAgent } from "@claude-office/shared";
+import { ACCESSORIES, CLAUDE_COLORS, COLOR_HEX, type AgentTemplate, type ResolvedAgent } from "@agent-office/shared";
 import { api } from "../api.ts";
-import { scriptToolId, scriptToolName } from "@claude-office/shared";
+import { scriptToolId, scriptToolName } from "@agent-office/shared";
 import { EFFORT_LEVELS, fieldSource, isAutoOfficeTool, inheritedList, listChips, MODEL_CHOICES, modelChoice, modelName, toolChips } from "../capabilities.ts";
 import { RISK_LEVEL } from "../catalogView.ts";
 import { useLayout, useStore, type RosterData } from "../store.ts";
@@ -421,7 +421,7 @@ function AgentEditor(props: {
       <div className="ae-body">
         {readOnly && (
           <div className="notice">
-            Built-in agent from the plugin (<code>claude-office:{t.id}</code>).
+            Built-in agent from the plugin (<code>agent-office:{t.id}</code>).
             <button className="btn" onClick={customize}>
               Customize
             </button>
@@ -770,7 +770,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
     <div className="dialog">
       <h3>Sync agents to Claude Code</h3>
       <p className="muted small">
-        Writes one agent file per custom agent. Built-in agents already come with the plugin as <code>claude-office:*</code>. Files you wrote yourself are never overwritten.
+        Writes one agent file per custom agent. Built-in agents already come with the plugin as <code>agent-office:*</code>. Files you wrote yourself are never overwritten.
       </p>
       <label>
         <input type="radio" checked={target === "user"} onChange={() => setTarget("user")} /> For me, in every project (<code>~/.claude/agents</code>)
@@ -787,7 +787,7 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
           <div>{result.dir}</div>
           <div>
             {result.written.length} written · {result.unchanged.length} unchanged · {result.removed.length} removed
-            {result.skipped.length ? ` · ${result.skipped.length} skipped (not made by Claude Office)` : ""}
+            {result.skipped.length ? ` · ${result.skipped.length} skipped (not made by Agent Office)` : ""}
           </div>
           <div className="muted small">New agents are picked up by new Claude Code sessions. Check with /agents.</div>
         </div>

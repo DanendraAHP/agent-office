@@ -1,8 +1,8 @@
 // Talks to the office server: REST for actions, a WebSocket for live updates.
 // The private token arrives once in the URL (?t=...), then lives in sessionStorage and leaves the address bar.
-import type { ThemeId } from "@claude-office/shared";
+import type { ThemeId } from "@agent-office/shared";
 
-const KEY = "claude-office-token";
+const KEY = "agent-office-token";
 
 function readToken(): string {
   const url = new URL(window.location.href);
@@ -13,7 +13,8 @@ function readToken(): string {
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     return fromUrl;
   }
-  return sessionStorage.getItem(KEY) ?? "";
+  // claude-office-token: the key before the plugin was renamed.
+  return sessionStorage.getItem(KEY) ?? sessionStorage.getItem("claude-office-token") ?? "";
 }
 
 export const token = readToken();
@@ -39,9 +40,9 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
 
 export type ServerMessage =
   | { type: "hello"; version: string; home?: string }
-  | { type: "state"; state: import("@claude-office/shared").OfficeState }
-  | { type: "roster"; templates: import("@claude-office/shared").AgentTemplate[]; builtInIds: string[]; resolved: Record<string, import("@claude-office/shared").ResolvedAgent>; errors: Record<string, string[]> }
-  | { type: "layouts"; layouts: import("@claude-office/shared").Layout[]; activeLayoutId: string }
+  | { type: "state"; state: import("@agent-office/shared").OfficeState }
+  | { type: "roster"; templates: import("@agent-office/shared").AgentTemplate[]; builtInIds: string[]; resolved: Record<string, import("@agent-office/shared").ResolvedAgent>; errors: Record<string, string[]> }
+  | { type: "layouts"; layouts: import("@agent-office/shared").Layout[]; activeLayoutId: string }
   | { type: "settings"; settings: Settings }
   | { type: "tick"; now: number };
 

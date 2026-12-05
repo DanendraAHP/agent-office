@@ -1,6 +1,6 @@
 // Directory › Tools: built-in tools (read-only, with their permission level), the EM's script tools
 // (with a test run), and MCP tools by server.
-import { placeholders, scriptToolId, validateScriptTool, type ScriptRisk, type ScriptTool } from "@claude-office/shared";
+import { placeholders, scriptToolId, validateScriptTool, type ScriptRisk, type ScriptTool } from "@agent-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.ts";
 import { BUILT_IN_INFO, RISK_LEVEL, toolUsage } from "../catalogView.ts";
@@ -59,7 +59,7 @@ export function ToolsSection() {
     for (const t of roster?.templates ?? [])
       for (const tool of [...(t.tools?.add ?? []), ...(t.tools?.remove ?? [])]) {
         const m = /^mcp__(.+?)__(.+)$/.exec(tool);
-        if (m && !tool.startsWith("mcp__plugin_claude-office_office__")) by.set(m[1], [...new Set([...(by.get(m[1]) ?? []), tool])]);
+        if (m && !tool.startsWith("mcp__plugin_agent-office_office__")) by.set(m[1], [...new Set([...(by.get(m[1]) ?? []), tool])]);
       }
     return [...by].sort();
   }, [roster, mcp, mcpStatus]);

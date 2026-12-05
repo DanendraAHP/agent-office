@@ -1,4 +1,4 @@
-import type { InboxItem, OfficeState } from "@claude-office/shared";
+import type { InboxItem, OfficeState } from "@agent-office/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cardTiming, LEAVE_MS, leaveKind, parseDiff, type LeaveKind } from "../inboxView.ts";
 import { useCopy, useStore, type RosterData } from "../store.ts";

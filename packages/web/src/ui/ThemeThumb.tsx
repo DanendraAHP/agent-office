@@ -1,6 +1,6 @@
 // A small isometric picture of the office in one theme, drawn from that theme's own colour variables
 // (render it inside an element with data-theme). No bitmaps: a theme's thumbnail follows its tokens.
-import type { ThemeId } from "@claude-office/shared";
+import type { ThemeId } from "@agent-office/shared";
 import { useMemo } from "react";
 
 const A = 7; // half a tile's width on screen

@@ -1,4 +1,4 @@
-import { applyEvent, createState, type AgentInstance, type Floor, type OfficeState } from "@claude-office/shared";
+import { applyEvent, createState, type AgentInstance, type Floor, type OfficeState } from "@agent-office/shared";
 import { describe, expect, it } from "vitest";
 import { floorTab, shortPath, stripState, TERMINAL_HINT_MS, type StripInput } from "../src/strip.ts";
 
@@ -7,7 +7,7 @@ const T0 = 1_700_000_000_000;
 
 function launched(at = T0): OfficeState {
   const s = createState();
-  applyEvent(s, { kind: "floor_launch", ts: at, sessionId: SID, cwd: "C:\\Users\\em\\code\\budget", name: "REV-1", agent: "claude-office:tech-lead", terminal: "Windows Terminal", task: "add a filter" });
+  applyEvent(s, { kind: "floor_launch", ts: at, sessionId: SID, cwd: "C:\\Users\\em\\code\\budget", name: "REV-1", agent: "agent-office:tech-lead", terminal: "Windows Terminal", task: "add a filter" });
   return s;
 }
 

@@ -1,9 +1,10 @@
-// `claude-office demo`: fills the office with example floors by sending the same hook payloads Claude Code
+// `agent-office demo`: fills the office with example floors by sending the same hook payloads Claude Code
 // would send, including one real approval request and one ask_em question you can answer in the inbox.
 // No Claude session runs and no tokens are spent.
-import { OFFICE_PORT } from "@claude-office/shared";
+import { OFFICE_PORT } from "@agent-office/shared";
+import { officeEnv } from "@agent-office/shared/home";
 
-const base = `http://127.0.0.1:${Number(process.env.CLAUDE_OFFICE_PORT ?? OFFICE_PORT)}`;
+const base = `http://127.0.0.1:${Number(officeEnv("PORT") ?? OFFICE_PORT)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function hook(body: Record<string, unknown>) {
@@ -20,7 +21,7 @@ function floor(sessionId: string, cwd: string) {
     tool: (agent: { id: string; type: string } | null, tool_name: string, tool_input: Record<string, unknown>) =>
       hook({ ...common, hook_event_name: "PreToolUse", tool_name, tool_input, tool_use_id: id(), ...(agent ? { agent_id: agent.id, agent_type: agent.type } : {}) }),
     status: (agent: { id: string; type: string }, text: string) =>
-      hook({ ...common, hook_event_name: "PreToolUse", tool_name: "mcp__plugin_claude-office_office__status", tool_input: { text }, tool_use_id: id(), agent_id: agent.id, agent_type: agent.type }),
+      hook({ ...common, hook_event_name: "PreToolUse", tool_name: "mcp__plugin_agent-office_office__status", tool_input: { text }, tool_use_id: id(), agent_id: agent.id, agent_type: agent.type }),
     delegate: async (type: string, description: string, agentId: string) => {
       const tuid = id();
       await hook({ ...common, hook_event_name: "PreToolUse", tool_name: "Agent", tool_input: { subagent_type: type, description, prompt: description }, tool_use_id: tuid });
@@ -38,7 +39,7 @@ function floor(sessionId: string, cwd: string) {
         body: JSON.stringify({ ...common, hook_event_name: "PermissionRequest", agent_id: agent.id, agent_type: agent.type, tool_name, tool_input, permission_suggestions: [] }),
       }),
     ask: async (agent: { id: string; type: string }, question: string, options: string[]) => {
-      await hook({ ...common, hook_event_name: "PreToolUse", tool_name: "mcp__plugin_claude-office_office__ask_em", tool_input: { question, options }, tool_use_id: id(), agent_id: agent.id, agent_type: agent.type });
+      await hook({ ...common, hook_event_name: "PreToolUse", tool_name: "mcp__plugin_agent-office_office__ask_em", tool_input: { question, options }, tool_use_id: id(), agent_id: agent.id, agent_type: agent.type });
       return fetch(`${base}/mcp/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, options }) });
     },
   };
@@ -46,7 +47,7 @@ function floor(sessionId: string, cwd: string) {
 
 export async function runDemo(opts: { minutes: number }) {
   const health = await fetch(`${base}/api/health`).then((r) => r.json()).catch(() => null);
-  if (!health?.ok) throw new Error("the office is not running; start it with: claude-office start");
+  if (!health?.ok) throw new Error("the office is not running; start it with: agent-office start");
   const stamp = Date.now().toString(36);
 
   // A quiet floor from earlier, and a planning floor.
@@ -55,24 +56,24 @@ export async function runDemo(opts: { minutes: number }) {
   await old.stop();
   const goals = floor(`demo-goals-${stamp}`, "C:/work/goals");
   await goals.prompt("plan Q3 goals for the budgeting team");
-  const goalsSpec = await goals.delegate("claude-office:spec-writer", "Draft Q3 goals doc", "ademo01");
+  const goalsSpec = await goals.delegate("agent-office:spec-writer", "Draft Q3 goals doc", "ademo01");
   await goals.status(goalsSpec, "drafting goals outline");
 
   // The busy floor, like a real peer-review afternoon.
   const rev = floor(`demo-rev-${stamp}`, "C:/work/pfm-backend");
-  await hook({ session_id: rev.sessionId, hook_event_name: "UserPromptSubmit", cwd: "C:/work/pfm-backend", prompt: "/claude-office:floor REV-1234" });
+  await hook({ session_id: rev.sessionId, hook_event_name: "UserPromptSubmit", cwd: "C:/work/pfm-backend", prompt: "/agent-office:floor REV-1234" });
   await rev.prompt("example: add date-range filter to budget list endpoint");
   await rev.tool(null, "Grep", { pattern: "listBudgets" });
-  const spec = await rev.delegate("claude-office:spec-writer", "Draft the Jira ticket", "ademo11");
+  const spec = await rev.delegate("agent-office:spec-writer", "Draft the Jira ticket", "ademo11");
   await sleep(400);
-  const be1 = await rev.delegate("claude-office:be-engineer", "Add from/to query params", "ademo12");
+  const be1 = await rev.delegate("agent-office:be-engineer", "Add from/to query params", "ademo12");
   await sleep(400);
-  const be2 = await rev.delegate("claude-office:be-engineer", "Repository filter + tests", "ademo13");
+  const be2 = await rev.delegate("agent-office:be-engineer", "Repository filter + tests", "ademo13");
   await sleep(400);
-  const data = await rev.delegate("claude-office:data-engineer", "Index on budgets(created_at)", "ademo14");
-  const qa = await rev.delegate("claude-office:qa-engineer", "curl checks against localhost:3000", "ademo15");
-  const reviewer = await rev.delegate("claude-office:code-reviewer", "Peer review BE 2", "ademo16");
-  const sre = await rev.delegate("claude-office:sre", "Check staging config", "ademo17");
+  const data = await rev.delegate("agent-office:data-engineer", "Index on budgets(created_at)", "ademo14");
+  const qa = await rev.delegate("agent-office:qa-engineer", "curl checks against localhost:3000", "ademo15");
+  const reviewer = await rev.delegate("agent-office:code-reviewer", "Peer review BE 2", "ademo16");
+  const sre = await rev.delegate("agent-office:sre", "Check staging config", "ademo17");
   await rev.status(spec, "Jira draft ready");
   await rev.tool(be1, "Edit", { file_path: "src/budgets/budgets.controller.ts", old_string: "a", new_string: "b" });
   await rev.status(be2, "writing repository tests");

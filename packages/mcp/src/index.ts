@@ -1,17 +1,18 @@
-// Claude Office MCP server (stdio, bundled to <plugin>/dist/mcp.mjs). Gives agents:
+// Agent Office MCP server (stdio, bundled to <plugin>/dist/mcp.mjs). Gives agents:
 //   status  – set the agent's label in the office (the PreToolUse hook carries it; this just says ok)
 //   ask_em  – ask the Engineering Manager a question and wait for the answer from the office inbox
-//   one tool per script tool the EM registered in the Directory (~/.claude-office/tools/*.json)
+//   one tool per script tool the EM registered in the Directory (~/.agent-office/tools/*.json)
 // A minimal JSON-RPC implementation keeps the plugin free of dependencies.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
-import { OFFICE_PORT, OFFICE_VERSION } from "@claude-office/shared/constants";
-import { formatRun, runScriptTool } from "@claude-office/shared/runScript";
-import { inputSchema, RESERVED_TOOL_NAMES, SCRIPT_NAME_RE, toolDescription, type ScriptTool } from "@claude-office/shared/scriptTools";
+import { OFFICE_PORT, OFFICE_VERSION } from "@agent-office/shared/constants";
+import { officeEnv, officeHome } from "@agent-office/shared/home";
+import { formatRun, runScriptTool } from "@agent-office/shared/runScript";
+import { inputSchema, RESERVED_TOOL_NAMES, SCRIPT_NAME_RE, toolDescription, type ScriptTool } from "@agent-office/shared/scriptTools";
 
-const toolsDir = path.join(process.env.CLAUDE_OFFICE_HOME ?? path.join(os.homedir(), ".claude-office"), "tools");
+const toolsDir = path.join(officeHome(), "tools");
 /** Script tools run for up to two minutes. */
 const SCRIPT_TIMEOUT_MS = 120_000;
 
@@ -51,14 +52,14 @@ async function runScript(t: ScriptTool, args: Json) {
   return text(formatRun(run), !!run.error);
 }
 
-const port = Number(process.env.CLAUDE_OFFICE_PORT ?? OFFICE_PORT);
+const port = Number(officeEnv("PORT") ?? OFFICE_PORT);
 const base = `http://127.0.0.1:${port}`;
 
 const TOOLS = [
   {
     name: "status",
     description:
-      "Show a short status (six words or fewer) above your character in Claude Office, for example \"writing migration + rollback\". Call it when you start a distinct step. It never blocks.",
+      "Show a short status (six words or fewer) above your character in Agent Office, for example \"writing migration + rollback\". Call it when you start a distinct step. It never blocks.",
     inputSchema: {
       type: "object",
       properties: { text: { type: "string", description: "Status text, six words or fewer" } },
@@ -70,7 +71,7 @@ const TOOLS = [
   {
     name: "ask_em",
     description:
-      "Ask the Engineering Manager (the human) a decision question in the Claude Office inbox and wait for the answer. Use it for decisions only the EM can make: scope, risky or irreversible actions, or a choice between approaches. Give two to four short options.",
+      "Ask the Engineering Manager (the human) a decision question in the Agent Office inbox and wait for the answer. Use it for decisions only the EM can make: scope, risky or irreversible actions, or a choice between approaches. Give two to four short options.",
     inputSchema: {
       type: "object",
       properties: {
@@ -107,7 +108,7 @@ async function askEm(args: Json) {
     if (body.answer == null) return text(`The EM declined to choose. ${body.note ?? ""}`.trim());
     return text(`The EM answered: "${body.answer}".${body.note ? ` Note from the EM: ${body.note}` : ""}`);
   } catch (e) {
-    return text(`Claude Office is not reachable (${(e as Error).message}). Ask the user this question directly in your reply instead.`);
+    return text(`Agent Office is not reachable (${(e as Error).message}). Ask the user this question directly in your reply instead.`);
   }
 }
 
@@ -119,8 +120,8 @@ async function handle(msg: Json) {
       return reply(id, {
         protocolVersion: params.protocolVersion ?? "2025-06-18",
         capabilities: { tools: { listChanged: true } },
-        serverInfo: { name: "claude-office", version: OFFICE_VERSION },
-        instructions: "Claude Office tools: report a short status with `status`; ask the Engineering Manager a decision with `ask_em`. Other tools here are scripts the EM registered for this team.",
+        serverInfo: { name: "agent-office", version: OFFICE_VERSION },
+        instructions: "Agent Office tools: report a short status with `status`; ask the Engineering Manager a decision with `ask_em`. Other tools here are scripts the EM registered for this team.",
       });
     case "ping":
       return reply(id, {});

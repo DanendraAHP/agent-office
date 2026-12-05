@@ -1,5 +1,5 @@
 // Capability chips (inherited / removed / own) and the picker that adds tools, skills and MCP servers.
-import { scriptToolName } from "@claude-office/shared";
+import { scriptToolName } from "@agent-office/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Chip } from "../capabilities.ts";
 import { LEVEL_LABEL } from "../catalogView.ts";

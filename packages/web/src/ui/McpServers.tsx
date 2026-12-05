@@ -1,6 +1,6 @@
 // Directory › MCP servers: what Claude Code has configured (user, project, local, plugins), each server's
 // status and tools, per-tool permission levels, and a three-step sheet to add or edit a server.
-import { tokenize } from "@claude-office/shared";
+import { tokenize } from "@agent-office/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api.ts";
 import { loadMcp, mcpKey, projectQuery, testMcp, useStore, type McpServerInfo, type McpTestResult, type McpToolLevel } from "../store.ts";

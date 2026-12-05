@@ -1,4 +1,4 @@
-import type { AgentTemplate } from "@claude-office/shared";
+import type { AgentTemplate } from "@agent-office/shared";
 import { describe, expect, it } from "vitest";
 import { AGENT_FIELDS, decide, diffDrafts, editField, pendingCount, SKILL_FIELDS, skillBody, skillDraftFrom, type SkillDraft } from "../src/builderDiff.ts";
 

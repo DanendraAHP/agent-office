@@ -2,7 +2,7 @@
 // tools, and the permission level Claude Code gives each built-in tool.
 import fs from "node:fs";
 import path from "node:path";
-import { parseSkill, renderSkill, SCRIPT_NAME_RE, SKILL_NAME_RE, validateScriptTool, validateSkill, type ScriptTool, type SkillDoc, type SkillInfo } from "@claude-office/shared";
+import { parseSkill, renderSkill, SCRIPT_NAME_RE, SKILL_NAME_RE, validateScriptTool, validateSkill, type ScriptTool, type SkillDoc, type SkillInfo } from "@agent-office/shared";
 import { listPlugins, type PluginEntry } from "./launcher.ts";
 import { claudeDir, paths, pluginRoot } from "./paths.ts";
 import { writeFileAtomic } from "./store.ts";
@@ -75,7 +75,7 @@ function scan(root: string, scope: SkillInfo["scope"], plugin?: string): SkillIn
 export async function listSkills(project?: string, plugins: () => Promise<PluginEntry[]> = listPlugins): Promise<SkillInfo[]> {
   const out = [...scan(skillsRoot("user"), "user")];
   if (project) out.push(...scan(skillsRoot("project", project), "project"));
-  const pluginDirs = new Map<string, string>([[path.join(pluginRoot, "skills"), "claude-office"]]);
+  const pluginDirs = new Map<string, string>([[path.join(pluginRoot, "skills"), "agent-office"]]);
   for (const p of await plugins()) if (p.installPath && p.enabled !== false) pluginDirs.set(path.join(p.installPath, "skills"), p.id.split("@")[0]);
   const seen = new Set<string>();
   for (const [dir, id] of pluginDirs) {

@@ -2,7 +2,7 @@
 // office, then answers the hook. If nobody decides in time, it answers with no decision, so Claude Code
 // shows its normal terminal prompt instead.
 import crypto from "node:crypto";
-import { agentKey, clip, officeToolName, previewScript, previewTool, scriptToolName, type InboxItem, type InboxOutcome, type InboxPreview, type OfficeEvent, type ScriptTool } from "@claude-office/shared";
+import { agentKey, clip, officeToolName, previewScript, previewTool, scriptToolName, type InboxItem, type InboxOutcome, type InboxPreview, type OfficeEvent, type ScriptTool } from "@agent-office/shared";
 
 export type Decision =
   | { action: "allow" }
@@ -145,7 +145,7 @@ export class Broker {
 /** Build the PermissionRequest hook output Claude Code expects. */
 export function permissionReply(d: Decision, raw: Record<string, any>): HookReply {
   const out = (decision: Record<string, unknown>) => ({ hookSpecificOutput: { hookEventName: "PermissionRequest", decision } });
-  if (d.action === "deny") return out({ behavior: "deny", message: d.message?.trim() || "The Engineering Manager denied this in Claude Office." });
+  if (d.action === "deny") return out({ behavior: "deny", message: d.message?.trim() || "The Engineering Manager denied this in Agent Office." });
   if (d.action === "allow_always") {
     const suggestions = Array.isArray(raw.permission_suggestions) && raw.permission_suggestions.length ? raw.permission_suggestions : null;
     const updatedPermissions = suggestions ?? [

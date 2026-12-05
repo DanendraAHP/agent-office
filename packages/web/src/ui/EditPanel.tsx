@@ -1,7 +1,7 @@
 // Office editor (design 4c): tools and the furniture palette float over the canvas; the right panel
 // holds the layout actions (rare ones in ⋯) and the properties of what is selected.
 import { useEffect, useRef, useState } from "react";
-import { COLOR_HEX, createDefaultLayout, FURNITURE_TYPES, ROOM_KINDS, roomContains, type Furniture, type Layout, type Room } from "@claude-office/shared";
+import { COLOR_HEX, createDefaultLayout, FURNITURE_TYPES, ROOM_KINDS, roomContains, type Furniture, type Layout, type Room } from "@agent-office/shared";
 import { api } from "../api.ts";
 import { seatHint } from "../editorView.ts";
 import { FURNITURE_INFO } from "../scene/Furniture.tsx";
@@ -117,7 +117,7 @@ function LayoutBlock() {
   const importJson = async (file: File) => {
     try {
       const l = JSON.parse(await file.text()) as Layout;
-      if (!Array.isArray(l.rooms) || !Array.isArray(l.furniture)) throw new Error("not a Claude Office layout file");
+      if (!Array.isArray(l.rooms) || !Array.isArray(l.furniture)) throw new Error("not a Agent Office layout file");
       let id = slug(l.id || l.name || file.name);
       while (layouts.some((x) => x.id === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`;
       set({ draft: { ...l, id, version: 1, name: l.name || id }, saved: null, past: [draft], future: [], dirty: true, savedDepth: 0, selection: null });

@@ -1,5 +1,5 @@
 // Answering inbox cards, shared by the cards and the A/D shortcuts.
-import type { InboxItem, OfficeState } from "@claude-office/shared";
+import type { InboxItem, OfficeState } from "@agent-office/shared";
 import { api, ApiError } from "../api.ts";
 import { useStore } from "../store.ts";
 

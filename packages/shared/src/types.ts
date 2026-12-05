@@ -1,4 +1,4 @@
-// Shared types for Claude Office: events, office state, roster templates and layouts.
+// Shared types for Agent Office: events, office state, roster templates and layouts.
 
 /** One normalized event. Produced from a raw Claude Code hook payload, or by the server itself. */
 export type OfficeEvent =
@@ -33,7 +33,7 @@ export interface AgentInstance {
   agentId: string | null;
   /** Roster template id (e.g. "be-engineer") or a normalized built-in id (e.g. "explore"). */
   role: string;
-  /** agent_type exactly as Claude Code reported it (e.g. "claude-office:be-engineer", "Explore"). */
+  /** agent_type exactly as Claude Code reported it (e.g. "agent-office:be-engineer", "Explore"). */
   rawType: string | null;
   parentKey: string | null;
   status: AgentStatus;
@@ -54,7 +54,7 @@ export interface AgentInstance {
 /** Set when the office opened this floor's terminal itself. */
 export interface FloorLaunch {
   state: "starting" | "running" | "failed" | "closed";
-  /** The --agent the session was started with (e.g. "claude-office:tech-lead"), null for plain Claude. */
+  /** The --agent the session was started with (e.g. "agent-office:tech-lead"), null for plain Claude. */
   agent: string | null;
   /** Human name of the terminal, e.g. "Windows Terminal". */
   terminal: string;

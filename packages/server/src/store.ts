@@ -1,4 +1,4 @@
-// File-based storage in ~/.claude-office: token, settings, roster templates, layouts and a state snapshot.
+// File-based storage in ~/.agent-office: token, settings, roster templates, layouts and a state snapshot.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +13,7 @@ import {
   type Layout,
   type OfficeState,
   type ThemeId,
-} from "@claude-office/shared";
+} from "@agent-office/shared";
 import { dataDir, paths } from "./paths.ts";
 
 export interface Settings {

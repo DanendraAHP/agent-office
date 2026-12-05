@@ -6,7 +6,8 @@ type Raw = Record<string, any>;
 
 const str = (v: unknown): string | undefined => (typeof v === "string" && v.length > 0 ? v : undefined);
 
-const FLOOR_COMMAND = /^\s*\/(?:claude-office:)?floor\s+(.+?)\s*$/s;
+// Also the old plugin name (claude-office) from before the rename.
+const FLOOR_COMMAND = /^\s*\/(?:(?:agent|claude)-office:)?floor\s+(.+?)\s*$/s;
 
 /** Normalize one raw hook body. Returns null for events the office ignores. */
 export function normalizeHook(raw: Raw, now: number = Date.now()): OfficeEvent | null {
@@ -80,13 +81,13 @@ export function normalizeHook(raw: Raw, now: number = Date.now()): OfficeEvent |
   }
 }
 
-/** "status" / "ask_em" when the tool is one of Claude Office's own MCP tools. */
+/** "status" / "ask_em" when the tool is one of Agent Office's own MCP tools. */
 export function officeToolName(tool: string): string | null {
-  const m = tool.match(/^mcp__plugin_claude-office_office__(\w+)$/) ?? tool.match(/^mcp__claude-office__(\w+)$/);
+  const m = tool.match(/^mcp__plugin_(?:agent|claude)-office_office__(\w+)$/) ?? tool.match(/^mcp__(?:agent|claude)-office__(\w+)$/);
   return m ? m[1] : null;
 }
 
-/** Strip the plugin namespace: "claude-office:be-engineer" → "be-engineer"; built-ins are lower-cased. */
+/** Strip the plugin namespace: "agent-office:be-engineer" → "be-engineer"; built-ins are lower-cased. */
 export function roleFromAgentType(agentType: string | null | undefined): string {
   if (!agentType) return "tech-lead";
   const parts = agentType.split(":");

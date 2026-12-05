@@ -1,5 +1,5 @@
 // Directory › Skills: Claude Code skills (yours, this project's, plugins'), with an editor for SKILL.md.
-import { renderSkill, SKILL_NAME_RE, type SkillDoc, type SkillInfo } from "@claude-office/shared";
+import { renderSkill, SKILL_NAME_RE, type SkillDoc, type SkillInfo } from "@agent-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.ts";
 import { skillUsage, usageLine } from "../catalogView.ts";
@@ -135,7 +135,7 @@ function SkillEditor({ skill, prefill, onDone, onCopy, onRefine }: { skill?: Ski
   const toolGroups: PickerGroup[] = useMemo(
     () => [
       { name: "Built-in", items: KNOWN_TOOLS.map((v) => ({ value: v, label: v })) },
-      ...(catalog?.scripts.length ? [{ name: "Scripts", items: catalog.scripts.map((t) => ({ value: `mcp__plugin_claude-office_office__${t.name}`, label: t.name })) }] : []),
+      ...(catalog?.scripts.length ? [{ name: "Scripts", items: catalog.scripts.map((t) => ({ value: `mcp__plugin_agent-office_office__${t.name}`, label: t.name })) }] : []),
     ],
     [catalog],
   );

@@ -1,6 +1,6 @@
 // The 3D surroundings of each theme: background, lights, ground, walls, floor colours of the default rooms,
 // and the status shades of the rings. Ported from the design handoff's office-scene.js (THEMES). Pure.
-import { createDefaultLayout, type Layout, type Room, type ThemeId } from "@claude-office/shared";
+import { createDefaultLayout, type Layout, type Room, type ThemeId } from "@agent-office/shared";
 
 export type RingStatus = "working" | "reviewing" | "waiting" | "idle" | "absent";
 

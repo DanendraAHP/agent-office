@@ -1,5 +1,5 @@
 {
-  "name": "claude-office-monorepo",
+  "name": "agent-office-monorepo",
   "private": true,
   "version": "0.1.0",
   "description": "A 3D gamified office for Claude Code, shipped as a Claude Code plugin.",
@@ -14,7 +14,7 @@
     "build": "node scripts/build.mjs",
     "build:roster": "node scripts/build.mjs --roster-only",
     "dev:server": "node scripts/build.mjs --server-only --watch",
-    "dev:web": "npm run dev -w @claude-office/web",
+    "dev:web": "npm run dev -w @agent-office/web",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/mcp && tsc -p packages/web"

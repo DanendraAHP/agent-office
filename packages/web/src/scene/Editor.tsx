@@ -3,7 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { roomContains, type Furniture, type Layout, type Room } from "@claude-office/shared";
+import { roomContains, type Furniture, type Layout, type Room } from "@agent-office/shared";
 import { useStore } from "../store.ts";
 import { Box } from "./parts.tsx";
 import { FurnitureItem, hitFurniture, FURNITURE_INFO } from "./Furniture.tsx";

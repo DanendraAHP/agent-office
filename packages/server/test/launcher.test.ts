@@ -9,9 +9,9 @@ const p = { node: "C:\\Program Files\\nodejs\\node.exe", cli: "C:\\Office\\dist\
 
 describe("buildClaudeArgs", () => {
   it("starts a new session with a fixed id, agent, name and first task", () => {
-    const args = buildClaudeArgs({ cwd: ".", name: "REV-1", agentFlag: "claude-office:tech-lead", prompt: 'add a "date" filter; then test', model: "sonnet", permissionMode: "acceptEdits", worktree: "rev-1" }, sid, { pluginDir: "/plug" });
+    const args = buildClaudeArgs({ cwd: ".", name: "REV-1", agentFlag: "agent-office:tech-lead", prompt: 'add a "date" filter; then test', model: "sonnet", permissionMode: "acceptEdits", worktree: "rev-1" }, sid, { pluginDir: "/plug" });
     expect(args).toEqual([
-      "--session-id", sid, "--name", "REV-1", "--agent", "claude-office:tech-lead", "--model", "sonnet",
+      "--session-id", sid, "--name", "REV-1", "--agent", "agent-office:tech-lead", "--model", "sonnet",
       "--permission-mode", "acceptEdits", "--worktree", "rev-1", "--plugin-dir", "/plug", 'add a "date" filter; then test',
     ]);
   });
@@ -21,8 +21,8 @@ describe("buildClaudeArgs", () => {
   });
 
   it("resumes without a name, worktree or task", () => {
-    expect(buildClaudeArgs({ cwd: ".", name: "x", agentFlag: "claude-office:tech-lead", prompt: "hi", worktree: true }, sid, { resume: true })).toEqual([
-      "--resume", sid, "--agent", "claude-office:tech-lead",
+    expect(buildClaudeArgs({ cwd: ".", name: "x", agentFlag: "agent-office:tech-lead", prompt: "hi", worktree: true }, sid, { resume: true })).toEqual([
+      "--resume", sid, "--agent", "agent-office:tech-lead",
     ]);
   });
 
@@ -32,10 +32,10 @@ describe("buildClaudeArgs", () => {
 });
 
 describe("terminalCommand", () => {
-  it("opens a Windows Terminal tab in the shared claude-office window", () => {
+  it("opens a Windows Terminal tab in the shared agent-office window", () => {
     const c = terminalCommand({ id: "windows-terminal", label: "Windows Terminal" }, p);
     expect(c.command).toBe("wt.exe");
-    expect(c.args.slice(0, 3)).toEqual(["-w", "claude-office", "new-tab"]);
+    expect(c.args.slice(0, 3)).toEqual(["-w", "agent-office", "new-tab"]);
     expect(c.args).toContain("-d");
     expect(c.args.slice(-4)).toEqual([p.node, p.cli, "run-floor", sid]);
     // ";" would split the wt command line.
@@ -74,9 +74,9 @@ describe("validateLaunch and agentFlagFor", () => {
 
   it("maps built-in roles to the plugin namespace and requires custom agents to be synced", () => {
     const ctx = { builtInIds: ["tech-lead", "be-engineer"], userIds: ["etl-engineer"], cwd: dir };
-    expect(agentFlagFor("tech-lead", ctx)).toBe("claude-office:tech-lead");
+    expect(agentFlagFor("tech-lead", ctx)).toBe("agent-office:tech-lead");
     expect(agentFlagFor(null, ctx)).toBeNull();
-    expect(agentFlagFor("claude-office:qa-engineer", ctx)).toBe("claude-office:qa-engineer");
+    expect(agentFlagFor("agent-office:qa-engineer", ctx)).toBe("agent-office:qa-engineer");
     expect(() => agentFlagFor("etl-engineer", ctx)).toThrow(/Sync to Claude Code/);
     fs.mkdirSync(path.join(dir, ".claude", "agents"), { recursive: true });
     fs.writeFileSync(path.join(dir, ".claude", "agents", "etl-engineer.md"), "---\nname: etl-engineer\n---\n");

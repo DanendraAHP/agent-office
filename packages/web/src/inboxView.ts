@@ -1,5 +1,5 @@
 // Pure rules for inbox cards: timing, how a card leaves, and diff previews.
-import type { InboxItem } from "@claude-office/shared";
+import type { InboxItem } from "@agent-office/shared";
 
 /** Below this, a card warms to orange and says when it goes back to the terminal. */
 export const URGENT_S = 15;

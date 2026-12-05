@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { AgentStatus, Spot } from "@claude-office/shared";
+import type { AgentStatus, Spot } from "@agent-office/shared";
 import { useReducedMotion } from "../motion.ts";
 import { STATUS_COLOR, type Avatar } from "../view.ts";
 import { blinkScale, REDUCED_WALK_MS, useTheme } from "./ambient.ts";

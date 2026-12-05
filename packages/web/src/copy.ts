@@ -1,5 +1,5 @@
 // Wording that changes with the theme when "Use themed names" is on. Status meanings never change.
-import type { ThemeId } from "@claude-office/shared";
+import type { ThemeId } from "@agent-office/shared";
 
 export const THEME_NAME: Record<ThemeId, string> = {
   modern: "Modern",

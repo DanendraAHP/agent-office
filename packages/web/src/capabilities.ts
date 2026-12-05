@@ -1,6 +1,6 @@
 // Pure helpers for the agent editor: models, where an inherited value comes from, and the capability chips
 // (inherited / removed / own) for tools, skills and MCP servers.
-import type { AgentTemplate, ResolvedAgent } from "@claude-office/shared";
+import type { AgentTemplate, ResolvedAgent } from "@agent-office/shared";
 
 export interface ModelChoice {
   id: string;
@@ -51,7 +51,7 @@ export interface Chip {
 }
 
 /** The office's own status and ask_em tools are added to every agent automatically; script tools are shown. */
-const hidden = (tool: string) => tool === "mcp__plugin_claude-office_office__status" || tool === "mcp__plugin_claude-office_office__ask_em";
+const hidden = (tool: string) => tool === "mcp__plugin_agent-office_office__status" || tool === "mcp__plugin_agent-office_office__ask_em";
 export { hidden as isAutoOfficeTool };
 
 export interface ToolChips {

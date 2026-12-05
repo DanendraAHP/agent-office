@@ -1,4 +1,4 @@
-import type { Room } from "@claude-office/shared";
+import type { Room } from "@agent-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { useStore } from "../store.ts";

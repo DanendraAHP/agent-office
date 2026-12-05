@@ -1,6 +1,6 @@
 // Room decoration per theme, ported from the design's office-scene.js (buildRoom / decorRoom): Viking posts,
 // shields and floor boards; Fantasy battlements and banners; Renaissance columns and marble; Futuristic neon.
-import type { Room, ThemeId } from "@claude-office/shared";
+import type { Room, ThemeId } from "@agent-office/shared";
 import * as THREE from "three";
 import { Kit } from "./kit.ts";
 import { SCENE_ENV } from "./sceneEnv.ts";

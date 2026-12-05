@@ -1,6 +1,6 @@
 // One label per character, placed in priority order. A label that would overlap one already placed
 // drops to its name only, then to its status shape. Pure, so the rules have tests.
-import type { AgentStatus } from "@claude-office/shared";
+import type { AgentStatus } from "@agent-office/shared";
 
 export type LabelMode = "full" | "name" | "glyph" | "hidden";
 

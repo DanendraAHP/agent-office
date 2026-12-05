@@ -1,4 +1,4 @@
-import { resolveRoster, type AgentTemplate } from "@claude-office/shared";
+import { resolveRoster, type AgentTemplate } from "@agent-office/shared";
 import { describe, expect, it } from "vitest";
 import { skillUsage, toolUsage, usageLine } from "../src/catalogView.ts";
 

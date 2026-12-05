@@ -1,4 +1,4 @@
-import { createDefaultLayout, type Layout, type Room } from "@claude-office/shared";
+import { createDefaultLayout, type Layout, type Room } from "@agent-office/shared";
 import { describe, expect, it } from "vitest";
 import { dropNoop, seatCount, seatHint } from "../src/editorView.ts";
 import { branchFor, placeUnder } from "../src/newFloor.ts";

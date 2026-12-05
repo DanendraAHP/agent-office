@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OfficeEvent } from "@claude-office/shared";
+import type { OfficeEvent } from "@agent-office/shared";
 import { Broker, permissionReply } from "../src/broker.ts";
 
 const raw = {
@@ -56,7 +56,7 @@ describe("Broker", () => {
     await expect(away.broker.permission(raw).reply).resolves.toBeNull();
 
     const { broker, events } = setup();
-    const r = broker.permission({ ...raw, tool_name: "mcp__plugin_claude-office_office__ask_em" });
+    const r = broker.permission({ ...raw, tool_name: "mcp__plugin_agent-office_office__ask_em" });
     await expect(r.reply).resolves.toMatchObject({ hookSpecificOutput: { decision: { behavior: "allow" } } });
     expect(events).toHaveLength(0);
   });

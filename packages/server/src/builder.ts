@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { CLAUDE_COLORS, SKILL_NAME_RE, type AgentTemplate } from "@claude-office/shared";
+import { CLAUDE_COLORS, SKILL_NAME_RE, type AgentTemplate } from "@agent-office/shared";
 import { CatalogError } from "./catalog.ts";
 import { cleanEnv } from "./launcher.ts";
 import { dataDir } from "./paths.ts";
@@ -147,7 +147,7 @@ export function builderPrompt(req: BuilderRequest): string {
     sections.push(`## Roster (templates that exist)\n${JSON.stringify(c.roster ?? [], null, 0)}`);
     sections.push(`## Rooms\n${JSON.stringify(c.rooms ?? [])}`);
   }
-  sections.push(`## Catalog\nBuilt-in tools: ${(c.builtInTools ?? []).join(", ")}\nScript tools (use as mcp__plugin_claude-office_office__<name>): ${JSON.stringify(c.scripts ?? [])}\nMCP servers and their tools (use as mcp__<server>__<tool>): ${JSON.stringify(c.mcp ?? [])}\nSkills: ${JSON.stringify(c.skills ?? [])}`);
+  sections.push(`## Catalog\nBuilt-in tools: ${(c.builtInTools ?? []).join(", ")}\nScript tools (use as mcp__plugin_agent-office_office__<name>): ${JSON.stringify(c.scripts ?? [])}\nMCP servers and their tools (use as mcp__<server>__<tool>): ${JSON.stringify(c.mcp ?? [])}\nSkills: ${JSON.stringify(c.skills ?? [])}`);
   sections.push(`## Current draft\n${req.draft ? JSON.stringify(req.draft, null, 0) : "(none yet: this is the first draft)"}`);
   const history = req.messages.slice(0, -1).map((m) => `${m.role === "user" ? "EM" : "You"}: ${m.text}`);
   if (history.length) sections.push(`## Conversation so far\n${history.join("\n")}`);

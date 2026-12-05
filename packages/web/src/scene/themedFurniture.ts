@@ -1,7 +1,7 @@
 // Themed furniture (Vikings, Fantasy, Renaissance, Futuristic), ported from the design handoff's
 // office-scene.js (vikFurniture / fanFurniture / renFurniture / futFurniture). Modern stays in Furniture.tsx.
 // Local frame as in Furniture.tsx: +z is the front; a desk seats its user on the -z side.
-import type { FurnitureType, ThemeId } from "@claude-office/shared";
+import type { FurnitureType, ThemeId } from "@agent-office/shared";
 import * as THREE from "three";
 import { cached, Kit, specialMat } from "./kit.ts";
 

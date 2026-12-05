@@ -1,5 +1,5 @@
 // Office editor helpers (design 4c): undo entries that changed nothing, and the room's seat hint. Pure.
-import { roomContains, type Layout, type Room } from "@claude-office/shared";
+import { roomContains, type Layout, type Room } from "@agent-office/shared";
 
 export const sameLayout = (a: Layout | null, b: Layout | null) => JSON.stringify(a) === JSON.stringify(b);
 

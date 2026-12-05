@@ -1,5 +1,5 @@
 // Pure helpers for the Directory's Skills and Tools pages.
-import type { ResolvedAgent } from "@claude-office/shared";
+import type { ResolvedAgent } from "@agent-office/shared";
 
 export const BUILT_IN_INFO: Record<string, string> = {
   Read: "Reads files, images and PDFs.",

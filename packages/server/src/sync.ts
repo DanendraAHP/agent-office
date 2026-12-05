@@ -1,7 +1,7 @@
 // Writes compiled agents into Claude Code (user or project scope), or exports them as a shareable plugin.
 import fs from "node:fs";
 import path from "node:path";
-import { compileAgent, GENERATED_MARKER, serializeTemplate, type AgentTemplate, type ResolvedAgent } from "@claude-office/shared";
+import { compileAgent, GENERATED_MARKER, LEGACY_GENERATED_MARKER, serializeTemplate, type AgentTemplate, type ResolvedAgent } from "@agent-office/shared";
 import { claudeDir } from "./paths.ts";
 import { writeFileAtomic } from "./store.ts";
 
@@ -9,7 +9,7 @@ export interface SyncResult {
   dir: string;
   written: string[];
   unchanged: string[];
-  /** Files that exist but were not written by Claude Office; never overwritten. */
+  /** Files that exist but were not written by Agent Office; never overwritten. */
   skipped: string[];
   /** Generated files whose template no longer exists or is now abstract. */
   removed: string[];
@@ -25,7 +25,8 @@ export function agentsDirFor(target: "user" | "project", projectDir?: string): s
 
 const isGenerated = (file: string) => {
   try {
-    return fs.readFileSync(file, "utf8").includes(GENERATED_MARKER);
+    const text = fs.readFileSync(file, "utf8");
+    return text.includes(GENERATED_MARKER) || text.includes(LEGACY_GENERATED_MARKER);
   } catch {
     return false;
   }
@@ -84,13 +85,13 @@ export function exportRosterPlugin(opts: {
     files.push(file);
   };
   const exported = opts.agents.filter((a) => !a.abstract);
-  const description = `Agent roster exported from Claude Office: ${exported.map((a) => a.displayName).join(", ")}.`;
+  const description = `Agent roster exported from Agent Office: ${exported.map((a) => a.displayName).join(", ")}.`;
   write(
     path.join(root, ".claude-plugin", "marketplace.json"),
     JSON.stringify(
       {
         name: opts.name,
-        owner: { name: opts.author ?? "Claude Office user" },
+        owner: { name: opts.author ?? "Agent Office user" },
         plugins: [{ name: opts.name, source: `./plugins/${opts.name}`, description }],
       },
       null,
@@ -99,7 +100,7 @@ export function exportRosterPlugin(opts: {
   );
   write(path.join(pluginDir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: opts.name, version: "0.1.0", description }, null, 2) + "\n");
   for (const a of exported) write(path.join(pluginDir, "agents", `${a.id}.md`), compileAgent(a, { forPlugin: true }));
-  // Source templates (including abstract parents), so the roster can be imported back into Claude Office.
+  // Source templates (including abstract parents), so the roster can be imported back into Agent Office.
   for (const t of opts.templates) write(path.join(pluginDir, "roster", `${t.id}.yaml`), serializeTemplate(t));
   write(
     path.join(root, "README.md"),
@@ -117,7 +118,7 @@ export function exportRosterPlugin(opts: {
       `/plugin install ${opts.name}@${opts.name}`,
       "```",
       "",
-      `The agents then appear as \`${opts.name}:<agent>\`. The \`roster/\` folder holds the source templates; copy them into \`~/.claude-office/roster/\` to edit them in Claude Office.`,
+      `The agents then appear as \`${opts.name}:<agent>\`. The \`roster/\` folder holds the source templates; copy them into \`~/.agent-office/roster/\` to edit them in Agent Office.`,
       "",
     ].join("\n"),
   );

@@ -12,10 +12,10 @@ const home = tmp("office-catalog-home-");
 const claudeHome = tmp("office-catalog-claude-");
 const project = tmp("office-catalog-project-");
 const pluginDir = tmp("office-catalog-plugin-");
-process.env.CLAUDE_OFFICE_HOME = home;
+process.env.AGENT_OFFICE_HOME = home;
 process.env.CLAUDE_CONFIG_DIR = claudeHome;
-process.env.CLAUDE_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/claude-office");
-process.env.CLAUDE_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
+process.env.AGENT_OFFICE_PLUGIN_ROOT = path.resolve(__dirname, "../../../plugins/agent-office");
+process.env.AGENT_OFFICE_BUILTIN_ROSTER = path.resolve(__dirname, "../../../roster");
 
 // An installed plugin with one skill.
 fs.mkdirSync(path.join(pluginDir, "skills", "pdf"), { recursive: true });
@@ -45,7 +45,7 @@ describe("skills", () => {
   it("lists the office's and installed plugins' skills read-only", async () => {
     const { skills } = await (await call("GET", `skills${q}`)).json();
     expect(skills.find((s: any) => s.name === "pdf")).toMatchObject({ scope: "plugin", plugin: "pdf-tools", description: "Read and fill PDF forms" });
-    expect(skills.some((s: any) => s.scope === "plugin" && s.plugin === "claude-office")).toBe(true);
+    expect(skills.some((s: any) => s.scope === "plugin" && s.plugin === "agent-office")).toBe(true);
   });
 
   it("creates a skill in ~/.claude/skills, moves it to the project, attaches a file and deletes it", async () => {
@@ -107,7 +107,7 @@ describe("script tools", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ session_id: "s-cat", cwd: project, hook_event_name: "PermissionRequest", tool_name: tool, tool_input: input }),
       });
-    const id = "mcp__plugin_claude-office_office__echo-args";
+    const id = "mcp__plugin_agent-office_office__echo-args";
     expect(await (await permission(id, { files: "a.sql" })).json()).toMatchObject({ hookSpecificOutput: { decision: { behavior: "allow" } } });
     await call("PUT", "tools/echo-args", { tool: { ...echo, risk: "deny" } });
     expect(await (await permission(id, { files: "a.sql" })).json()).toMatchObject({ hookSpecificOutput: { decision: { behavior: "deny" } } });
@@ -128,7 +128,7 @@ describe("office MCP server", () => {
     await call("PUT", "tools/echo-args", { tool: { ...echo, risk: "allow" } });
     const out = path.join(home, "mcp-test.mjs");
     await esbuild.build({ entryPoints: [path.resolve(__dirname, "../../mcp/src/index.ts")], bundle: true, platform: "node", format: "esm", target: "node20", outfile: out, logLevel: "silent" });
-    const child = spawn(process.execPath, [out], { cwd: project, env: { ...process.env, CLAUDE_OFFICE_HOME: home, CLAUDE_PROJECT_DIR: project } });
+    const child = spawn(process.execPath, [out], { cwd: project, env: { ...process.env, AGENT_OFFICE_HOME: home, CLAUDE_PROJECT_DIR: project } });
     const replies = new Map<number, any>();
     let buf = "";
     child.stdout.on("data", (d) => {

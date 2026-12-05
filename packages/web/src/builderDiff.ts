@@ -1,5 +1,5 @@
 // The builder's review model: which fields a new draft changed, and what Accept / Reject do. Pure.
-import type { AgentTemplate, SkillDoc } from "@claude-office/shared";
+import type { AgentTemplate, SkillDoc } from "@agent-office/shared";
 
 export interface SkillDraft {
   name: string;

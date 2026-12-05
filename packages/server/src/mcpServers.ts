@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { OFFICE_VERSION } from "@claude-office/shared";
+import { OFFICE_VERSION } from "@agent-office/shared";
 import { CatalogError } from "./catalog.ts";
 import { cleanEnv, listPlugins, type PluginEntry } from "./launcher.ts";
 import { claudeDir, paths, pluginRoot } from "./paths.ts";
@@ -83,7 +83,7 @@ export async function readMcpConfigs(project?: string, plugins: () => Promise<Pl
     const key = Object.keys(projects).find((k) => path.resolve(k).toLowerCase() === path.resolve(project).toLowerCase());
     if (key) add(projects[key]?.mcpServers, "local");
   }
-  const pluginRoots = new Map<string, string>([[pluginRoot, "claude-office"]]);
+  const pluginRoots = new Map<string, string>([[pluginRoot, "agent-office"]]);
   for (const p of await plugins()) if (p.installPath && p.enabled !== false) pluginRoots.set(p.installPath, p.id.split("@")[0]);
   const seen = new Set<string>();
   for (const [root, id] of pluginRoots) {

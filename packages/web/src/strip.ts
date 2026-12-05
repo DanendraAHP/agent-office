@@ -1,5 +1,5 @@
 // What the floor strip and the floor tabs show. Pure, so the state rules have tests.
-import type { AgentInstance, Floor, OfficeState } from "@claude-office/shared";
+import type { AgentInstance, Floor, OfficeState } from "@agent-office/shared";
 import { clockLabel, floorActivity, timeAgo } from "./view.ts";
 
 export type GlyphKind = "working" | "reviewing" | "waiting" | "idle" | "absent" | "closed" | "failed" | "starting" | "done";

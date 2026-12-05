@@ -13,7 +13,7 @@ import { Directory } from "./ui/Directory.tsx";
 import { SettingsPanel } from "./ui/Settings.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 
-export const THEME_KEY = "claude-office-theme";
+export const THEME_KEY = "agent-office-theme";
 
 export function App() {
   const connection = useStore((s) => s.connection);
@@ -117,7 +117,7 @@ export function App() {
         <h1>Claude Workspace</h1>
         <p>This page needs your private office link.</p>
         <p>
-          In Claude Code run <code>/claude-office:office</code>, or in a terminal run <code>claude-office open</code>.
+          In Claude Code run <code>/agent-office:office</code>, or in a terminal run <code>agent-office open</code>.
         </p>
       </div>
     );
