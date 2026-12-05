@@ -19,6 +19,8 @@ export interface ScenePerson {
   spot: Spot;
   dim: boolean;
   isEm: boolean;
+  /** A reviewer role: wizard hats and academician robes in the themed offices. */
+  reviewer: boolean;
   /** The EM's open items on this floor. */
   badge: number;
   selected: boolean;
@@ -73,6 +75,7 @@ export function useSceneData(): SceneData {
         spot: seating.em,
         dim: false,
         isEm: true,
+        reviewer: false,
         badge: floorInbox.length,
         selected: false,
         onClick: () => useStore.getState().openInbox(),
@@ -89,6 +92,7 @@ export function useSceneData(): SceneData {
         spot,
         dim: true,
         isEm: false,
+        reviewer: resolved[role]?.kind === "reviewer",
         badge: 0,
         selected: false,
       });
@@ -106,6 +110,7 @@ export function useSceneData(): SceneData {
         spot,
         dim: false,
         isEm: false,
+        reviewer: resolved[a.role]?.kind === "reviewer",
         badge: 0,
         selected: selectedAgent === a.key,
         errorAt: a.errorAt,

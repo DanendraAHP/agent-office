@@ -20,14 +20,15 @@ export function cylGeo(rt: number, rb: number, h: number, seg = 12) {
   return g;
 }
 
-export function mat(color: string, opts: { emissive?: string; roughness?: number; metalness?: number; emissiveIntensity?: number; opacity?: number } = {}) {
-  const k = `${color}|${opts.emissive ?? ""}|${opts.roughness ?? 0.8}|${opts.metalness ?? 0}|${opts.emissiveIntensity ?? 1}|${opts.opacity ?? 1}`;
+export function mat(color: string, opts: { emissive?: string; roughness?: number; metalness?: number; emissiveIntensity?: number; opacity?: number; flat?: boolean } = {}) {
+  const k = `${color}|${opts.emissive ?? ""}|${opts.roughness ?? 0.8}|${opts.metalness ?? 0}|${opts.emissiveIntensity ?? 1}|${opts.opacity ?? 1}|${opts.flat ? 1 : 0}`;
   let m = mats.get(k);
   if (!m) {
     m = new THREE.MeshStandardMaterial({
       color,
       roughness: opts.roughness ?? 0.8,
       metalness: opts.metalness ?? 0,
+      flatShading: !!opts.flat,
       ...(opts.emissive ? { emissive: new THREE.Color(opts.emissive), emissiveIntensity: opts.emissiveIntensity ?? 1 } : {}),
       ...(opts.opacity !== undefined && opts.opacity < 1 ? { transparent: true, opacity: opts.opacity, depthWrite: false } : {}),
     });

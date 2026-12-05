@@ -1,9 +1,13 @@
 import { OrbitControls } from "@react-three/drei";
-import { Canvas, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { Layout } from "@claude-office/shared";
+import type { Layout, ThemeId } from "@claude-office/shared";
 import { useStore } from "../store.ts";
+import { useAmbient, useTheme } from "./ambient.ts";
+import { Kit } from "./kit.ts";
+import { edgeSpots, SCENE_ENV } from "./sceneEnv.ts";
+import { pine } from "./themedFurniture.ts";
 import { Character } from "./Character.tsx";
 import { Editor } from "./Editor.tsx";
 import { FurnitureItem } from "./Furniture.tsx";
@@ -91,7 +95,8 @@ function CameraRig({ layout, view, editing, focus }: { layout: Layout; view: "is
   );
 }
 
-function Lights({ layout }: { layout: Layout }) {
+function Lights({ layout, theme }: { layout: Layout; theme: ThemeId }) {
+  const env = SCENE_ENV[theme];
   const light = useRef<THREE.DirectionalLight>(null!);
   const scene = useThree((s) => s.scene);
   const cx = layout.width / 2;
@@ -110,10 +115,102 @@ function Lights({ layout }: { layout: Layout }) {
   }, [scene, cx, cz, r]);
   return (
     <>
-      <hemisphereLight args={["#dbeafe", "#1e293b", 1.6]} />
-      <directionalLight ref={light} position={[cx - 12, 30, cz + 18]} intensity={2.4} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} />
+      <hemisphereLight args={env.hemi} />
+      <directionalLight ref={light} position={[cx - 12, 30, cz + 18]} color={env.sun[0]} intensity={env.sun[1]} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} />
     </>
   );
+}
+
+/** The ground around the office: a tight base (Modern), or open land with trees, or a grid. */
+function Ground({ layout, theme }: { layout: Layout; theme: ThemeId }) {
+  const env = SCENE_ENV[theme];
+  const cx = layout.width / 2;
+  const cz = layout.depth / 2;
+  const trees = useMemo(() => {
+    const g = new THREE.Group();
+    if (!env.edge) return g;
+    const k = new Kit();
+    edgeSpots(layout).forEach(([x, z], i) => {
+      const t = new THREE.Group();
+      t.position.set(x, 0, z);
+      t.scale.setScalar((env.edge === "pine" ? 1.6 : 1.5) + (i % 3) * 0.4);
+      if (env.edge === "pine") pine(k, t);
+      else if (env.edge === "oak") {
+        k.cyl(t, 0.08, 0.1, 0.4, [0, 0.2, 0], "#4a3322", { seg: 6 });
+        k.ico(t, 0.42, [0, 0.75, 0], i % 2 ? "#2f5d3a" : "#3d6e44");
+      } else {
+        k.cyl(t, 0.05, 0.06, 0.2, [0, 0.1, 0], "#5a3d26", { seg: 6 });
+        k.cone(t, 0.18, 1.3, [0, 0.85, 0], "#3f5a34");
+      }
+      g.add(t);
+    });
+    return g;
+  }, [env.edge, layout.width, layout.depth]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!env.wide) return <Box size={[layout.width + 6, 0.04, layout.depth + 6]} position={[cx, -0.03, cz]} color={env.ground} shadow={false} />;
+  return (
+    <group>
+      <Box size={[layout.width + 40, 0.04, layout.depth + 40]} position={[cx, -0.05, cz]} color={env.ground} shadow={false} />
+      {env.slab && <Box size={[layout.width + 1.2, 0.12, layout.depth + 1.2]} position={[cx, -0.02, cz]} color={env.slab} shadow={false} />}
+      {env.grid && <gridHelper args={[80, 80, "#1b3a5c", "#0f2038"]} position={[cx, -0.02, cz]} />}
+      <primitive object={trees} />
+    </group>
+  );
+}
+
+const SNOW = 700;
+
+/** Falling snow over the office (Vikings, with ambient effects on). */
+function Snow({ layout }: { layout: Layout }) {
+  const points = useMemo(() => {
+    const pos = new Float32Array(SNOW * 3);
+    for (let i = 0; i < SNOW; i++) {
+      pos[i * 3] = -12 + Math.random() * (layout.width + 24);
+      pos[i * 3 + 1] = Math.random() * 16;
+      pos[i * 3 + 2] = -12 + Math.random() * (layout.depth + 24);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ color: "#f2f6fa", size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0.75, depthWrite: false }));
+  }, [layout.width, layout.depth]);
+  useEffect(
+    () => () => {
+      points.geometry.dispose();
+      (points.material as THREE.Material).dispose();
+    },
+    [points],
+  );
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const t = state.clock.elapsedTime;
+    const a = points.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < a.count; i++) {
+      let y = a.getY(i) - dt * 1.1;
+      if (y < 0) y = 16;
+      a.setY(i, y);
+      a.setX(i, a.getX(i) + Math.sin(t + i) * dt * 0.15);
+    }
+    a.needsUpdate = true;
+  });
+  return <primitive object={points} />;
+}
+
+/**
+ * Shadows are redrawn a third of the frames (and at once when the office changes), not every frame:
+ * the themed offices have many more pieces, and walking characters still look right at that rate.
+ */
+function ShadowPacer({ layout, theme }: { layout: Layout; theme: ThemeId }) {
+  const gl = useThree((s) => s.gl);
+  const frame = useRef(0);
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => void (gl.shadowMap.autoUpdate = true);
+  }, [gl]);
+  useEffect(() => void (gl.shadowMap.needsUpdate = true), [gl, layout, theme]);
+  useFrame(() => {
+    if (++frame.current % 3 === 0) gl.shadowMap.needsUpdate = true;
+  });
+  return null;
 }
 
 function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
@@ -121,14 +218,19 @@ function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
   const editing = useStore((s) => s.editing);
   const view = useStore((s) => s.view);
   const selection = useStore((s) => s.selection);
+  const theme = useTheme();
+  const ambient = useAmbient();
 
   if (!layout) return null;
+  const env = SCENE_ENV[theme];
   return (
     <>
-      <color attach="background" args={["#141920"]} />
+      <color attach="background" args={[env.bg]} />
       <CameraRig layout={layout} view={view} editing={editing} focus={focus} />
-      <Lights layout={layout} />
-      <Box size={[layout.width + 6, 0.04, layout.depth + 6]} position={[layout.width / 2, -0.03, layout.depth / 2]} color="#10151b" shadow={false} />
+      <Lights layout={layout} theme={theme} />
+      <ShadowPacer layout={layout} theme={theme} />
+      <Ground layout={layout} theme={theme} />
+      {env.snow && ambient && <Snow layout={layout} />}
       {layout.rooms.map((r) => (
         <RoomModel key={r.id} room={r} editing={editing} selected={selection?.kind === "room" && selection.id === r.id} />
       ))}
@@ -145,6 +247,7 @@ function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
           spot={p.spot}
           dim={p.dim}
           isEm={p.isEm}
+          reviewer={p.reviewer}
           errorAt={p.errorAt}
           selected={p.selected}
           spawnFrom={p.spawnFrom}

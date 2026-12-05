@@ -3,9 +3,13 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { AgentStatus, Spot } from "@claude-office/shared";
+import { useReducedMotion } from "../motion.ts";
 import { STATUS_COLOR, type Avatar } from "../view.ts";
+import { blinkScale, REDUCED_WALK_MS, useTheme } from "./ambient.ts";
 import { Box, boxGeo, mat } from "./parts.tsx";
 import { hover, positions } from "./positions.ts";
+import { SCENE_ENV, type RingStatus } from "./sceneEnv.ts";
+import { buildLook, themedShirt, vikingHair } from "./themedLook.ts";
 
 const SPEED = 2.6;
 const FLOOR_Y = 0.08;
@@ -18,6 +22,8 @@ export interface CharacterProps {
   /** Drawn translucent: a roster role that is not on the current task. */
   dim?: boolean;
   isEm?: boolean;
+  /** Reviewers dress differently in the themed offices. */
+  reviewer?: boolean;
   errorAt?: number;
   selected?: boolean;
   /** Start walking from this character's position (e.g. the agent that delegated). */
@@ -52,22 +58,45 @@ export function Character(p: CharacterProps) {
     };
   }, [p.id, pos]);
 
+  const theme = useTheme();
+  const env = SCENE_ENV[theme];
+  const reduced = useReducedMotion();
+  // Under reduced motion a move is a 150 ms fade at the new spot, not a walk.
+  const blink = useRef<number | null>(null);
   const opacity = p.dim ? 0.32 : 1;
   const m = (c: string) => mat(c, { opacity });
-  const shirt = m(p.avatar.shirt);
+  const shirtColor = themedShirt(theme, p.avatar.shirt);
+  const hairColor = theme === "vikings" ? vikingHair(p.avatar.hair) : p.avatar.hair;
+  const shirt = m(shirtColor);
   const skin = m(p.avatar.skin);
-  const hair = m(p.avatar.hair);
-  const pants = m("#334155");
+  const hair = m(hairColor);
+  const pants = m(env.pants);
   const errorMat = mat("#ef4444", { emissive: "#ef4444", emissiveIntensity: 0.8 });
-  const ringColor = STATUS_COLOR[p.status];
+  const ringColor = p.status === "done" ? STATUS_COLOR.done : env.status[p.status as RingStatus];
+  const halo = theme === "futuristic";
+  const acc = p.avatar.accessory;
+  const look = useMemo(
+    () => buildLook(theme, { accessory: acc, shirt: shirtColor, hair: hairColor, opacity, isEm: !!p.isEm, reviewer: !!p.reviewer }),
+    [theme, acc, shirtColor, hairColor, opacity, p.isEm, p.reviewer],
+  );
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime + phase;
     const target = new THREE.Vector3(p.spot.x, FLOOR_Y, p.spot.z);
     const delta = target.clone().sub(pos);
     const dist = delta.length();
-    const moving = dist > 0.03;
-    if (moving) pos.add(delta.multiplyScalar(Math.min(1, (SPEED * dt) / dist)));
+    let moving = dist > 0.03;
+    if (reduced) {
+      const now = performance.now();
+      if (moving && blink.current === null) blink.current = now;
+      if (blink.current !== null) {
+        const ms = now - blink.current;
+        if (ms >= REDUCED_WALK_MS / 2) pos.copy(target);
+        root.current.scale.setScalar(blinkScale(ms));
+        if (ms >= REDUCED_WALK_MS) blink.current = null;
+      }
+      moving = false;
+    } else if (moving) pos.add(delta.multiplyScalar(Math.min(1, (SPEED * dt) / dist)));
     root.current.position.copy(pos);
 
     // Face the walking direction, or the desk when seated.
@@ -115,7 +144,6 @@ export function Character(p: CharacterProps) {
     torso.current.material = flashing ? errorMat : shirt;
   });
 
-  const acc = p.avatar.accessory;
   return (
     <group
       ref={root}
@@ -133,8 +161,14 @@ export function Character(p: CharacterProps) {
       {/* Invisible hit box: easy to click, and hovering it shows the label of a role that is not on this task. */}
       <mesh position={[0, 0.9, 0]} geometry={boxGeo(0.8, 1.9, 0.8)} visible={false} />
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
-        <ringGeometry args={[0.36, p.selected ? 0.5 : 0.44, 32]} />
-        <meshBasicMaterial color={p.dim ? "#475569" : ringColor} transparent opacity={p.dim ? 0.4 : 0.95} />
+        {halo ? <circleGeometry args={[p.selected ? 0.6 : 0.52, 32]} /> : <ringGeometry args={[0.36, p.selected ? 0.5 : 0.44, 32]} />}
+        <meshBasicMaterial
+          color={p.dim ? env.status.absent : ringColor}
+          transparent
+          opacity={p.dim ? 0.4 : halo ? 0.55 : 0.95}
+          blending={halo ? THREE.AdditiveBlending : THREE.NormalBlending}
+          depthWrite={!halo}
+        />
       </mesh>
       <group ref={body}>
         <group ref={legL} position={[-0.11, 0.5, 0]}>
@@ -158,13 +192,13 @@ export function Character(p: CharacterProps) {
           <mesh geometry={boxGeo(0.38, 0.26, 0.08)} material={hair} position={[0, 0.06, -0.15]} />
           <mesh geometry={boxGeo(0.055, 0.07, 0.01)} material={m("#1f2937")} position={[-0.08, 0.02, 0.172]} />
           <mesh geometry={boxGeo(0.055, 0.07, 0.01)} material={m("#1f2937")} position={[0.08, 0.02, 0.172]} />
-          <Accessory kind={acc} opacity={opacity} />
+          {look ? <primitive object={look.head} /> : <Accessory kind={acc} opacity={opacity} />}
         </group>
-        {acc === "tie" && <Box size={[0.07, 0.32, 0.02]} position={[0, 0.78, 0.14]} color="#7f1d1d" />}
+        {look ? <primitive object={look.body} /> : acc === "tie" && <Box size={[0.07, 0.32, 0.02]} position={[0, 0.78, 0.14]} color="#7f1d1d" />}
       </group>
       <group ref={alert} visible={false}>
-        <Box size={[0.09, 0.26, 0.09]} position={[0, 0.12, 0]} color="#fb923c" emissive="#fb923c" emissiveIntensity={0.7} shadow={false} />
-        <Box size={[0.09, 0.09, 0.09]} position={[0, -0.1, 0]} color="#fb923c" emissive="#fb923c" emissiveIntensity={0.7} shadow={false} />
+        <Box size={[0.09, 0.26, 0.09]} position={[0, 0.12, 0]} color={env.status.waiting} emissive={env.status.waiting} emissiveIntensity={0.7} shadow={false} />
+        <Box size={[0.09, 0.09, 0.09]} position={[0, -0.1, 0]} color={env.status.waiting} emissive={env.status.waiting} emissiveIntensity={0.7} shadow={false} />
       </group>
     </group>
   );

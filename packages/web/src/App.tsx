@@ -63,7 +63,10 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target.closest("input, textarea, select, [contenteditable]")) return;
+      // Typing never triggers shortcuts. Esc still closes a layer from a switch, checkbox or slider.
+      const field = target.closest("input, textarea, select, [contenteditable]");
+      const toggle = target instanceof HTMLInputElement && ["checkbox", "radio", "range", "button"].includes(target.type);
+      if (field && !(toggle && e.key === "Escape")) return;
       const s = useStore.getState();
       if (s.editing) {
         const mod = e.ctrlKey || e.metaKey;

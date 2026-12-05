@@ -1,6 +1,11 @@
 // Procedural low-poly furniture. Local frame: +z is the "front"; desks seat their user on the -z side.
-import type { Furniture, FurnitureType } from "@claude-office/shared";
+import type { Furniture, FurnitureType, ThemeId } from "@claude-office/shared";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo } from "react";
+import { useAmbient, useTheme } from "./ambient.ts";
+import { animateKit, resetKit } from "./kit.ts";
 import { Box, Cyl } from "./parts.tsx";
+import { buildFurniture } from "./themedFurniture.ts";
 
 export const FURNITURE_INFO: Record<FurnitureType, { label: string; footprint: [number, number] }> = {
   desk: { label: "Desk (a seat)", footprint: [0.85, 0.75] },
@@ -207,11 +212,28 @@ export function FurnitureModel({ type, color }: { type: FurnitureType; color?: s
 }
 
 export function FurnitureItem({ item }: { item: Furniture }) {
+  const theme = useTheme();
   return (
     <group position={[item.x, 0.08, item.z]} rotation={[0, (-item.rot * Math.PI) / 2, 0]}>
-      <FurnitureModel type={item.type} color={item.color} />
+      {theme === "modern" ? <FurnitureModel type={item.type} color={item.color} /> : <ThemedFurniture theme={theme} type={item.type} x={item.x} color={item.color} />}
     </group>
   );
+}
+
+/** A themed piece (office-scene.js geometry); its flames flicker and its holograms spin with ambient effects on. */
+function ThemedFurniture({ theme, type, x, color }: { theme: Exclude<ThemeId, "modern">; type: FurnitureType; x: number; color?: string }) {
+  // Fantasy banners alternate by column, so only the rounded column matters.
+  const column = type === "plant" && theme === "fantasy" ? Math.round(x) : 0;
+  const piece = useMemo(() => buildFurniture(theme, type, column, color), [theme, type, column, color]);
+  const ambient = useAmbient();
+  const moves = piece.kit.flames.length + piece.kit.spinners.length > 0;
+  useEffect(() => {
+    if (!ambient) resetKit(piece.kit);
+  }, [ambient, piece]);
+  useFrame((state, dt) => {
+    if (ambient && moves) animateKit(piece.kit, state.clock.elapsedTime, Math.min(dt, 0.1));
+  });
+  return <primitive object={piece.group} />;
 }
 
 /** Is point (px, pz) on this item's footprint? */

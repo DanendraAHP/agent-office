@@ -2,31 +2,43 @@ import type { Room } from "@claude-office/shared";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { useStore } from "../store.ts";
+import { useTheme } from "./ambient.ts";
+import { specialMat } from "./kit.ts";
 import { Box } from "./parts.tsx";
+import { roomFloor, roomWall, SCENE_ENV } from "./sceneEnv.ts";
 import { roomDisplayName, SCENE_THEMES, type DecalStyle } from "./sceneTheme.ts";
+import { buildRoomDecor, DOOR } from "./themedRoom.ts";
 
-const WALL_H = 0.5;
-const WALL_T = 0.1;
-const DOOR = 1.4;
 const ACCENT = "#f97316";
+const glassWall = () => specialMat("glass-wall", () => new THREE.MeshStandardMaterial({ color: "#7fd8ff", transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.2, depthWrite: false }));
 
 export function RoomModel({ room, selected, editing }: { room: Room; selected: boolean; editing: boolean }) {
+  const theme = useTheme();
+  const env = SCENE_ENV[theme];
   const { x, z, w, d } = room;
-  const wall = room.wallColor ?? "#3d4757";
-  const wy = 0.08 + WALL_H / 2;
+  const H = env.wallH;
+  const T = env.wallT;
+  const floor = roomFloor(room, theme);
+  const wall = roomWall(room, theme);
+  // Glass walls in Futuristic, unless the EM gave this room its own wall colour.
+  const glass = env.glass && wall === env.wall ? glassWall() : undefined;
+  const shadow = !glass;
+  const wy = 0.08 + H / 2;
   const side = Math.max(0, (w - DOOR) / 2);
+  const decor = useMemo(() => buildRoomDecor(theme, room, floor), [theme, room.id, room.kind, x, z, w, d, floor]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <group>
-      <Box size={[w - 0.04, 0.08, d - 0.04]} position={[x + w / 2, 0.04, z + d / 2]} color={room.floorColor} shadow={false} />
-      <Box size={[w, WALL_H, WALL_T]} position={[x + w / 2, wy, z + WALL_T / 2]} color={wall} />
-      <Box size={[WALL_T, WALL_H, d]} position={[x + WALL_T / 2, wy, z + d / 2]} color={wall} />
-      <Box size={[WALL_T, WALL_H, d]} position={[x + w - WALL_T / 2, wy, z + d / 2]} color={wall} />
+      <Box size={[w - 0.04, 0.08, d - 0.04]} position={[x + w / 2, 0.04, z + d / 2]} color={floor} shadow={false} />
+      <Box size={[w, H, T]} position={[x + w / 2, wy, z + T / 2]} color={wall} material={glass} shadow={shadow} />
+      <Box size={[T, H, d]} position={[x + T / 2, wy, z + d / 2]} color={wall} material={glass} shadow={shadow} />
+      <Box size={[T, H, d]} position={[x + w - T / 2, wy, z + d / 2]} color={wall} material={glass} shadow={shadow} />
       {side > 0.05 && (
         <>
-          <Box size={[side, WALL_H, WALL_T]} position={[x + side / 2, wy, z + d - WALL_T / 2]} color={wall} />
-          <Box size={[side, WALL_H, WALL_T]} position={[x + w - side / 2, wy, z + d - WALL_T / 2]} color={wall} />
+          <Box size={[side, H, T]} position={[x + side / 2, wy, z + d - T / 2]} color={wall} material={glass} shadow={shadow} />
+          <Box size={[side, H, T]} position={[x + w - side / 2, wy, z + d - T / 2]} color={wall} material={glass} shadow={shadow} />
         </>
       )}
+      <primitive object={decor} />
       <RoomDecal room={room} />
       {editing && selected && (
         <group>
