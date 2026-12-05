@@ -26,9 +26,10 @@ Then restart Claude Code.
 ## Use
 
 1. **Open the office:** run `/claude-office:office` in Claude Code. It starts the local office server and opens it in your browser.
-2. **Start a floor:** click **+ New floor**, pick a project folder (or click **Browse…**), and optionally give a first task. The office opens a terminal tab running Claude Code with the Tech Lead as the lead agent, and the floor appears right away. You type to the lead in that tab; everything it and its team do shows up in the office.
+2. **Start a floor:** click **+ New floor**. In the panel that opens under it, pick a project folder (or click **Browse…**, or one of your recent folders) and the lead agent, and optionally give a first task. **Ctrl+Enter** opens the floor and **Esc** closes the panel. The office opens a terminal tab running Claude Code with the Tech Lead as the lead agent, and the floor appears right away. You type to the lead in that tab; everything it and its team do shows up in the office.
    - Windows uses Windows Terminal (all floors become tabs of one "claude-office" window), or a Command Prompt window if Windows Terminal isn't installed. macOS uses Terminal. Linux uses the first terminal it finds (gnome-terminal, konsole, kitty, xterm, …).
-   - **More options** lets you choose another lead agent, the model, the permission mode, and a **git worktree** so several floors can change the same repository without stepping on each other.
+   - **More options** lets you choose the model (or keep the agent's own), the permission mode, and a **git worktree** so several floors can change the same repository without stepping on each other. It shows the branch name the worktree will get.
+   - Custom agents marked "sync first" need **Sync to Claude Code** in the Directory before a terminal can start them.
    - The first time you open a folder, Claude Code asks in the terminal whether you trust it. Answer there.
    - Leave a floor with `/exit` (or Ctrl+C twice). **Reopen in terminal** on a closed floor resumes its conversation.
 
@@ -89,7 +90,13 @@ Saving goes through `claude mcp add-json`, so Claude Code writes its own config.
 
 ![The editor in top view](docs/editor.png)
 
-Click **Edit office**. You can draw rooms, place furniture from the palette, and drag things around. **R** rotates, **Delete** removes, and **Ctrl+Z** / **Ctrl+Y** undo and redo. Desks are seats, and agents sit at the desks of the room their role is assigned to. Use **Export** and **Import** to share a layout.
+Click **Edit office**. The tools float over the office (top left): **Select / move**, **Draw room**, **3D view**, **Undo** and **Redo**. The furniture palette sits at the bottom left: pick a piece and click the floor to place it. **R** rotates, **Delete** removes, and **Ctrl+Z** / **Ctrl+Y** undo and redo. Clicking something without moving it doesn't count as a change.
+
+The panel on the right has two parts. The first is the layout: pick one, then **Save**, **Save as new** or **Discard**; **⋯** holds Rename, Export, Import, Use this layout, Factory reset and Delete. The second shows whatever you selected. A room has its name, kind, colours, position and **Who sits here**, the agents whose desks are in it, with a hint such as "2 desks = 2 seats. A third Data Engineer would stand." A piece of furniture can be rotated, deleted, or recoloured (sofas and rugs). Desks are seats: agents sit at the desks of the room their role is assigned to. Use **Export** and **Import** to share a layout.
+
+### Settings
+
+**Settings** opens a panel in the inbox's place (the inbox folds to its rail and keeps its count). Pick a theme from the five previews, and choose whether to use the theme's own names for rooms and buttons. You can also turn ambient effects on or off; they are always off when your system asks for reduced motion. Under Approvals you set **EM away** and how long a request waits before it goes back to the terminal. **Esc** closes the panel.
 
 ### Command line
 

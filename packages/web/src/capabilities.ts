@@ -14,10 +14,10 @@ export interface ModelChoice {
 
 // The hints are the designer's wording (design handoff, "Open items"), kept as approved.
 export const MODEL_CHOICES: ModelChoice[] = [
-  { id: "sonnet", name: "Sonnet", hint: "Balanced default for everyday coding.", dot: "#60a5fa", tag: "#93c5fd" },
-  { id: "opus", name: "Opus", hint: "Deepest reasoning, slower and pricier.", dot: "#c4b5fd", tag: "#c4b5fd" },
-  { id: "haiku", name: "Haiku", hint: "Fast and light for routine work.", dot: "#4ade80", tag: "#86efac" },
-  { id: "fable", name: "Fable", hint: "Creative, expressive writing and ideas.", dot: "#facc15", tag: "#fde68a" },
+  { id: "sonnet", name: "Sonnet", hint: "Balanced default for everyday coding.", dot: "#60a5fa", tag: "var(--model-sonnet)" },
+  { id: "opus", name: "Opus", hint: "Deepest reasoning, slower and pricier.", dot: "#c4b5fd", tag: "var(--model-opus)" },
+  { id: "haiku", name: "Haiku", hint: "Fast and light for routine work.", dot: "#4ade80", tag: "var(--model-haiku)" },
+  { id: "fable", name: "Fable", hint: "Creative, expressive writing and ideas.", dot: "#facc15", tag: "var(--model-fable)" },
 ];
 
 export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"];

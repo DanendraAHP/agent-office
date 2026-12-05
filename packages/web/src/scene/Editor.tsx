@@ -183,6 +183,7 @@ export function Editor() {
           return w === l.width && dd === l.depth ? l : { ...l, width: Math.max(l.width, w), depth: Math.max(l.depth, dd) };
         }, false);
       }
+      if (d && d.kind !== "draw") useStore.getState().endGesture();
     };
 
     const leave = () => setHover(null);

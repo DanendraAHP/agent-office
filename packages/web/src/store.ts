@@ -2,6 +2,7 @@ import { create } from "zustand";
 import type { AgentTemplate, FurnitureType, Layout, OfficeState, ResolvedAgent, ScriptTool, SkillInfo } from "@claude-office/shared";
 import { api, type ServerMessage, type Settings } from "./api.ts";
 import { copyFor, type CopyKey } from "./copy.ts";
+import { dropNoop, sameLayout } from "./editorView.ts";
 import { initialRail, railCollapse, railDismissPeek, railOpenPeek, railPin, type RailState } from "./rail.ts";
 
 export interface RosterData {
@@ -110,6 +111,8 @@ interface Store {
   past: Layout[];
   future: Layout[];
   dirty: boolean;
+  /** The layout as last opened or saved; the draft is dirty when it differs. */
+  saved: Layout | null;
   /** Undo depth at the last save, to count unsaved changes. */
   savedDepth: number;
   tool: EditTool;
@@ -130,6 +133,8 @@ interface Store {
   editDraft: (fn: (l: Layout) => Layout, record?: boolean) => void;
   /** Push the current draft onto the undo stack (call once before a drag). */
   checkpoint: () => void;
+  /** After a drag: a click that moved nothing takes its undo entry back. */
+  endGesture: () => void;
   undo: () => void;
   redo: () => void;
 }
@@ -172,6 +177,7 @@ export const useStore = create<Store>((set, get) => ({
   past: [],
   future: [],
   dirty: false,
+  saved: null,
   savedDepth: 0,
   tool: { kind: "select" },
   selection: null,
@@ -212,9 +218,10 @@ export const useStore = create<Store>((set, get) => ({
     const next = fn(get().rail);
     if (next !== get().rail) set({ rail: next });
   },
-  openInbox: () => set({ rail: railPin(get().rail) }),
+  // The inbox and the Settings sheet share the right column: opening the inbox closes Settings.
+  openInbox: () => set({ rail: railPin(get().rail), ...(get().panel === "settings" ? { panel: "none" as Panel } : {}) }),
   collapseInbox: () => set({ rail: railCollapse(get().rail) }),
-  openPeek: () => set({ rail: railOpenPeek(get().rail) }),
+  openPeek: () => set({ rail: railOpenPeek(get().rail), ...(get().panel === "settings" ? { panel: "none" as Panel } : {}) }),
   dismissPeek: () => set({ rail: railDismissPeek(get().rail) }),
   notify: (text, kind = "info") => {
     set({ toast: { text, kind } });
@@ -225,28 +232,36 @@ export const useStore = create<Store>((set, get) => ({
     const s = get();
     const layout = s.layouts.find((l) => l.id === s.activeLayoutId) ?? s.layouts[0];
     if (!layout) return;
-    set({ editing: true, draft: clone(layout), past: [], future: [], dirty: false, savedDepth: 0, tool: { kind: "select" }, selection: null, view: "top", selectedAgent: null });
+    set({ editing: true, draft: clone(layout), saved: clone(layout), past: [], future: [], dirty: false, savedDepth: 0, tool: { kind: "select" }, selection: null, view: "top", selectedAgent: null });
   },
-  stopEditing: () => set({ editing: false, draft: null, past: [], future: [], dirty: false, selection: null, tool: { kind: "select" }, view: "iso" }),
+  stopEditing: () => set({ editing: false, draft: null, saved: null, past: [], future: [], dirty: false, selection: null, tool: { kind: "select" }, view: "iso" }),
   editDraft: (fn, record = true) => {
     const { draft, past } = get();
     if (!draft) return;
     const next = fn(clone(draft));
-    set({ draft: next, dirty: true, ...(record ? { past: [...past.slice(-80), draft], future: [] } : {}) });
+    if (sameLayout(next, draft)) return;
+    set({ draft: next, dirty: !sameLayout(next, get().saved), ...(record ? { past: [...past.slice(-80), draft], future: [] } : {}) });
   },
   checkpoint: () => {
     const { draft, past } = get();
     if (draft) set({ past: [...past.slice(-80), clone(draft)], future: [] });
   },
+  endGesture: () => {
+    const { draft, past } = get();
+    if (!draft) return;
+    const kept = dropNoop(past, draft);
+    if (kept !== past) set({ past: kept });
+  },
   undo: () => {
     const { past, draft, future } = get();
     if (!past.length || !draft) return;
-    set({ draft: past[past.length - 1], past: past.slice(0, -1), future: [draft, ...future], dirty: true });
+    const prev = past[past.length - 1];
+    set({ draft: prev, past: past.slice(0, -1), future: [draft, ...future], dirty: !sameLayout(prev, get().saved) });
   },
   redo: () => {
     const { past, draft, future } = get();
     if (!future.length || !draft) return;
-    set({ draft: future[0], future: future.slice(1), past: [...past, draft], dirty: true });
+    set({ draft: future[0], future: future.slice(1), past: [...past, draft], dirty: !sameLayout(future[0], get().saved) });
   },
 }));
 

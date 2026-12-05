@@ -9,7 +9,8 @@ import { answer, answeredHere, handBack, shortcutTarget, undoHandBack, type Inbo
 /** The inbox column: a 360 px panel, or a 52 px rail when folded. */
 export function InboxColumn() {
   // In the Directory the inbox stays a rail (new cards peek) unless the EM pinned it open.
-  const open = useStore((s) => s.rail.open && (s.panel !== "directory" || s.rail.mode === "pinned"));
+  // Settings takes the panel's place, so the inbox folds to its rail while it is open.
+  const open = useStore((s) => s.rail.open && s.panel !== "settings" && (s.panel !== "directory" || s.rail.mode === "pinned"));
   return open ? <InboxPanel /> : <InboxRail />;
 }
 

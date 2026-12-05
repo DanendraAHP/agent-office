@@ -1,11 +1,11 @@
 import { THEMES, type ThemeId } from "@claude-office/shared";
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api.ts";
 import { THEME_NAME, THEME_TITLE } from "../copy.ts";
 import { cameraCommand } from "../scene/Office.tsx";
 import { closeDirectory, toggleEditing, useCopy, useStore } from "../store.ts";
 import { floorTab } from "../strip.ts";
 import { Glyph } from "./Glyph.tsx";
+import { putSettings } from "./Settings.tsx";
 
 export function TopBar() {
   const office = useStore((s) => s.office);
@@ -16,6 +16,7 @@ export function TopBar() {
   const offline = useStore((s) => s.connection === "closed");
   const lastSeen = useStore((s) => s.lastSeen);
   const emAway = useStore((s) => s.settings?.emAway ?? false);
+  const newFloorOpen = useStore((s) => s.newFloorOpen);
   const set = useStore((s) => s.set);
   const t = useCopy();
   const nav = useRef<HTMLElement>(null);
@@ -39,7 +40,14 @@ export function TopBar() {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
         }}
       >
-        <button className={`floor-tab new${noFloors ? " highlight" : ""}`} onClick={() => set({ newFloorOpen: true, newFloorPrefill: null })} disabled={editing} title="Open Claude Code in a terminal for a project">
+        <button
+          className={`floor-tab new${noFloors ? " highlight" : ""}${newFloorOpen ? " open" : ""}`}
+          onClick={() => set({ newFloorOpen: !newFloorOpen, newFloorPrefill: null })}
+          disabled={editing}
+          aria-haspopup="dialog"
+          aria-expanded={newFloorOpen}
+          title="Open Claude Code in a terminal for a project"
+        >
           <span className="plus">+</span>
           {t("newFloor")}
         </button>
@@ -77,7 +85,7 @@ export function TopBar() {
           {editing ? "Exit editor" : t("editOffice")}
         </button>
         {!editing && <ThemeMenu />}
-        <button className={`btn${panel === "settings" ? " on" : ""}${emAway ? " away" : ""}`} onClick={() => set({ panel: panel === "settings" ? "none" : "settings" })}>
+        <button className={`btn${panel === "settings" ? " on" : ""}${emAway ? " away" : ""}`} onClick={() => (panel === "settings" ? set({ panel: "none" }) : closeDirectory() && set({ panel: "settings" }))}>
           {emAway ? "EM away" : "Settings"}
         </button>
       </div>
@@ -87,8 +95,6 @@ export function TopBar() {
 
 function ThemeMenu() {
   const settings = useStore((s) => s.settings);
-  const set = useStore((s) => s.set);
-  const notify = useStore((s) => s.notify);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const theme = settings?.theme ?? "modern";
@@ -111,9 +117,7 @@ function ThemeMenu() {
 
   const choose = (id: ThemeId) => {
     setOpen(false);
-    if (!settings || id === theme) return;
-    set({ settings: { ...settings, theme: id } });
-    api("settings", { method: "PUT", body: { theme: id } }).catch((e) => notify(e.message, "error"));
+    if (id !== theme) putSettings({ theme: id });
   };
 
   return (

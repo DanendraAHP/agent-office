@@ -4,7 +4,7 @@ import { railUpdate } from "./rail.ts";
 import { OfficeCanvas } from "./scene/Office.tsx";
 import { closeDirectory, useStore } from "./store.ts";
 import { AgentCard } from "./ui/AgentCard.tsx";
-import { EditPanel } from "./ui/EditPanel.tsx";
+import { EditorOverlay, EditPanel } from "./ui/EditPanel.tsx";
 import { FloorStrip } from "./ui/FloorStrip.tsx";
 import { InboxColumn } from "./ui/Inbox.tsx";
 import { answer, pruneHandBacks, shortcutTarget } from "./ui/inboxActions.ts";
@@ -75,7 +75,8 @@ export function App() {
           e.preventDefault();
           return s.redo();
         }
-        if (e.key === "Escape") return s.set({ tool: { kind: "select" }, selection: null });
+        // Esc closes Settings first, then stops placing and clears the selection.
+        if (e.key === "Escape") return s.panel === "settings" ? s.set({ panel: "none" }) : s.set({ tool: { kind: "select" }, selection: null });
         const sel = s.selection;
         if (!sel) return;
         if (e.key === "Delete" || e.key === "Backspace") {
@@ -130,13 +131,14 @@ export function App() {
             <FloorStrip />
             <div className="canvas-wrap">
               <OfficeCanvas />
-              <AgentCard />
+              {editing ? <EditorOverlay /> : <AgentCard />}
             </div>
           </main>
         )}
-        {editing ? <EditPanel /> : <InboxColumn />}
+        {/* The right column: Settings takes the inbox's (or the editor panel's) place while open. */}
+        {panel === "settings" && <SettingsPanel />}
+        {editing ? panel !== "settings" && <EditPanel /> : <InboxColumn />}
       </div>
-      {panel === "settings" && <SettingsPanel />}
       {newFloorOpen && <NewFloorDialog />}
       {toast && (
         <div className={`toast ${toast.kind}`} role={toast.kind === "error" ? "alert" : "status"}>

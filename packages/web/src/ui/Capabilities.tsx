@@ -114,7 +114,7 @@ export function CapabilityRow(props: {
   );
 }
 
-function Picker(props: {
+export function Picker(props: {
   groups: PickerGroup[];
   isOn: (v: string) => boolean;
   onToggle: (v: string, on: boolean) => void;
@@ -130,9 +130,11 @@ function Picker(props: {
   // Stay inside the scrolling editor: shift left when the + Add link sits near its right edge.
   useLayoutEffect(() => {
     const el = box.current;
-    const limit = el?.closest(".ae-body, .editor")?.getBoundingClientRect().right ?? window.innerWidth;
+    const limit = el?.closest(".ae-body, .editor, .edit-panel")?.getBoundingClientRect().right ?? window.innerWidth;
     const over = el ? el.getBoundingClientRect().right - (limit - 8) : 0;
     if (el && over > 0) el.style.left = `${-over}px`;
+    // Focus once it sits in place, without scrolling the panel around it.
+    el?.querySelector("input")?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
     const onDown = (e: MouseEvent) => !box.current?.parentElement?.contains(e.target as Node) && props.onClose();
@@ -166,7 +168,7 @@ function Picker(props: {
   return (
     <div className="picker" ref={box} role="dialog" aria-label="Add">
       <div className="picker-search">
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())} />
       </div>
       <div className="picker-list">
         {groups.map((g) => (
