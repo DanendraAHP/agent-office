@@ -96,7 +96,15 @@ The panel on the right has two parts. The first is the layout: pick one, then **
 
 ### Settings
 
-**Settings** opens a panel in the inbox's place (the inbox folds to its rail and keeps its count). Pick a theme from the five previews, and choose whether to use the theme's own names for rooms and buttons. You can also turn ambient effects on or off; they are always off when your system asks for reduced motion. Under Approvals you set **EM away** and how long a request waits before it goes back to the terminal. **Esc** closes the panel.
+**Settings** opens a panel in the inbox's place (the inbox folds to its rail and keeps its count). Pick a theme from the five previews (the **Theme** menu in the top bar lists them too), and choose whether to use the theme's own names for rooms and buttons. You can also turn ambient effects on or off; they are always off when your system asks for reduced motion. Under Approvals you set **EM away** and how long a request waits before it goes back to the terminal. **Esc** closes the panel.
+
+Each theme restyles the whole office, not just its colours:
+- **Vikings:** workbenches with rune tablets, a forge, feast tables and braziers, fur and shields on everyone, carved-oak panels and runestone cards.
+- **Fantasy:** crystal-ball tables, potion shelves, battlements and banners, wizard hats for reviewers, banner-shaped floor tabs and a wax-seal Approve.
+- **Renaissance:** drafting tables and easels, marble columns and checkered floors, doublets and berets, cream paper and Garamond.
+- **Futuristic:** glass desks with holograms, server cores, glass walls with lit edges, visors and floor halos, frosted panels with cut corners.
+
+Status colours keep their meaning in every theme, and the status shapes never change. The theme fonts ship with the plugin (SIL Open Font License), so nothing is loaded from the internet.
 
 ### Command line
 

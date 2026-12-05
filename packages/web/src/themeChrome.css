@@ -1,0 +1,112 @@
+/* Theme chrome (design 5a–5l): the shapes and ornaments each theme adds on top of its colour tokens.
+   Status colours and glyph shapes never change here. Modern has no rules in this file. */
+
+/* Theme switch: chrome colours blend over 200 ms (the canvas cross-fades separately, 400 ms). */
+.topbar, .strip, .inbox, .rail, .settings, .edit-panel, .dir-rail, .card, .btn, .floor-tab, .canvas-wrap, body {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.theme-fade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0; }
+.theme-fade.on { opacity: 1; }
+.theme-fade.out { opacity: 0; transition: opacity 0.4s ease-out; }
+
+/* ---------- Vikings: carved oak, rivets, runestone cards, Cinzel buttons */
+[data-theme="vikings"] :is(.topbar, .inbox, .rail, .settings, .edit-panel, .dir-rail) {
+  background-color: #1d1611;
+  background-image: repeating-linear-gradient(90deg, rgba(255, 236, 200, 0.022) 0 2px, transparent 2px 9px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 23px);
+}
+[data-theme="vikings"] :is(.inbox, .settings) { position: relative; }
+[data-theme="vikings"] :is(.inbox, .settings)::before {
+  content: "";
+  position: absolute;
+  inset: 6px 6px auto 6px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at 3px 3px, #9aa0a6 2px, #4a4f55 2.6px, transparent 3px) left top / 6px 6px no-repeat, radial-gradient(circle at 3px 3px, #9aa0a6 2px, #4a4f55 2.6px, transparent 3px) right top / 6px 6px no-repeat;
+}
+[data-theme="vikings"] .btn, [data-theme="vikings"] .wordmark { font-family: var(--font-display); letter-spacing: 0.3px; }
+[data-theme="vikings"] .card {
+  background: #2b2f33;
+  border: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #4a4f55;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
+  padding-top: 6px;
+}
+[data-theme="vikings"] .card::before {
+  content: "ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ" / "";
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: rgba(216, 185, 138, 0.55);
+  border-bottom: 1px solid rgba(216, 185, 138, 0.18);
+  padding-bottom: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+[data-theme="vikings"] .card.urgent { background: #3a2216; }
+
+/* ---------- Fantasy: heraldic banner tabs, double-ruled parchment, wax-seal approve */
+[data-theme="fantasy"] .floor-tab:not(.new) {
+  height: 48px;
+  padding: 2px 12px 12px;
+  border: none;
+  border-radius: 0;
+  background: #9b1c1c;
+  box-shadow: inset 0 0 0 2px #d4a63a;
+  color: #f3e7cc;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+[data-theme="fantasy"] .floor-tab.active { background: #1e3a8a; }
+[data-theme="fantasy"] .floor-tab.tone-closed { background: #2a2d3a; }
+[data-theme="fantasy"] .floor-tab.tone-failed { background: #5b1111; }
+[data-theme="fantasy"] .floor-tab:not(.new) .floor-sub { color: rgba(243, 231, 204, 0.82); }
+[data-theme="fantasy"] .floor-tab.tone-waiting .floor-sub { color: #ffd39a; }
+[data-theme="fantasy"] .floor-tab .count { background: #d4a63a; color: #1a1206; }
+[data-theme="fantasy"] :is(.topbar, .card) .btn, [data-theme="fantasy"] .inbox-head h2 { font-family: var(--font-display); }
+[data-theme="fantasy"] .card { border: 3px double var(--line); border-radius: 2px; }
+[data-theme="fantasy"] .inbox { border-left: 3px double var(--line); }
+[data-theme="fantasy"] .card.question .buttons .btn.primary { background: #1e3a8a; border-color: #1e3a8a; }
+[data-theme="fantasy"] .card.permission .btn.primary::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #e65a46, #8b1414 68%);
+  box-shadow: 0 0 0 2px #6b0f0f, 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Renaissance: cream paper, Garamond, italic marginalia */
+[data-theme="renaissance"] .inbox-head h2 { font: 500 24px/1.1 var(--font-display); }
+[data-theme="renaissance"] .settings-head h2 { font: 500 24px/1.1 var(--font-display); }
+[data-theme="renaissance"] :is(.floor-sub, .floor-tab.new, .strip .muted, .inbox-note, .card .left, .theme-note, .menu-note) { font-style: italic; }
+[data-theme="renaissance"] .floor-sub { font-family: var(--font-ui); font-size: 12px; }
+[data-theme="renaissance"] .floor-tab.new { font-family: var(--font-ui); font-size: 14px; font-weight: 400; }
+[data-theme="renaissance"] .floor-tab.active { box-shadow: inset 0 -2px 0 var(--accent); border-color: var(--line-2); }
+[data-theme="renaissance"] ::placeholder { font-style: italic; }
+[data-theme="renaissance"] .card { border-radius: 2px; box-shadow: 0 1px 0 rgba(90, 58, 26, 0.08); }
+[data-theme="renaissance"] .card.question .buttons .btn.primary { background: var(--info-line); border-color: var(--info-line); }
+
+/* ---------- Futuristic: frosted glass, cyan hairlines, cut corners, uppercase labels */
+[data-theme="futuristic"] :is(.inbox, .settings, .edit-panel, .rail, .dir-rail) { background: rgba(8, 14, 32, 0.82); backdrop-filter: blur(10px); }
+[data-theme="futuristic"] :is(.topbar .btn, .card .btn, .legend, .set-label, .inbox-head h2, .floor-tab.new) { text-transform: uppercase; letter-spacing: 0.6px; }
+[data-theme="futuristic"] .card {
+  background: rgba(12, 22, 48, 0.72) linear-gradient(225deg, rgba(34, 211, 238, 0.7) 0 9px, transparent 9px);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+[data-theme="futuristic"] .card::before {
+  content: "▲ TRANSMISSION · PERMISSION" / "";
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: 2px;
+  color: #22d3ee;
+  padding: 2px 0 4px;
+}
+[data-theme="futuristic"] .card.question::before { content: "◆ TRANSMISSION · QUESTION" / ""; color: #ff4fd8; }
+[data-theme="futuristic"] .card.question .buttons .btn.primary { background: #ff4fd8; border-color: #ff4fd8; color: #14001a; }
+[data-theme="futuristic"] .btn { border-radius: 0; }
+[data-theme="futuristic"] .floor-tab:not(.new) { border-radius: 0; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }

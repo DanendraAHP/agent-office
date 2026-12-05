@@ -135,7 +135,7 @@ function ThemeMenu() {
               {id === theme && <span className="check">✓</span>}
             </button>
           ))}
-          <p className="menu-note">For now a theme changes colors and wording; the 3D office keeps its modern furniture.</p>
+          <p className="menu-note">Previews, themed names and ambient effects are in Settings.</p>
         </div>
       )}
     </div>

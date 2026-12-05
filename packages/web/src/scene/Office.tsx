@@ -1,6 +1,7 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useReducedMotion } from "../motion.ts";
 import * as THREE from "three";
 import type { Layout, ThemeId } from "@claude-office/shared";
 import { useStore } from "../store.ts";
@@ -259,6 +260,28 @@ function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
   );
 }
 
+/** On a theme change the last frame of the old theme fades out over the new one (400 ms). */
+function ThemeFade() {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const fade = useRef<HTMLCanvasElement>(null);
+  const prev = useRef(theme);
+  useLayoutEffect(() => {
+    if (prev.current === theme) return;
+    prev.current = theme;
+    const el = fade.current;
+    const gl = el?.parentElement?.querySelector<HTMLCanvasElement>("canvas:not(.theme-fade)");
+    if (!el || !gl || reduced || !gl.width) return;
+    el.width = gl.width;
+    el.height = gl.height;
+    el.getContext("2d")?.drawImage(gl, 0, 0);
+    el.className = "theme-fade on";
+    let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (el.className = "theme-fade out"))));
+    return () => cancelAnimationFrame(raf);
+  }, [theme, reduced]);
+  return <canvas ref={fade} className="theme-fade" aria-hidden />;
+}
+
 export function OfficeCanvas({ focus }: { focus?: CameraFocus } = {}) {
   const set = useStore((s) => s.set);
   // Offline the scene freezes on the last known state (the CSS greys it out).
@@ -274,10 +297,13 @@ export function OfficeCanvas({ focus }: { focus?: CameraFocus } = {}) {
         orthographic
         camera={{ position: [40, 40, 40], zoom: 30, near: 0.1, far: 1000 }}
         dpr={[1, 1.5]}
+        // Keeps the last frame readable, for the theme cross-fade.
+        gl={{ preserveDrawingBuffer: true }}
         onPointerMissed={() => set({ selectedAgent: null })}
       >
         <Scene data={data} focus={focus} />
       </Canvas>
+      <ThemeFade />
       <SceneOverlay people={data.people} links={data.links} />
       {noFloors && roster > 0 && !focus && (
         <div className="scene-hint">
