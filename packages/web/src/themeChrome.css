@@ -63,6 +63,7 @@
 [data-theme="fantasy"] .floor-tab:not(.new) .floor-sub { color: rgba(243, 231, 204, 0.82); }
 [data-theme="fantasy"] .floor-tab.tone-waiting .floor-sub { color: #ffd39a; }
 [data-theme="fantasy"] .floor-tab .count { background: #d4a63a; color: #1a1206; }
+[data-theme="fantasy"] .floor-tab.new .plus { color: #d4a63a; }
 [data-theme="fantasy"] :is(.topbar, .card) .btn, [data-theme="fantasy"] .inbox-head h2 { font-family: var(--font-display); }
 [data-theme="fantasy"] .card { border: 3px double var(--line); border-radius: 2px; }
 [data-theme="fantasy"] .inbox { border-left: 3px double var(--line); }
@@ -110,3 +111,76 @@
 [data-theme="futuristic"] .card.question .buttons .btn.primary { background: #ff4fd8; border-color: #ff4fd8; color: #14001a; }
 [data-theme="futuristic"] .btn { border-radius: 0; }
 [data-theme="futuristic"] .floor-tab:not(.new) { border-radius: 0; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+
+/* ---------- Focus rings: 2 px in --accent-2 with a 2 px offset everywhere (design 6a). Where a parent
+   scrolls or clips (tab row, segmented controls, clip-path shapes) the ring is drawn inside instead. */
+.bl-input:focus-within, .bl-field-body:focus-within { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.dd-list:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.floors .floor-tab:focus-visible, .seg-control button:focus-visible, .seg button:focus-visible, .ed-toolbar button:focus-visible { outline-offset: -2px; }
+[data-theme="fantasy"] .floor-tab:not(.new):focus-visible, [data-theme="futuristic"] .floor-tab:not(.new):focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--accent-2); }
+/* Fantasy's royal-blue ring would vanish on its dark top bar and on the royal banner: gold there, parchment on banners. */
+[data-theme="fantasy"] .topbar :focus-visible { outline-color: #d4a63a; }
+[data-theme="fantasy"] .floor-tab:not(.new):focus-visible { box-shadow: inset 0 0 0 3px #f3e7cc; }
+.theme-card:focus-visible { outline: none; }
+.theme-card:focus-visible .thumb { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+/* ---------- Futuristic glass is see-through; anything floating over the office needs a solid frost. */
+[data-theme="futuristic"] :is(.popover, .menu, .dd-list, .picker, .agent-card, .peek, .toast) { background: rgba(8, 14, 32, 0.96); backdrop-filter: blur(14px); }
+[data-theme="futuristic"] .popover-arrow { background: rgb(8, 14, 32); }
+
+/* ---------- Approve feedback (design 6a): a short themed flourish while the card leaves (160–170 ms). */
+.card.leaving { position: relative; }
+.card.leaving::before { display: none; }
+.card.leaving.approved::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  animation: flourish-glow 160ms ease-out forwards;
+}
+@keyframes flourish-glow {
+  from { box-shadow: inset 0 0 0 2px var(--status-working), 0 0 16px var(--status-working); opacity: 1; }
+  to { opacity: 0; }
+}
+[data-theme="vikings"] .card.leaving.approved::after { animation-name: flourish-rune; }
+@keyframes flourish-rune {
+  from { box-shadow: inset 0 0 18px #ff8a3d, inset 0 0 0 1px #ffb066; opacity: 1; }
+  to { opacity: 0; }
+}
+[data-theme="fantasy"] .card.leaving.approved::after {
+  inset: 50% 12px auto auto;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #e65a46, #8b1414 68%);
+  box-shadow: 0 0 0 2px #6b0f0f;
+  animation: flourish-seal 170ms ease-out forwards;
+}
+@keyframes flourish-seal {
+  from { transform: scale(1.8); opacity: 0; }
+  60% { transform: scale(0.94); opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+[data-theme="renaissance"] .card.leaving.approved::after {
+  inset: auto 12px 5px 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: #6b4a2b;
+  transform-origin: left center;
+  animation: flourish-ink 170ms ease-out forwards;
+}
+@keyframes flourish-ink {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+[data-theme="futuristic"] .card.leaving.approved::after {
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.45), transparent) no-repeat;
+  background-size: 40% 100%;
+  animation: flourish-scan 160ms linear forwards;
+}
+@keyframes flourish-scan {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}

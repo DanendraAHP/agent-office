@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "../motion.ts";
 import * as THREE from "three";
-import type { Layout, ThemeId } from "@claude-office/shared";
+import type { Furniture, Layout, ThemeId } from "@claude-office/shared";
 import { useStore } from "../store.ts";
 import { useAmbient, useTheme } from "./ambient.ts";
 import { Kit } from "./kit.ts";
@@ -214,6 +214,15 @@ function ShadowPacer({ layout, theme }: { layout: Layout; theme: ThemeId }) {
   return null;
 }
 
+/** In-world shortcuts (design 6a): the library's shelves open Skills, the server rack MCP servers, the EM's desk the inbox. */
+function shortcutFor(f: Furniture, emDesk: string | undefined): (() => void) | undefined {
+  const st = useStore.getState();
+  if (f.type === "bookshelf") return () => st.set({ panel: "directory", directorySection: "skills" });
+  if (f.type === "server-rack") return () => st.set({ panel: "directory", directorySection: "mcp" });
+  if (f.id === emDesk) return () => useStore.getState().openInbox();
+  return undefined;
+}
+
 function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
   const { layout, people, links } = data;
   const editing = useStore((s) => s.editing);
@@ -236,7 +245,7 @@ function Scene({ data, focus }: { data: SceneData; focus?: CameraFocus }) {
         <RoomModel key={r.id} room={r} editing={editing} selected={selection?.kind === "room" && selection.id === r.id} />
       ))}
       {layout.furniture.map((f) => (
-        <FurnitureItem key={f.id} item={f} />
+        <FurnitureItem key={f.id} item={f} onActivate={editing ? undefined : shortcutFor(f, data.seating?.em?.deskId)} />
       ))}
       {editing && <Editor />}
       {people.map((p) => (

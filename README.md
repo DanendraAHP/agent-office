@@ -2,7 +2,7 @@
 
 A 3D office for Claude Code. Every Claude Code session is a **floor** with its own Tech Lead, and every agent works at a desk. You are the **Engineering Manager**: tool calls that need permission, and questions from agents, land in one inbox, and you approve them with a click.
 
-![The office with a busy floor and two items in the inbox](docs/office.png)
+![The office with a busy floor and two items in the inbox](docs/screens/office.jpg)
 
 - **Live office.** Agents walk to their room when they start, show what they are doing in their label, and head to the pantry when they finish. When labels crowd, the less urgent ones shrink to a name or a status shape; agents waiting for you always keep their name. Room names are painted on the floor, and roles that aren't on the task show their name when you hover their desk. Moving dashed lines show who delegated to whom, and who is waiting for you.
 - **One approval inbox.** Approve, deny with a note, "always allow", or hand a request back to the terminal (you can undo that for 4 seconds). Edits show a diff with the lines added and removed. A card turns orange in its last 15 seconds; if you don't answer in time, the normal terminal prompt appears, so nothing gets stuck.
@@ -41,11 +41,15 @@ Then restart Claude Code.
 3. **Name the floor:** set it in **+ New floor**, click the floor name in the strip under the tabs, or run `/claude-office:floor REV-123 date filter`.
 4. **Approve:** permission requests appear in the inbox on the right. It opens by itself when a request arrives and folds into a thin rail once everything is answered (click the rail to keep it open). **A** approves and **D** denies the oldest request.
 
+In the office itself, a bookshelf opens your Skills, the server rack opens MCP servers, and your own desk opens the inbox.
+
+Everything works from the keyboard: every control shows a focus ring, **Esc** closes the top-most panel, and **Ctrl+Enter** sends forms and builder messages. Text meets WCAG AA contrast in every theme, and with "reduce motion" set in your system the office skips ambient effects and characters fade to their desks instead of walking.
+
 No session at hand? `claude-office demo` fills the office with example floors and two inbox items you can answer. It doesn't use Claude or spend tokens.
 
 ### Roster (agent builder)
 
-![The roster with inherited tools](docs/roster.png)
+![The Directory: an agent with inherited tools, next to a live view of its room](docs/screens/directory.jpg)
 
 Open it with **Directory** in the top bar: the roster tree sits next to the editor and a live view of the agent's room (Esc goes back to the office). Each agent picks a model (Sonnet, Opus, Haiku, Fable, or inherit) and an effort level; the tree shows each agent's model, with ↑ when it is inherited. Tools, skills and MCP servers are chips: blue ones are inherited (click to cross one out for this agent), and **+ Add** searches what your agents already use or takes a new name. Built-in agents are read-only. **Customize** one to override it, or use **Create child** to extend it. **Sync to Claude Code** writes your agents to `~/.claude/agents` (every project) or `<project>/.claude/agents` (to commit for your team). Files you wrote yourself are never overwritten. **Export plugin** creates a plugin and marketplace folder with your agents, ready to push to GitHub.
 
@@ -88,7 +92,7 @@ Saving goes through `claude mcp add-json`, so Claude Code writes its own config.
 
 ### Office editor
 
-![The editor in top view](docs/editor.png)
+![The office editor in top view, a room selected](docs/screens/editor.jpg)
 
 Click **Edit office**. The tools float over the office (top left): **Select / move**, **Draw room**, **3D view**, **Undo** and **Redo**. The furniture palette sits at the bottom left: pick a piece and click the floor to place it. **R** rotates, **Delete** removes, and **Ctrl+Z** / **Ctrl+Y** undo and redo. Clicking something without moving it doesn't count as a change.
 
@@ -97,6 +101,8 @@ The panel on the right has two parts. The first is the layout: pick one, then **
 ### Settings
 
 **Settings** opens a panel in the inbox's place (the inbox folds to its rail and keeps its count). Pick a theme from the five previews (the **Theme** menu in the top bar lists them too), and choose whether to use the theme's own names for rooms and buttons. You can also turn ambient effects on or off; they are always off when your system asks for reduced motion. Under Approvals you set **EM away** and how long a request waits before it goes back to the terminal. **Esc** closes the panel.
+
+![The office in Vikings, Fantasy, Renaissance and Futuristic](docs/screens/themes.jpg)
 
 Each theme restyles the whole office, not just its colours:
 - **Vikings:** workbenches with rune tablets, a forge, feast tables and braziers, fur and shields on everyone, carved-oak panels and runestone cards.

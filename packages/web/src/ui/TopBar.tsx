@@ -59,6 +59,8 @@ export function TopBar() {
               key={f.sessionId}
               className={`floor-tab tone-${tab.tone}${f.sessionId === floorId ? " active" : ""}`}
               onClick={() => set({ floorId: f.sessionId, selectedAgent: null })}
+              // While editing the office the tabs rest (dimmed); the layout is the same on every floor.
+              disabled={editing}
               title={f.cwd}
               aria-current={f.sessionId === floorId ? "page" : undefined}
             >

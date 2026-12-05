@@ -211,10 +211,17 @@ export function FurnitureModel({ type, color }: { type: FurnitureType; color?: s
   }
 }
 
-export function FurnitureItem({ item }: { item: Furniture }) {
+/** `onActivate`: an in-world shortcut (a bookshelf opens Skills, a server rack MCP servers, the EM's desk the inbox). */
+export function FurnitureItem({ item, onActivate }: { item: Furniture; onActivate?: () => void }) {
   const theme = useTheme();
   return (
-    <group position={[item.x, 0.08, item.z]} rotation={[0, (-item.rot * Math.PI) / 2, 0]}>
+    <group
+      position={[item.x, 0.08, item.z]}
+      rotation={[0, (-item.rot * Math.PI) / 2, 0]}
+      onClick={onActivate ? (e) => (e.stopPropagation(), onActivate()) : undefined}
+      onPointerOver={onActivate ? (e) => (e.stopPropagation(), (document.body.style.cursor = "pointer")) : undefined}
+      onPointerOut={onActivate ? () => (document.body.style.cursor = "") : undefined}
+    >
       {theme === "modern" ? <FurnitureModel type={item.type} color={item.color} /> : <ThemedFurniture theme={theme} type={item.type} x={item.x} color={item.color} />}
     </group>
   );
