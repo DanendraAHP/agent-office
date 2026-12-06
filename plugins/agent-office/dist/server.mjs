@@ -12125,7 +12125,7 @@ var Broker = class {
     const scriptName = scriptToolName(tool);
     const script = scriptName ? this.opts.scriptTool?.(scriptName) : void 0;
     if (script?.risk === "allow") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
-    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Claude Workspace.` }, raw)) };
+    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Agent Office.` }, raw)) };
     if (this.opts.emAway()) return { id: null, reply: Promise.resolve(null) };
     const sessionId = String(raw.session_id ?? "unknown");
     const agentId = typeof raw.agent_id === "string" ? raw.agent_id : null;
@@ -12906,7 +12906,7 @@ var SKILL_SCHEMA = {
   required: ["note", "skill", "reasons"],
   additionalProperties: false
 };
-var AGENT_SYSTEM = `You help an Engineering Manager (the EM) build Claude Code subagents for their team in Claude Workspace.
+var AGENT_SYSTEM = `You help an Engineering Manager (the EM) build Claude Code subagents for their team in Agent Office.
 An agent is a template: it can extend another template and then inherits its tools, skills, MCP servers, model and instructions; it adds or removes on top.
 Rules:
 - Answer only through the structured output.
@@ -13159,7 +13159,7 @@ async function testMcpServer(config, opts) {
     return done({ status: "error", error: e.message });
   }
 }
-var INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-workspace", version: OFFICE_VERSION } };
+var INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "agent-office", version: OFFICE_VERSION } };
 var toolsOf = (list3) => list3.map((t) => ({ name: String(t.name), description: t.description ? String(t.description).split("\n")[0].slice(0, 160) : void 0, readOnly: t.annotations?.readOnlyHint === true }));
 var cmdQuote2 = (a) => /[\s,;=]/.test(a) || a === "" ? `"${a}"` : a;
 function testStdio(config, extra, cwd, timeoutMs) {
@@ -13978,7 +13978,7 @@ function createOfficeServer(opts) {
     if (!fs8.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the agent-office repository.</p>");
+        return res.end("<h1>Agent Office</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the agent-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }

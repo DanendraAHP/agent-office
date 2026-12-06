@@ -120,7 +120,7 @@ export const SKILL_SCHEMA = {
   additionalProperties: false,
 };
 
-const AGENT_SYSTEM = `You help an Engineering Manager (the EM) build Claude Code subagents for their team in Claude Workspace.
+const AGENT_SYSTEM = `You help an Engineering Manager (the EM) build Claude Code subagents for their team in Agent Office.
 An agent is a template: it can extend another template and then inherits its tools, skills, MCP servers, model and instructions; it adds or removes on top.
 Rules:
 - Answer only through the structured output.

@@ -45,7 +45,7 @@ const scriptToolSpec = (t: ScriptTool) => ({
 const projectDir = () => process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 
 async function runScript(t: ScriptTool, args: Json) {
-  if (t.risk === "deny") return text(`The EM turned the ${t.name} tool off in Claude Workspace. Don't try to run its command another way; say in your reply that you needed it.`, true);
+  if (t.risk === "deny") return text(`The EM turned the ${t.name} tool off in Agent Office. Don't try to run its command another way; say in your reply that you needed it.`, true);
   const cwd = t.cwd && t.cwd !== "<project>" ? path.resolve(projectDir(), t.cwd) : projectDir();
   const run = await runScriptTool(t, args, cwd, { timeoutMs: SCRIPT_TIMEOUT_MS });
   // A non-zero exit is a normal result (a linter that found problems), not a tool error.

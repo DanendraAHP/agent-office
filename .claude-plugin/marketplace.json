@@ -1,6 +1,8 @@
 {
   "name": "agent-office",
-  "owner": { "name": "Agent Office contributors" },
+  "owner": {
+    "name": "DanendraAHP"
+  },
   "description": "Agent Office: a 3D gamified office for Claude Code.",
   "plugins": [
     {

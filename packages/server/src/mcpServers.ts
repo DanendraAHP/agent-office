@@ -143,7 +143,7 @@ export async function testMcpServer(config: McpConfig, opts: { cwd: string; time
   }
 }
 
-const INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "claude-workspace", version: OFFICE_VERSION } };
+const INIT = { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "agent-office", version: OFFICE_VERSION } };
 const toolsOf = (list: any[]): McpTool[] => list.map((t) => ({ name: String(t.name), description: t.description ? String(t.description).split("\n")[0].slice(0, 160) : undefined, readOnly: t.annotations?.readOnlyHint === true }));
 const cmdQuote = (a: string) => (/[\s,;=]/.test(a) || a === "" ? `"${a}"` : a);
 

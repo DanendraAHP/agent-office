@@ -163,3 +163,11 @@ For UI work, run `npm run dev:server` (rebuilds and restarts the server) and `np
 | `plugins/agent-office` | The installable plugin; `dist/`, `agents/` and `roster/` are build output and are committed so the plugin installs without a build |
 
 The committed build must stay current: run `npm run build` before you push. When you add `bin/agent-office` to git from Windows, mark it executable for macOS and Linux users: `git update-index --chmod=+x plugins/agent-office/bin/agent-office`.
+
+## Privacy
+
+Agent Office runs entirely on your computer. Its hooks and MCP server send events only to the office server on `127.0.0.1`, which stores its data in `~/.agent-office` (or an existing `~/.claude-office`). There is no telemetry and nothing is loaded from the internet, fonts included. Only two things you start yourself leave your machine: the AI builder runs your own Claude Code (`claude -p`), which talks to Anthropic like any Claude Code session, and **Test connection** on an MCP server contacts the server you configured.
+
+## License
+
+[MIT](LICENSE) © 2026 DanendraAHP. The bundled fonts (Geist and the theme fonts) are under the SIL Open Font License; their license texts are in `packages/web/public/fonts`.

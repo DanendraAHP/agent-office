@@ -2,6 +2,7 @@
   "name": "agent-office-monorepo",
   "private": true,
   "version": "0.1.0",
+  "license": "MIT",
   "description": "A 3D gamified office for Claude Code, shipped as a Claude Code plugin.",
   "type": "module",
   "workspaces": [

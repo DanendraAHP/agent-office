@@ -31,7 +31,7 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <div className="wordmark">Claude Workspace</div>
+      <div className="wordmark">Agent Office</div>
       <nav
         className={`floors${offline ? " stale" : ""}`}
         ref={nav}

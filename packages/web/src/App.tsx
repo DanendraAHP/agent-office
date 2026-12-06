@@ -114,7 +114,7 @@ export function App() {
   if (connection === "unauthorized") {
     return (
       <div className="splash">
-        <h1>Claude Workspace</h1>
+        <h1>Agent Office</h1>
         <p>This page needs your private office link.</p>
         <p>
           In Claude Code run <code>/agent-office:office</code>, or in a terminal run <code>agent-office open</code>.

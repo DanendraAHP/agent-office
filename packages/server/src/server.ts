@@ -586,7 +586,7 @@ export function createOfficeServer(opts: OfficeServerOptions) {
     if (!fs.existsSync(file)) {
       if (rel === "/index.html") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        return res.end("<h1>Claude Workspace</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the agent-office repository.</p>");
+        return res.end("<h1>Agent Office</h1><p>The web UI is not built yet. Run <code>npm run build</code> in the agent-office repository.</p>");
       }
       throw new HttpError(404, "not found");
     }

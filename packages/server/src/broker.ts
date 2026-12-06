@@ -51,7 +51,7 @@ export class Broker {
     const scriptName = scriptToolName(tool);
     const script = scriptName ? this.opts.scriptTool?.(scriptName) : undefined;
     if (script?.risk === "allow") return { id: null, reply: Promise.resolve(permissionReply({ action: "allow" }, raw)) };
-    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Claude Workspace.` }, raw)) };
+    if (script?.risk === "deny") return { id: null, reply: Promise.resolve(permissionReply({ action: "deny", message: `The EM turned the ${script.name} tool off in Agent Office.` }, raw)) };
     if (this.opts.emAway()) return { id: null, reply: Promise.resolve(null) };
 
     const sessionId = String(raw.session_id ?? "unknown");

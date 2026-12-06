@@ -1,9 +1,10 @@
 {
   "name": "agent-office",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "A 3D gamified office for Claude Code: watch every agent work, approve tool calls from one inbox, build agents with inheritance, and decorate your office.",
   "author": {
-    "name": "Agent Office contributors"
+    "name": "DanendraAHP"
   },
   "keywords": [
     "office",
@@ -12,5 +13,8 @@
     "approvals",
     "3d",
     "gamification"
-  ]
+  ],
+  "homepage": "https://github.com/DanendraAHP/agent-office",
+  "repository": "https://github.com/DanendraAHP/agent-office",
+  "privacyPolicyUrl": "https://github.com/DanendraAHP/agent-office#privacy"
 }
